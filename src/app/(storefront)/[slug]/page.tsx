@@ -14,34 +14,46 @@ interface CMSPageProps {
 }
 
 export async function generateMetadata({ params }: CMSPageProps): Promise<Metadata> {
-  const { slug } = await params
-  const payload = await getPayload({ config: configPromise })
-  const res = await payload.find({
-    collection: 'pages',
-    where: { slug: { equals: slug } },
-    limit: 1,
-  })
-  const page = res.docs[0]
-  if (!page) return { title: 'Page Not Found | Dania Artwork' }
+  try {
+    const { slug } = await params
+    const payload = await getPayload({ config: configPromise })
+    const res = await payload.find({
+      collection: 'pages',
+      where: { slug: { equals: slug } },
+      limit: 1,
+    })
+    const page = res.docs[0]
+    if (!page) return { title: 'Page Not Found | Dania Artwork' }
 
-  return {
-    title: page.seo?.metaTitle || `${page.title} | Dania Artwork`,
-    description: page.seo?.metaDescription,
+    return {
+      title: page.seo?.metaTitle || `${page.title} | Dania Artwork`,
+      description: page.seo?.metaDescription,
+    }
+  } catch {
+    return {
+      title: 'Dania Artwork & Handmade Crafts',
+    }
   }
 }
 
 export default async function CMSPage({ params }: CMSPageProps) {
   const { slug } = await params
-  const payload = await getPayload({ config: configPromise })
+  let page: any = null
 
-  const res = await payload.find({
-    collection: 'pages',
-    where: { slug: { equals: slug } },
-    depth: 2,
-    limit: 1,
-  })
+  try {
+    const payload = await getPayload({ config: configPromise })
+    const res = await payload.find({
+      collection: 'pages',
+      where: { slug: { equals: slug } },
+      depth: 2,
+      limit: 1,
+    })
 
-  const page = res.docs[0]
+    page = res.docs[0]
+  } catch (error) {
+    console.warn('Could not query CMS page record:', error)
+  }
+
   if (!page) notFound()
 
   return (
