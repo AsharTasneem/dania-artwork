@@ -1,4 +1,163 @@
-// Custom Payload Admin SCSS overrides
+// Custom Payload Admin SCSS - Dania Artwork Studio
+
+// 1. Accent & Brand Color Variables
 :root {
-  --theme-elevation-50: #fbf9f5;
+  --color-brand-tan: #b89658;
+  --color-brand-tan-hover: #9f7e42;
+  --color-brand-charcoal: #2d2d2d;
+}
+
+// 2. Dark Mode Form Inputs & Controls
+html[data-theme='dark'],
+[data-theme='dark'] {
+  // Input fields (text, email, password, number, textarea)
+  input[type='text'],
+  input[type='email'],
+  input[type='password'],
+  input[type='number'],
+  input[type='tel'],
+  textarea,
+  select,
+  .field-type input,
+  .field-type textarea,
+  .react-select__control {
+    background-color: #1a1a20 !important;
+    color: #f3f4f6 !important;
+    border: 1px solid #33333e !important;
+    border-radius: 4px !important;
+    transition: all 0.15s ease-in-out !important;
+
+    &::placeholder {
+      color: #6b7280 !important;
+    }
+
+    &:hover {
+      background-color: #22222a !important;
+      border-color: #4b5563 !important;
+    }
+
+    &:focus,
+    &:focus-within {
+      background-color: #1e1e26 !important;
+      border-color: var(--color-brand-tan) !important;
+      box-shadow: 0 0 0 2px rgba(184, 150, 88, 0.25) !important;
+      outline: none !important;
+    }
+  }
+
+  // React Select dropdown component inside Payload
+  .react-select__control {
+    background-color: #1a1a20 !important;
+    border-color: #33333e !important;
+
+    &:hover {
+      background-color: #22222a !important;
+      border-color: #4b5563 !important;
+    }
+
+    &--is-focused {
+      background-color: #1e1e26 !important;
+      border-color: var(--color-brand-tan) !important;
+      box-shadow: 0 0 0 2px rgba(184, 150, 88, 0.25) !important;
+    }
+  }
+
+  .react-select__single-value,
+  .react-select__input-container {
+    color: #f3f4f6 !important;
+  }
+
+  .react-select__menu {
+    background-color: #1a1a20 !important;
+    border: 1px solid #33333e !important;
+  }
+
+  .react-select__option {
+    color: #e5e7eb !important;
+
+    &--is-focused {
+      background-color: #282832 !important;
+    }
+
+    &--is-selected {
+      background-color: var(--color-brand-tan) !important;
+      color: #ffffff !important;
+    }
+  }
+
+  // Browser Autofill override (prevent Chrome from turning dark inputs white/yellow)
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus {
+    -webkit-text-fill-color: #f3f4f6 !important;
+    -webkit-box-shadow: 0 0 0 1000px #1a1a20 inset !important;
+    box-shadow: 0 0 0 1000px #1a1a20 inset !important;
+    transition: background-color 5000s ease-in-out 0s !important;
+    border-color: #33333e !important;
+  }
+
+  // Primary action button styling (Create / Save)
+  button.btn--style-primary,
+  .form-submit button,
+  button[type='submit'] {
+    background-color: var(--color-brand-tan) !important;
+    color: #ffffff !important;
+    border: none !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.05em !important;
+    transition: background-color 0.2s ease !important;
+
+    &:hover:not(:disabled) {
+      background-color: var(--color-brand-tan-hover) !important;
+    }
+  }
+}
+
+// 3. Light Mode Form Inputs & Controls
+html[data-theme='light'],
+[data-theme='light'] {
+  input[type='text'],
+  input[type='email'],
+  input[type='password'],
+  input[type='number'],
+  input[type='tel'],
+  textarea,
+  select,
+  .field-type input,
+  .field-type textarea,
+  .react-select__control {
+    background-color: #ffffff !important;
+    color: #111827 !important;
+    border: 1px solid #d1d5db !important;
+    border-radius: 4px !important;
+    transition: all 0.15s ease-in-out !important;
+
+    &:hover {
+      border-color: #9ca3af !important;
+    }
+
+    &:focus,
+    &:focus-within {
+      border-color: var(--color-brand-tan) !important;
+      box-shadow: 0 0 0 2px rgba(184, 150, 88, 0.25) !important;
+      outline: none !important;
+    }
+  }
+
+  button.btn--style-primary,
+  .form-submit button,
+  button[type='submit'] {
+    background-color: var(--color-brand-tan) !important;
+    color: #ffffff !important;
+    border: none !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.05em !important;
+
+    &:hover:not(:disabled) {
+      background-color: var(--color-brand-tan-hover) !important;
+    }
+  }
 }
