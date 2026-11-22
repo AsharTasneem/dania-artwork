@@ -3,9 +3,10 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ShoppingBag, Menu, X, Search } from 'lucide-react'
+import { ShoppingBag, Menu, X } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
 import { getLinkHref } from '@/lib/get-link-href'
+import { HeaderSearch } from './HeaderSearch'
 
 interface HeaderProps {
   headerData?: any
@@ -33,14 +34,10 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
   // 3. Center Navigation links from CMS
   const navLinks = navigationData?.items || navigationItems || []
 
-  // 4. Right-side Header Actions (FAQ, Contact, Search, My Cart) from CMS
-  const rawActions = navigationData?.headerActions || []
-  const activeActions = rawActions.filter((action: any) => action?.enabled !== false)
-
   return (
     <header className="sticky top-0 z-40 bg-[var(--color-canvas-bg)]/95 backdrop-blur-md border-b border-[var(--color-border-subtle)] transition-colors">
       <div className="max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between min-h-[5rem] sm:min-h-[5.5rem] md:min-h-[6rem] py-2 gap-4">
+        <div className="flex items-center justify-between min-h-[5rem] sm:min-h-[5.5rem] md:min-h-[6rem] py-2 gap-3 md:gap-6">
           
           {/* 1. LEFT: Brand Logo Lockup & Dynamic Studio Identity */}
           <div className="flex items-center shrink-0">
@@ -58,7 +55,7 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
                 </div>
               )}
               
-              {/* Dynamic Brand Name & Tagline (displayed only if CMS field contains text) */}
+              {/* Dynamic Brand Name & Tagline */}
               {(brandName || tagline) && (
                 <div className="flex flex-col justify-center">
                   {brandName && (
@@ -102,67 +99,31 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
             </nav>
           )}
 
-          {/* 3. RIGHT: Dynamic Header Actions & Utilities Managed through CMS */}
-          <div className="flex items-center space-x-1.5 sm:space-x-3 shrink-0">
-            {activeActions.map((action: any, index: number) => {
-              if (action.actionType === 'link') {
-                const href = getLinkHref(action)
-                return (
-                  <Link
-                    key={action.id || index}
-                    href={href}
-                    target={action.newTab ? '_blank' : undefined}
-                    rel={action.newTab ? 'noopener noreferrer' : undefined}
-                    className="hidden xl:inline-block text-xs uppercase font-sans font-medium tracking-[0.14em] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors px-1.5 py-1"
-                  >
-                    {action.label}
-                  </Link>
-                )
-              }
+          {/* 3. RIGHT: Live Product Search & Shopping Cart */}
+          <div className="flex items-center space-x-2 sm:space-x-4 shrink-0">
+            {/* Live Filter Search Input (Desktop & Tablet) */}
+            <div className="hidden sm:block">
+              <HeaderSearch className="w-48 md:w-56 lg:w-64 xl:w-72" />
+            </div>
 
-              if (action.actionType === 'search') {
-                const href = getLinkHref(action) || '/shop'
-                return (
-                  <Link
-                    key={action.id || index}
-                    href={href}
-                    aria-label={action.label || 'Search Catalog'}
-                    title={action.label || 'Search Catalog'}
-                    className="p-2 text-[var(--color-text-primary)] hover:text-[var(--color-accent-tan)] hover:bg-stone-100/70 rounded-full transition-colors flex items-center gap-1.5"
-                  >
-                    <Search className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
-                  </Link>
-                )
-              }
-
-              if (action.actionType === 'cart') {
-                return (
-                  <button
-                    key={action.id || index}
-                    onClick={toggleCart}
-                    aria-label={action.label || 'View Shopping Cart'}
-                    title={action.label || 'View Shopping Cart'}
-                    className="flex items-center space-x-2 py-2 px-2.5 sm:px-3 text-[var(--color-text-primary)] hover:text-[var(--color-accent-tan)] hover:bg-stone-100/70 rounded-full transition-colors relative cursor-pointer"
-                  >
-                    {action.label && (
-                      <span className="hidden sm:inline-block text-xs uppercase font-sans font-semibold tracking-[0.15em]">
-                        {action.label}
-                      </span>
-                    )}
-                    <div className="relative">
-                      <ShoppingBag className="w-5 h-5" />
-                      {cartCount > 0 && (
-                        <span className="absolute -top-1.5 -right-2 bg-[var(--color-accent-tan)] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
-                          {cartCount}
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                )
-              }
-
-              return null
-            })}
+            {/* Mini-Cart Drawer Trigger Button */}
+            <button
+              onClick={toggleCart}
+              aria-label="View Shopping Cart"
+              className="flex items-center space-x-2 py-2 px-2.5 sm:px-3 text-[var(--color-text-primary)] hover:text-[var(--color-accent-tan)] hover:bg-stone-100/70 rounded-full transition-colors relative cursor-pointer"
+            >
+              <span className="hidden xl:inline-block text-xs uppercase font-sans font-semibold tracking-[0.15em]">
+                MY CART
+              </span>
+              <div className="relative">
+                <ShoppingBag className="w-5 h-5" />
+                {cartCount > 0 && (
+                  <span className="absolute -top-1.5 -right-2 bg-[var(--color-accent-tan)] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
+                    {cartCount}
+                  </span>
+                )}
+              </div>
+            </button>
 
             {/* Mobile Hamburger Toggle Button */}
             <button
@@ -177,9 +138,18 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
         </div>
       </div>
 
-      {/* Dynamic Mobile Navigation Drawer */}
+      {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-[var(--color-border-subtle)] bg-[var(--color-canvas-bg)] px-6 py-6 shadow-xl animate-in slide-in-from-top duration-300">
+          {/* Mobile Live Product Search */}
+          <div className="mb-5 sm:hidden">
+            <HeaderSearch
+              className="w-full"
+              placeholder="Search all products..."
+              onSelect={() => setMobileMenuOpen(false)}
+            />
+          </div>
+
           <nav className="flex flex-col space-y-4">
             {navLinks.map((item: any, index: number) => {
               const href = getLinkHref(item)
@@ -202,59 +172,19 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
               )
             })}
 
-            {/* Dynamic Mobile Header Actions */}
-            {activeActions.length > 0 && (
-              <div className="border-t border-[var(--color-border-subtle)] pt-4 flex flex-col space-y-3 text-xs uppercase font-sans tracking-[0.15em] text-[var(--color-text-secondary)]">
-                {activeActions.map((action: any, index: number) => {
-                  if (action.actionType === 'link') {
-                    const href = getLinkHref(action)
-                    return (
-                      <Link
-                        key={action.id || index}
-                        href={href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="hover:text-[var(--color-text-primary)] transition-colors py-1"
-                      >
-                        {action.label}
-                      </Link>
-                    )
-                  }
-
-                  if (action.actionType === 'search') {
-                    const href = getLinkHref(action) || '/shop'
-                    return (
-                      <Link
-                        key={action.id || index}
-                        href={href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center space-x-2 hover:text-[var(--color-text-primary)] transition-colors py-1"
-                      >
-                        <Search className="w-4 h-4" />
-                        <span>{action.label || 'Search'}</span>
-                      </Link>
-                    )
-                  }
-
-                  if (action.actionType === 'cart') {
-                    return (
-                      <button
-                        key={action.id || index}
-                        onClick={() => {
-                          setMobileMenuOpen(false)
-                          toggleCart()
-                        }}
-                        className="flex items-center space-x-2 text-left hover:text-[var(--color-text-primary)] transition-colors py-1"
-                      >
-                        <ShoppingBag className="w-4 h-4" />
-                        <span>{action.label || 'Cart'} ({cartCount})</span>
-                      </button>
-                    )
-                  }
-
-                  return null
-                })}
-              </div>
-            )}
+            {/* Mobile Cart Action */}
+            <div className="border-t border-[var(--color-border-subtle)] pt-4 flex flex-col space-y-3 text-xs uppercase font-sans tracking-[0.15em]">
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false)
+                  toggleCart()
+                }}
+                className="flex items-center space-x-2 text-left text-[var(--color-text-primary)] hover:text-[var(--color-accent-tan)] transition-colors py-1 cursor-pointer"
+              >
+                <ShoppingBag className="w-4 h-4" />
+                <span>MY CART ({cartCount})</span>
+              </button>
+            </div>
           </nav>
         </div>
       )}

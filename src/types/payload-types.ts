@@ -2588,7 +2588,7 @@ export interface Footer {
 export interface Navigation {
   id: number;
   /**
-   * Center navigation items (Sale, Shop, Our Story, Customers, Blog, etc.).
+   * Primary navigation links (e.g. Sale, Shop, Our Story, Customers, Blog).
    */
   items: {
     /**
@@ -2685,59 +2685,6 @@ export interface Navigation {
       | null;
     id?: string | null;
   }[];
-  /**
-   * Manage right-side header elements: FAQ, Contact, Search button, and My Cart button. Reorderable, togglable, and fully CMS controlled.
-   */
-  headerActions?:
-    | {
-        /**
-         * Action type determines whether this is a link or an interactive header tool.
-         */
-        actionType: 'link' | 'search' | 'cart';
-        /**
-         * Display label for the action (e.g. "FAQ", "CONTACT", "Search", "MY CART").
-         */
-        label: string;
-        linkType?: ('internal' | 'custom') | null;
-        /**
-         * Select an internal page or catalog item.
-         */
-        internalDoc?:
-          | ({
-              relationTo: 'pages';
-              value: number | Page;
-            } | null)
-          | ({
-              relationTo: 'categories';
-              value: number | Category;
-            } | null)
-          | ({
-              relationTo: 'collections';
-              value: number | Collection;
-            } | null)
-          | ({
-              relationTo: 'product-types';
-              value: number | ProductType;
-            } | null)
-          | ({
-              relationTo: 'products';
-              value: number | Product;
-            } | null);
-        /**
-         * Destination URL (e.g. /faq, /contact, /shop).
-         */
-        url?: string | null;
-        /**
-         * Open in a new browser tab
-         */
-        newTab?: boolean | null;
-        /**
-         * Toggle visibility in the header. If unchecked or removed, item will not render.
-         */
-        enabled?: boolean | null;
-        id?: string | null;
-      }[]
-    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -3040,18 +2987,6 @@ export interface NavigationSelect<T extends boolean = true> {
               newTab?: T;
               id?: T;
             };
-        id?: T;
-      };
-  headerActions?:
-    | T
-    | {
-        actionType?: T;
-        label?: T;
-        linkType?: T;
-        internalDoc?: T;
-        url?: T;
-        newTab?: T;
-        enabled?: T;
         id?: T;
       };
   updatedAt?: T;

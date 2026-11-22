@@ -99,10 +99,9 @@ async function setupHeaderCms() {
     slug: 'navigation',
     data: {
       items,
-      headerActions,
     },
   })
-  console.log('Navigation Global successfully updated with headerActions!')
+  console.log('Navigation Global successfully updated with clean items!')
 
   console.log('=== All Header CMS setup complete! ===')
   process.exit(0)
