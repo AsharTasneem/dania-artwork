@@ -223,7 +223,7 @@ export interface Media {
   /**
    * Descriptive alternative text for screen readers and search engines.
    */
-  alt: string;
+  alt?: string | null;
   /**
    * Optional editorial caption displayed beneath the image.
    */
@@ -277,17 +277,17 @@ export interface ProductType {
    */
   name: string;
   /**
-   * URL segment for this craft type landing page (/types/[slug]).
+   * Auto-generated from name if left empty (like WordPress). URL path segment (/types/[slug]).
    */
-  slug: string;
+  slug?: string | null;
   /**
    * Artisanal overview and craft technique background story.
    */
   description?: string | null;
   /**
-   * Primary visual representation for navigation mega-menus and category grids.
+   * Optional visual representation for navigation mega-menus and category grids.
    */
-  featuredImage: number | Media;
+  featuredImage?: (number | null) | Media;
   /**
    * Header hero banner for the craft type landing page.
    */
@@ -325,7 +325,10 @@ export interface AttributeGroup {
    * e.g. Canvas & Framing Specifications, Yarn & Material Details
    */
   name: string;
-  slug: string;
+  /**
+   * Auto-generated from name if left empty (like WordPress).
+   */
+  slug?: string | null;
   /**
    * Internal explanation of this attribute grouping.
    */
@@ -348,9 +351,9 @@ export interface Category {
    */
   name: string;
   /**
-   * URL segment for category landing page (/category/[slug]).
+   * Auto-generated from name if left empty (like WordPress). URL segment (/category/[slug]).
    */
-  slug: string;
+  slug?: string | null;
   /**
    * Optional parent category to build hierarchical nested trees.
    */
@@ -360,9 +363,9 @@ export interface Category {
    */
   description?: string | null;
   /**
-   * Square image for the 2x2 Category Quad Grid block.
+   * Optional square image for the 2x2 Category Quad Grid block.
    */
-  thumbnail: number | Media;
+  thumbnail?: (number | null) | Media;
   /**
    * Wide banner for the category header.
    */
@@ -392,7 +395,10 @@ export interface ProductAttribute {
    * Attribute label, e.g. "Painting Medium", "Yarn Composition", "Stem Count"
    */
   name: string;
-  slug: string;
+  /**
+   * Auto-generated from name if left empty (like WordPress).
+   */
+  slug?: string | null;
   /**
    * The grouping section this specification belongs to.
    */
@@ -442,9 +448,9 @@ export interface Collection {
    */
   title: string;
   /**
-   * URL segment for collection landing page (/collections/[slug]).
+   * Auto-generated from title if left empty (like WordPress). URL segment (/collections/[slug]).
    */
-  slug: string;
+  slug?: string | null;
   /**
    * Curatorial statement or campaign description.
    */
@@ -521,13 +527,13 @@ export interface Product {
    */
   title: string;
   /**
-   * Unique URL path segment (/products/[slug]).
+   * Auto-generated from title if left empty (like WordPress). Path segment (/products/[slug]).
    */
-  slug: string;
+  slug?: string | null;
   /**
-   * Unique inventory code (e.g. ART-PNT-001, CRO-PLSH-005).
+   * Optional unique inventory code (e.g. ART-PNT-001). Leave blank if not using SKUs.
    */
-  sku: string;
+  sku?: string | null;
   status: 'draft' | 'published' | 'archived';
   /**
    * Craft discipline. Governs applicable specifications and landing page routing.
@@ -668,7 +674,10 @@ export interface Tag {
    * Tag keyword (e.g. Pastel, Floral, Gift for Mom, Miniature).
    */
   name: string;
-  slug: string;
+  /**
+   * Auto-generated from name if left empty (like WordPress).
+   */
+  slug?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -682,11 +691,14 @@ export interface Maker {
    * Artisan name (e.g. Dania or collaborating artist).
    */
   name: string;
-  slug: string;
   /**
-   * Portrait photo of the artisan in the studio.
+   * Auto-generated from name if left empty (like WordPress).
    */
-  avatar: number | Media;
+  slug?: string | null;
+  /**
+   * Optional portrait photo of the artisan in the studio.
+   */
+  avatar?: (number | null) | Media;
   /**
    * Artisan philosophy, craft history, and background.
    */
@@ -709,7 +721,7 @@ export interface ProductVariant {
    * Variant descriptor (e.g. "Lavender / Large Canvas", "Pastel Pink / Small Bouquet").
    */
   title: string;
-  sku: string;
+  sku?: string | null;
   /**
    * Optional price override if this variant has a different price than the parent product.
    */
@@ -950,254 +962,256 @@ export interface Page {
    */
   title: string;
   /**
-   * URL segment for this editorial page (/[slug]).
+   * Auto-generated from title if left empty (like WordPress). URL segment (/[slug]).
    */
-  slug: string;
+  slug?: string | null;
   /**
    * Dynamic page sections composed using the shared block builder.
    */
-  layout: (
-    | {
-        /**
-         * Full-width editorial hero slides matching reference design.
-         */
-        slides: {
-          /**
-           * Serif uppercase display title (e.g. "IN TUNE WITH THE ARTS").
-           */
-          headline: string;
-          /**
-           * Optional subhead or artisanal tagline.
-           */
-          subhead?: string | null;
-          /**
-           * Hero lifestyle photography (recommended 1920x840).
-           */
-          image: number | Media;
-          /**
-           * Call to action button text.
-           */
-          buttonLabel?: string | null;
-          /**
-           * Target route for button click.
-           */
-          buttonUrl?: string | null;
-          id?: string | null;
-        }[];
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'heroSlider';
-      }
-    | {
-        bannerLeft: {
-          /**
-           * e.g. "- NEW ARRIVALS -"
-           */
-          tagline?: string | null;
-          /**
-           * e.g. "SUMMER 18 COLLECTIONS"
-           */
-          headline: string;
-          buttonLabel: string;
-          buttonUrl: string;
-          image: number | Media;
-          accentColor?: ('olive' | 'neutral' | 'tan') | null;
-        };
-        bannerRight: {
-          /**
-           * e.g. "- SALE -"
-           */
-          tagline?: string | null;
-          /**
-           * e.g. "UP TO 70% OFF"
-           */
-          headline: string;
-          buttonLabel: string;
-          buttonUrl: string;
-          image: number | Media;
-          accentColor?: ('olive' | 'neutral' | 'tan') | null;
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'promoSplitBanners';
-      }
-    | {
-        /**
-         * Exact 4 category tiles corresponding to the 2x2 quad grid in the reference design.
-         */
-        categories: {
-          category: number | Category;
-          /**
-           * Optional pill text override (e.g. "THROWS + PILLOWS", "HOME DECOR").
-           */
-          labelOverride?: string | null;
-          /**
-           * Optional custom lifestyle image override if different from category default thumbnail.
-           */
-          customImage?: (number | null) | Media;
-          id?: string | null;
-        }[];
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'categoryQuadGrid';
-      }
-    | {
-        /**
-         * Tracked uppercase section title.
-         */
-        title: string;
-        /**
-         * Optional artisanal tagline above or below title.
-         */
-        subtitle?: string | null;
-        queryMode?: ('featured' | 'new_arrivals' | 'by_category' | 'manual') | null;
-        selectedCategory?: (number | null) | Category;
-        manualProducts?: (number | Product)[] | null;
-        /**
-         * Items displayed (8 items creates the 4-column x 2-row layout of reference asset).
-         */
-        limit?: number | null;
-        actionButtonLabel?: string | null;
-        actionButtonUrl?: string | null;
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'productShowcase';
-      }
-    | {
-        /**
-         * The dynamic or manual collection to showcase (e.g. Hot Offers, Best Sellers).
-         */
-        collection: number | Collection;
-        /**
-         * Optional custom section title (defaults to collection title).
-         */
-        titleOverride?: string | null;
-        /**
-         * Optional campaign narrative or discount callout.
-         */
-        subtitle?: string | null;
-        /**
-         * Maximum items to display in this showcase.
-         */
-        limit?: number | null;
-        actionButtonLabel?: string | null;
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'collectionShowcase';
-      }
-    | {
-        /**
-         * Tracked subhead label.
-         */
-        tagline?: string | null;
-        /**
-         * Primary uppercase community callout.
-         */
-        headline: string;
-        instagramUrl?: string | null;
-        /**
-         * Array of lifestyle customer photos (5 columns x 2 rows in reference asset).
-         */
-        photos: {
-          image: number | Media;
-          /**
-           * Optional link to specific Instagram post or product.
-           */
-          postUrl?: string | null;
-          id?: string | null;
-        }[];
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'instagramCommunity';
-      }
-    | {
-        /**
-         * Centered uppercase prompt label.
-         */
-        promptText: string;
-        inputPlaceholder?: string | null;
-        buttonLabel?: string | null;
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'newsletterBar';
-      }
-    | {
-        /**
-         * Serif editorial heading.
-         */
-        headline: string;
-        /**
-         * Optional artisanal badge or tagline.
-         */
-        subhead?: string | null;
-        /**
-         * Editorial storytelling paragraphs.
-         */
-        content?: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
+  layout?:
+    | (
+        | {
+            /**
+             * Full-width editorial hero slides matching reference design.
+             */
+            slides: {
+              /**
+               * Serif uppercase display title (e.g. "IN TUNE WITH THE ARTS").
+               */
+              headline: string;
+              /**
+               * Optional subhead or artisanal tagline.
+               */
+              subhead?: string | null;
+              /**
+               * Hero lifestyle photography (recommended 1920x840).
+               */
+              image: number | Media;
+              /**
+               * Call to action button text.
+               */
+              buttonLabel?: string | null;
+              /**
+               * Target route for button click.
+               */
+              buttonUrl?: string | null;
+              id?: string | null;
             }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        } | null;
-        /**
-         * Editorial lifestyle or artisan in-studio portrait.
-         */
-        image: number | Media;
-        imagePosition?: ('left' | 'right') | null;
-        buttonLabel?: string | null;
-        buttonUrl?: string | null;
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'imageTextSection';
-      }
-    | {
-        /**
-         * Formatted editorial text, policy details, or care instructions.
-         */
-        content: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'heroSlider';
+          }
+        | {
+            bannerLeft: {
+              /**
+               * e.g. "- NEW ARRIVALS -"
+               */
+              tagline?: string | null;
+              /**
+               * e.g. "SUMMER 18 COLLECTIONS"
+               */
+              headline: string;
+              buttonLabel: string;
+              buttonUrl: string;
+              image: number | Media;
+              accentColor?: ('olive' | 'neutral' | 'tan') | null;
+            };
+            bannerRight: {
+              /**
+               * e.g. "- SALE -"
+               */
+              tagline?: string | null;
+              /**
+               * e.g. "UP TO 70% OFF"
+               */
+              headline: string;
+              buttonLabel: string;
+              buttonUrl: string;
+              image: number | Media;
+              accentColor?: ('olive' | 'neutral' | 'tan') | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'promoSplitBanners';
+          }
+        | {
+            /**
+             * Exact 4 category tiles corresponding to the 2x2 quad grid in the reference design.
+             */
+            categories: {
+              category: number | Category;
+              /**
+               * Optional pill text override (e.g. "THROWS + PILLOWS", "HOME DECOR").
+               */
+              labelOverride?: string | null;
+              /**
+               * Optional custom lifestyle image override if different from category default thumbnail.
+               */
+              customImage?: (number | null) | Media;
+              id?: string | null;
             }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        };
-        containerWidth?: ('narrow' | 'standard' | 'wide') | null;
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'richText';
-      }
-    | {
-        title: string;
-        /**
-         * Optional artisanal endorsement callout.
-         */
-        subtitle?: string | null;
-        /**
-         * Selected customer quotes and collector reviews.
-         */
-        items: (number | Testimonial)[];
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'testimonials';
-      }
-  )[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'categoryQuadGrid';
+          }
+        | {
+            /**
+             * Tracked uppercase section title.
+             */
+            title: string;
+            /**
+             * Optional artisanal tagline above or below title.
+             */
+            subtitle?: string | null;
+            queryMode?: ('featured' | 'new_arrivals' | 'by_category' | 'manual') | null;
+            selectedCategory?: (number | null) | Category;
+            manualProducts?: (number | Product)[] | null;
+            /**
+             * Items displayed (8 items creates the 4-column x 2-row layout of reference asset).
+             */
+            limit?: number | null;
+            actionButtonLabel?: string | null;
+            actionButtonUrl?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'productShowcase';
+          }
+        | {
+            /**
+             * The dynamic or manual collection to showcase (e.g. Hot Offers, Best Sellers).
+             */
+            collection: number | Collection;
+            /**
+             * Optional custom section title (defaults to collection title).
+             */
+            titleOverride?: string | null;
+            /**
+             * Optional campaign narrative or discount callout.
+             */
+            subtitle?: string | null;
+            /**
+             * Maximum items to display in this showcase.
+             */
+            limit?: number | null;
+            actionButtonLabel?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'collectionShowcase';
+          }
+        | {
+            /**
+             * Tracked subhead label.
+             */
+            tagline?: string | null;
+            /**
+             * Primary uppercase community callout.
+             */
+            headline: string;
+            instagramUrl?: string | null;
+            /**
+             * Array of lifestyle customer photos (5 columns x 2 rows in reference asset).
+             */
+            photos: {
+              image: number | Media;
+              /**
+               * Optional link to specific Instagram post or product.
+               */
+              postUrl?: string | null;
+              id?: string | null;
+            }[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'instagramCommunity';
+          }
+        | {
+            /**
+             * Centered uppercase prompt label.
+             */
+            promptText: string;
+            inputPlaceholder?: string | null;
+            buttonLabel?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'newsletterBar';
+          }
+        | {
+            /**
+             * Serif editorial heading.
+             */
+            headline: string;
+            /**
+             * Optional artisanal badge or tagline.
+             */
+            subhead?: string | null;
+            /**
+             * Editorial storytelling paragraphs.
+             */
+            content?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            /**
+             * Editorial lifestyle or artisan in-studio portrait.
+             */
+            image: number | Media;
+            imagePosition?: ('left' | 'right') | null;
+            buttonLabel?: string | null;
+            buttonUrl?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'imageTextSection';
+          }
+        | {
+            /**
+             * Formatted editorial text, policy details, or care instructions.
+             */
+            content: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            containerWidth?: ('narrow' | 'standard' | 'wide') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'richText';
+          }
+        | {
+            title: string;
+            /**
+             * Optional artisanal endorsement callout.
+             */
+            subtitle?: string | null;
+            /**
+             * Selected customer quotes and collector reviews.
+             */
+            items: (number | Testimonial)[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'testimonials';
+          }
+      )[]
+    | null;
   seo?: {
     metaTitle?: string | null;
     metaDescription?: string | null;

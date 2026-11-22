@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { formatSlug } from '../lib/format-slug'
 
 export const Makers: CollectionConfig = {
   slug: 'makers',
@@ -25,17 +26,21 @@ export const Makers: CollectionConfig = {
     {
       name: 'slug',
       type: 'text',
-      required: true,
       unique: true,
       index: true,
+      admin: {
+        description: 'Auto-generated from name if left empty (like WordPress).',
+      },
+      hooks: {
+        beforeValidate: [formatSlug('name')],
+      },
     },
     {
       name: 'avatar',
       type: 'upload',
       relationTo: 'media',
-      required: true,
       admin: {
-        description: 'Portrait photo of the artisan in the studio.',
+        description: 'Optional portrait photo of the artisan in the studio.',
       },
     },
     {

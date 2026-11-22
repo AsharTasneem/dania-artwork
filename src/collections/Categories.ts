@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { formatSlug } from '../lib/format-slug'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
@@ -25,11 +26,13 @@ export const Categories: CollectionConfig = {
     {
       name: 'slug',
       type: 'text',
-      required: true,
       unique: true,
       index: true,
       admin: {
-        description: 'URL segment for category landing page (/category/[slug]).',
+        description: 'Auto-generated from name if left empty (like WordPress). URL segment (/category/[slug]).',
+      },
+      hooks: {
+        beforeValidate: [formatSlug('name')],
       },
     },
     {
@@ -51,9 +54,8 @@ export const Categories: CollectionConfig = {
       name: 'thumbnail',
       type: 'upload',
       relationTo: 'media',
-      required: true,
       admin: {
-        description: 'Square image for the 2x2 Category Quad Grid block.',
+        description: 'Optional square image for the 2x2 Category Quad Grid block.',
       },
     },
     {

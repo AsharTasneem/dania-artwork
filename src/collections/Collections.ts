@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { formatSlug } from '../lib/format-slug'
 
 export const Collections: CollectionConfig = {
   slug: 'collections',
@@ -25,11 +26,13 @@ export const Collections: CollectionConfig = {
     {
       name: 'slug',
       type: 'text',
-      required: true,
       unique: true,
       index: true,
       admin: {
-        description: 'URL segment for collection landing page (/collections/[slug]).',
+        description: 'Auto-generated from title if left empty (like WordPress). URL segment (/collections/[slug]).',
+      },
+      hooks: {
+        beforeValidate: [formatSlug('title')],
       },
     },
     {

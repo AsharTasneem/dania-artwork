@@ -41,7 +41,6 @@ export const Media: CollectionConfig = {
     {
       name: 'alt',
       type: 'text',
-      required: true,
       admin: {
         description: 'Descriptive alternative text for screen readers and search engines.',
       },

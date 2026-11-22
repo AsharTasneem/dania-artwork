@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { formatSlug } from '../lib/format-slug'
 import { HeroSliderBlock } from '../blocks/HeroSlider/config'
 import { PromoSplitBannersBlock } from '../blocks/PromoSplitBanners/config'
 import { CategoryQuadGridBlock } from '../blocks/CategoryQuadGrid/config'
@@ -35,17 +36,18 @@ export const Pages: CollectionConfig = {
     {
       name: 'slug',
       type: 'text',
-      required: true,
       unique: true,
       index: true,
       admin: {
-        description: 'URL segment for this editorial page (/[slug]).',
+        description: 'Auto-generated from title if left empty (like WordPress). URL segment (/[slug]).',
+      },
+      hooks: {
+        beforeValidate: [formatSlug('title')],
       },
     },
     {
       name: 'layout',
       type: 'blocks',
-      required: true,
       admin: {
         description: 'Dynamic page sections composed using the shared block builder.',
       },

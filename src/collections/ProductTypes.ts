@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { formatSlug } from '../lib/format-slug'
 
 export const ProductTypes: CollectionConfig = {
   slug: 'product-types',
@@ -25,11 +26,13 @@ export const ProductTypes: CollectionConfig = {
     {
       name: 'slug',
       type: 'text',
-      required: true,
       unique: true,
       index: true,
       admin: {
-        description: 'URL segment for this craft type landing page (/types/[slug]).',
+        description: 'Auto-generated from name if left empty (like WordPress). URL path segment (/types/[slug]).',
+      },
+      hooks: {
+        beforeValidate: [formatSlug('name')],
       },
     },
     {
@@ -43,9 +46,8 @@ export const ProductTypes: CollectionConfig = {
       name: 'featuredImage',
       type: 'upload',
       relationTo: 'media',
-      required: true,
       admin: {
-        description: 'Primary visual representation for navigation mega-menus and category grids.',
+        description: 'Optional visual representation for navigation mega-menus and category grids.',
       },
     },
     {

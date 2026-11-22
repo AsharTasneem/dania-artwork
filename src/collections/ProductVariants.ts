@@ -25,7 +25,6 @@ export const ProductVariants: CollectionConfig = {
     {
       name: 'sku',
       type: 'text',
-      required: true,
       unique: true,
       index: true,
     },

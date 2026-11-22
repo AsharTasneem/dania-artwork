@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { revalidateProduct } from './hooks/revalidateProduct'
+import { formatSlug } from '../../lib/format-slug'
 
 export const Products: CollectionConfig = {
   slug: 'products',
@@ -29,21 +30,21 @@ export const Products: CollectionConfig = {
     {
       name: 'slug',
       type: 'text',
-      required: true,
       unique: true,
       index: true,
       admin: {
-        description: 'Unique URL path segment (/products/[slug]).',
+        description: 'Auto-generated from title if left empty (like WordPress). Path segment (/products/[slug]).',
+      },
+      hooks: {
+        beforeValidate: [formatSlug('title')],
       },
     },
     {
       name: 'sku',
       type: 'text',
-      required: true,
-      unique: true,
       index: true,
       admin: {
-        description: 'Unique inventory code (e.g. ART-PNT-001, CRO-PLSH-005).',
+        description: 'Optional unique inventory code (e.g. ART-PNT-001). Leave blank if not using SKUs.',
       },
     },
     {

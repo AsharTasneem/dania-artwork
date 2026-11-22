@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { formatSlug } from '../lib/format-slug'
 
 export const ProductAttributes: CollectionConfig = {
   slug: 'product-attributes',
@@ -25,9 +26,14 @@ export const ProductAttributes: CollectionConfig = {
     {
       name: 'slug',
       type: 'text',
-      required: true,
       unique: true,
       index: true,
+      admin: {
+        description: 'Auto-generated from name if left empty (like WordPress).',
+      },
+      hooks: {
+        beforeValidate: [formatSlug('name')],
+      },
     },
     {
       name: 'group',
