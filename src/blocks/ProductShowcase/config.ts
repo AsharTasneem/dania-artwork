@@ -23,6 +23,7 @@ export const ProductShowcaseBlock: Block = {
     {
       name: 'queryMode',
       type: 'select',
+      enumName: 'prod_showcase_query_mode',
       defaultValue: 'featured',
       options: [
         { label: 'Featured Products (Flagged in Admin)', value: 'featured' },

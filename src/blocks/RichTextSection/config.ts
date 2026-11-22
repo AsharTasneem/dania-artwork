@@ -15,6 +15,7 @@ export const RichTextSectionBlock: Block = {
     {
       name: 'containerWidth',
       type: 'select',
+      enumName: 'rich_text_container_width',
       defaultValue: 'standard',
       options: [
         { label: 'Narrow Editorial (max-w-2xl)', value: 'narrow' },

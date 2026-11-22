@@ -38,6 +38,7 @@ export const ImageTextSectionBlock: Block = {
     {
       name: 'imagePosition',
       type: 'select',
+      enumName: 'img_text_position',
       defaultValue: 'left',
       options: [
         { label: 'Image on Left, Content on Right', value: 'left' },

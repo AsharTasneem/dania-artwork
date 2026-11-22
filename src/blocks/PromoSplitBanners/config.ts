@@ -16,6 +16,7 @@ export const PromoSplitBannersBlock: Block = {
         {
           name: 'accentColor',
           type: 'select',
+          enumName: 'promo_banner_left_accent',
           defaultValue: 'olive',
           options: [
             { label: 'Olive Green (Matches Reference Asset)', value: 'olive' },
@@ -37,6 +38,7 @@ export const PromoSplitBannersBlock: Block = {
         {
           name: 'accentColor',
           type: 'select',
+          enumName: 'promo_banner_right_accent',
           defaultValue: 'neutral',
           options: [
             { label: 'Olive Green', value: 'olive' },
