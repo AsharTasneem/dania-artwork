@@ -1116,7 +1116,7 @@ export interface Page {
              * Array of lifestyle customer photos (5 columns x 2 rows in reference asset).
              */
             photos: {
-              image: number | Media;
+              image?: (number | null) | Media;
               /**
                * Optional link to specific Instagram post or product.
                */
@@ -1166,9 +1166,9 @@ export interface Page {
               [k: string]: unknown;
             } | null;
             /**
-             * Editorial lifestyle or artisan in-studio portrait.
+             * Optional editorial lifestyle or artisan in-studio portrait.
              */
-            image: number | Media;
+            image?: (number | null) | Media;
             imagePosition?: ('left' | 'right') | null;
             buttonLabel?: string | null;
             buttonUrl?: string | null;
@@ -2235,7 +2235,7 @@ export interface HomepageLayout {
          * Array of lifestyle customer photos (5 columns x 2 rows in reference asset).
          */
         photos: {
-          image: number | Media;
+          image?: (number | null) | Media;
           /**
            * Optional link to specific Instagram post or product.
            */
@@ -2285,9 +2285,9 @@ export interface HomepageLayout {
           [k: string]: unknown;
         } | null;
         /**
-         * Editorial lifestyle or artisan in-studio portrait.
+         * Optional editorial lifestyle or artisan in-studio portrait.
          */
-        image: number | Media;
+        image?: (number | null) | Media;
         imagePosition?: ('left' | 'right') | null;
         buttonLabel?: string | null;
         buttonUrl?: string | null;

@@ -30,9 +30,8 @@ export const ImageTextSectionBlock: Block = {
       name: 'image',
       type: 'upload',
       relationTo: 'media',
-      required: true,
       admin: {
-        description: 'Editorial lifestyle or artisan in-studio portrait.',
+        description: 'Optional editorial lifestyle or artisan in-studio portrait.',
       },
     },
     {

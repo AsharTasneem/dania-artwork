@@ -40,7 +40,6 @@ export const InstagramCommunityBlock: Block = {
           name: 'image',
           type: 'upload',
           relationTo: 'media',
-          required: true,
         },
         {
           name: 'postUrl',
