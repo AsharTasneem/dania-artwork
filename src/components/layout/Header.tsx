@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { ShoppingBag, Menu, X, Search } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
+import { getLinkHref } from '@/lib/get-link-href'
 
 interface NavItem {
   label: string
@@ -55,21 +56,26 @@ export function Header({ headerData, navigationItems }: HeaderProps) {
 
           {/* 2. Left Navigation Links (Desktop - Reference Layout) */}
           <nav className="hidden lg:flex items-center space-x-6 xl:space-x-8">
-            {navLinks.slice(0, 5).map((item: any, index: number) => (
-              <Link
-                key={index}
-                href={item.url}
-                className="text-xs uppercase font-sans font-medium tracking-[0.15em] text-[var(--color-text-primary)] hover:text-[var(--color-accent-tan)] transition-colors relative group py-1"
-              >
-                <span>{item.label}</span>
-                {item.badgeText && (
-                  <span className="ml-1.5 px-1.5 py-0.2 text-[9px] bg-[var(--color-accent-coral)] text-white font-semibold rounded-xs">
-                    {item.badgeText}
-                  </span>
-                )}
-                <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-[var(--color-accent-tan)] transition-all duration-300 group-hover:w-full" />
-              </Link>
-            ))}
+            {navLinks.slice(0, 5).map((item: any, index: number) => {
+              const href = getLinkHref(item)
+              return (
+                <Link
+                  key={index}
+                  href={href}
+                  target={item?.newTab ? '_blank' : undefined}
+                  rel={item?.newTab ? 'noopener noreferrer' : undefined}
+                  className="text-xs uppercase font-sans font-medium tracking-[0.15em] text-[var(--color-text-primary)] hover:text-[var(--color-accent-tan)] transition-colors relative group py-1"
+                >
+                  <span>{item.label}</span>
+                  {item.badgeText && (
+                    <span className="ml-1.5 px-1.5 py-0.2 text-[9px] bg-[var(--color-accent-coral)] text-white font-semibold rounded-xs">
+                      {item.badgeText}
+                    </span>
+                  )}
+                  <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-[var(--color-accent-tan)] transition-all duration-300 group-hover:w-full" />
+                </Link>
+              )
+            })}
           </nav>
 
           {/* 3. Center Brand Logo (Reference Design Botanical Identity) */}
@@ -142,21 +148,26 @@ export function Header({ headerData, navigationItems }: HeaderProps) {
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-[var(--color-border-subtle)] bg-[var(--color-canvas-bg)] px-6 py-8 shadow-xl animate-in slide-in-from-top duration-300">
           <nav className="flex flex-col space-y-5">
-            {navLinks.map((item: any, index: number) => (
-              <Link
-                key={index}
-                href={item.url}
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-sm uppercase font-sans font-medium tracking-[0.15em] text-[var(--color-text-primary)] hover:text-[var(--color-accent-tan)] transition-colors flex items-center justify-between"
-              >
-                <span>{item.label}</span>
-                {item.badgeText && (
-                  <span className="px-2 py-0.5 text-[9px] bg-[var(--color-accent-coral)] text-white font-semibold rounded-xs">
-                    {item.badgeText}
-                  </span>
-                )}
-              </Link>
-            ))}
+            {navLinks.map((item: any, index: number) => {
+              const href = getLinkHref(item)
+              return (
+                <Link
+                  key={index}
+                  href={href}
+                  target={item?.newTab ? '_blank' : undefined}
+                  rel={item?.newTab ? 'noopener noreferrer' : undefined}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-sm uppercase font-sans font-medium tracking-[0.15em] text-[var(--color-text-primary)] hover:text-[var(--color-accent-tan)] transition-colors flex items-center justify-between"
+                >
+                  <span>{item.label}</span>
+                  {item.badgeText && (
+                    <span className="px-2 py-0.5 text-[9px] bg-[var(--color-accent-coral)] text-white font-semibold rounded-xs">
+                      {item.badgeText}
+                    </span>
+                  )}
+                </Link>
+              )
+            })}
             <div className="border-t border-[var(--color-border-subtle)] pt-4 flex flex-col space-y-3 text-xs uppercase font-sans tracking-[0.15em] text-[var(--color-text-secondary)]">
               <Link href="/faq" onClick={() => setMobileMenuOpen(false)}>FAQ</Link>
               <Link href="/contact" onClick={() => setMobileMenuOpen(false)}>Contact</Link>

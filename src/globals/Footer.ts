@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { linkFields } from '../fields/link'
 
 export const Footer: GlobalConfig = {
   slug: 'footer',
@@ -26,14 +27,11 @@ export const Footer: GlobalConfig = {
       type: 'group',
       label: 'Column 2: Store Links',
       fields: [
-        { name: 'columnTitle', type: 'text', defaultValue: 'SOUL & LANE' },
+        { name: 'columnTitle', type: 'text', defaultValue: 'COLLECTIONS' },
         {
           name: 'links',
           type: 'array',
-          fields: [
-            { name: 'label', type: 'text', required: true },
-            { name: 'url', type: 'text', required: true },
-          ],
+          fields: linkFields,
         },
       ],
     },
@@ -46,10 +44,7 @@ export const Footer: GlobalConfig = {
         {
           name: 'links',
           type: 'array',
-          fields: [
-            { name: 'label', type: 'text', required: true },
-            { name: 'url', type: 'text', required: true },
-          ],
+          fields: linkFields,
         },
       ],
     },

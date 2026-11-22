@@ -2370,8 +2370,46 @@ export interface Footer {
     columnTitle?: string | null;
     links?:
       | {
+          /**
+           * Display label for the link or CTA button.
+           */
           label: string;
-          url: string;
+          /**
+           * Choose whether this links to an internal store item or an external web address.
+           */
+          linkType?: ('internal' | 'custom') | null;
+          /**
+           * Select any internal page, category, collection, product type, or product.
+           */
+          internalDoc?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'categories';
+                value: number | Category;
+              } | null)
+            | ({
+                relationTo: 'collections';
+                value: number | Collection;
+              } | null)
+            | ({
+                relationTo: 'product-types';
+                value: number | ProductType;
+              } | null)
+            | ({
+                relationTo: 'products';
+                value: number | Product;
+              } | null);
+          /**
+           * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+           */
+          url?: string | null;
+          /**
+           * Open link in a new browser tab
+           */
+          newTab?: boolean | null;
           id?: string | null;
         }[]
       | null;
@@ -2380,8 +2418,46 @@ export interface Footer {
     columnTitle?: string | null;
     links?:
       | {
+          /**
+           * Display label for the link or CTA button.
+           */
           label: string;
-          url: string;
+          /**
+           * Choose whether this links to an internal store item or an external web address.
+           */
+          linkType?: ('internal' | 'custom') | null;
+          /**
+           * Select any internal page, category, collection, product type, or product.
+           */
+          internalDoc?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'categories';
+                value: number | Category;
+              } | null)
+            | ({
+                relationTo: 'collections';
+                value: number | Collection;
+              } | null)
+            | ({
+                relationTo: 'product-types';
+                value: number | ProductType;
+              } | null)
+            | ({
+                relationTo: 'products';
+                value: number | Product;
+              } | null);
+          /**
+           * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+           */
+          url?: string | null;
+          /**
+           * Open link in a new browser tab
+           */
+          newTab?: boolean | null;
           id?: string | null;
         }[]
       | null;
@@ -2408,13 +2484,45 @@ export interface Navigation {
    */
   items: {
     /**
-     * Menu link text (e.g. "SALE", "SHOP", "OUR STORY").
+     * Display label for the link or CTA button.
      */
     label: string;
     /**
-     * Link destination URL (e.g. "/shop", "/collections/sale", "/about").
+     * Choose whether this links to an internal store item or an external web address.
      */
-    url: string;
+    linkType?: ('internal' | 'custom') | null;
+    /**
+     * Select any internal page, category, collection, product type, or product.
+     */
+    internalDoc?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'categories';
+          value: number | Category;
+        } | null)
+      | ({
+          relationTo: 'collections';
+          value: number | Collection;
+        } | null)
+      | ({
+          relationTo: 'product-types';
+          value: number | ProductType;
+        } | null)
+      | ({
+          relationTo: 'products';
+          value: number | Product;
+        } | null);
+    /**
+     * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+     */
+    url?: string | null;
+    /**
+     * Open link in a new browser tab
+     */
+    newTab?: boolean | null;
     /**
      * Optional pill badge (e.g. "HOT", "NEW").
      */
@@ -2424,8 +2532,46 @@ export interface Navigation {
      */
     children?:
       | {
+          /**
+           * Display label for the link or CTA button.
+           */
           label: string;
-          url: string;
+          /**
+           * Choose whether this links to an internal store item or an external web address.
+           */
+          linkType?: ('internal' | 'custom') | null;
+          /**
+           * Select any internal page, category, collection, product type, or product.
+           */
+          internalDoc?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'categories';
+                value: number | Category;
+              } | null)
+            | ({
+                relationTo: 'collections';
+                value: number | Collection;
+              } | null)
+            | ({
+                relationTo: 'product-types';
+                value: number | ProductType;
+              } | null)
+            | ({
+                relationTo: 'products';
+                value: number | Product;
+              } | null);
+          /**
+           * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+           */
+          url?: string | null;
+          /**
+           * Open link in a new browser tab
+           */
+          newTab?: boolean | null;
           id?: string | null;
         }[]
       | null;
@@ -2672,7 +2818,10 @@ export interface FooterSelect<T extends boolean = true> {
           | T
           | {
               label?: T;
+              linkType?: T;
+              internalDoc?: T;
               url?: T;
+              newTab?: T;
               id?: T;
             };
       };
@@ -2684,7 +2833,10 @@ export interface FooterSelect<T extends boolean = true> {
           | T
           | {
               label?: T;
+              linkType?: T;
+              internalDoc?: T;
               url?: T;
+              newTab?: T;
               id?: T;
             };
       };
@@ -2711,13 +2863,19 @@ export interface NavigationSelect<T extends boolean = true> {
     | T
     | {
         label?: T;
+        linkType?: T;
+        internalDoc?: T;
         url?: T;
+        newTab?: T;
         badgeText?: T;
         children?:
           | T
           | {
               label?: T;
+              linkType?: T;
+              internalDoc?: T;
               url?: T;
+              newTab?: T;
               id?: T;
             };
         id?: T;

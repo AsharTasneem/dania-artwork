@@ -361,13 +361,13 @@ async function seedDaniaBrandAndCatalog() {
       await payload.update({
         collection: 'products',
         id: existing.docs[0].id,
-        data: payloadData,
+        data: payloadData as any,
       })
       console.log(`Updated: ${item.title}`)
     } else {
       await payload.create({
         collection: 'products',
-        data: payloadData,
+        data: payloadData as any,
       })
       console.log(`Created: ${item.title}`)
     }

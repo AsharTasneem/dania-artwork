@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { linkFields } from '../fields/link'
 
 export const Navigation: GlobalConfig = {
   slug: 'navigation',
@@ -19,22 +20,7 @@ export const Navigation: GlobalConfig = {
         description: 'Top-level navigation items matching reference asset (Sale, Shop, Our Story, Customers, Blog, etc.).',
       },
       fields: [
-        {
-          name: 'label',
-          type: 'text',
-          required: true,
-          admin: {
-            description: 'Menu link text (e.g. "SALE", "SHOP", "OUR STORY").',
-          },
-        },
-        {
-          name: 'url',
-          type: 'text',
-          required: true,
-          admin: {
-            description: 'Link destination URL (e.g. "/shop", "/collections/sale", "/about").',
-          },
-        },
+        ...linkFields,
         {
           name: 'badgeText',
           type: 'text',
@@ -48,10 +34,7 @@ export const Navigation: GlobalConfig = {
           admin: {
             description: 'Optional nested dropdown links.',
           },
-          fields: [
-            { name: 'label', type: 'text', required: true },
-            { name: 'url', type: 'text', required: true },
-          ],
+          fields: linkFields,
         },
       ],
     },

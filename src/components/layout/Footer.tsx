@@ -1,6 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { Instagram, Youtube, Facebook } from 'lucide-react'
+import { getLinkHref } from '@/lib/get-link-href'
 
 interface FooterProps {
   data?: any
@@ -50,13 +51,21 @@ export function Footer({ data }: FooterProps) {
                     { label: 'CUSTOMERS', url: '/collections/trending' },
                     { label: 'BLOG', url: '/workshop-story' },
                   ]
-              ).map((link: any, idx: number) => (
-                <li key={idx}>
-                  <Link href={link.url} className="hover:text-[var(--color-text-primary)] transition-colors">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+              ).map((link: any, idx: number) => {
+                const href = getLinkHref(link)
+                return (
+                  <li key={idx}>
+                    <Link
+                      href={href}
+                      target={link?.newTab ? '_blank' : undefined}
+                      rel={link?.newTab ? 'noopener noreferrer' : undefined}
+                      className="hover:text-[var(--color-text-primary)] transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                )
+              })}
             </ul>
           </div>
 
@@ -75,13 +84,21 @@ export function Footer({ data }: FooterProps) {
                     { label: 'FAQ', url: '/faq' },
                     { label: 'CONTACT', url: '/contact' },
                   ]
-              ).map((link: any, idx: number) => (
-                <li key={idx}>
-                  <Link href={link.url} className="hover:text-[var(--color-text-primary)] transition-colors">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+              ).map((link: any, idx: number) => {
+                const href = getLinkHref(link)
+                return (
+                  <li key={idx}>
+                    <Link
+                      href={href}
+                      target={link?.newTab ? '_blank' : undefined}
+                      rel={link?.newTab ? 'noopener noreferrer' : undefined}
+                      className="hover:text-[var(--color-text-primary)] transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                )
+              })}
             </ul>
           </div>
 

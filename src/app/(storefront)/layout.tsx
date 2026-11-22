@@ -44,10 +44,10 @@ export default async function StorefrontLayout({
     const payload = await getPayload({ config: configPromise })
 
     const [headerRes, navRes, announceRes, footerRes] = await Promise.all([
-      payload.findGlobal({ slug: 'header' }).catch(() => null),
-      payload.findGlobal({ slug: 'navigation' }).catch(() => null),
-      payload.findGlobal({ slug: 'announcement-bar' }).catch(() => null),
-      payload.findGlobal({ slug: 'footer' }).catch(() => null),
+      payload.findGlobal({ slug: 'header', depth: 2 }).catch(() => null),
+      payload.findGlobal({ slug: 'navigation', depth: 2 }).catch(() => null),
+      payload.findGlobal({ slug: 'announcement-bar', depth: 1 }).catch(() => null),
+      payload.findGlobal({ slug: 'footer', depth: 2 }).catch(() => null),
     ])
 
     headerData = headerRes
