@@ -14,15 +14,25 @@ export const Header: GlobalConfig = {
     {
       name: 'brandName',
       type: 'text',
-      required: true,
-      defaultValue: 'Dania Artwork & Handmade Crafts',
+      label: 'Brand Name / Heading',
+      admin: {
+        description: 'Header brand title displayed next to the logo (e.g. "DANIA\'S PAINT BRUSH"). Leave empty to hide.',
+      },
+    },
+    {
+      name: 'tagline',
+      type: 'text',
+      label: 'Studio Tagline / Subtitle',
+      admin: {
+        description: 'Artisanal studio tagline displayed under the brand title (e.g. "ARTISANAL STUDIO"). Leave empty to hide.',
+      },
     },
     {
       name: 'logo',
       type: 'upload',
       relationTo: 'media',
       admin: {
-        description: 'Botanical vector or high-resolution store logo.',
+        description: 'High-resolution brand logo (e.g. upscaled Dania watercolor palette & brushes logo).',
       },
     },
     {

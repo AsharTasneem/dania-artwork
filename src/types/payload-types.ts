@@ -2444,9 +2444,16 @@ export interface HomepageLayout {
  */
 export interface Header {
   id: number;
-  brandName: string;
   /**
-   * Botanical vector or high-resolution store logo.
+   * Header brand title displayed next to the logo (e.g. "DANIA'S PAINT BRUSH"). Leave empty to hide.
+   */
+  brandName?: string | null;
+  /**
+   * Artisanal studio tagline displayed under the brand title (e.g. "ARTISANAL STUDIO"). Leave empty to hide.
+   */
+  tagline?: string | null;
+  /**
+   * High-resolution brand logo (e.g. upscaled Dania watercolor palette & brushes logo).
    */
   logo?: (number | null) | Media;
   /**
@@ -2581,7 +2588,7 @@ export interface Footer {
 export interface Navigation {
   id: number;
   /**
-   * Top-level navigation items matching reference asset (Sale, Shop, Our Story, Customers, Blog, etc.).
+   * Center navigation items (Sale, Shop, Our Story, Customers, Blog, etc.).
    */
   items: {
     /**
@@ -2678,6 +2685,59 @@ export interface Navigation {
       | null;
     id?: string | null;
   }[];
+  /**
+   * Manage right-side header elements: FAQ, Contact, Search button, and My Cart button. Reorderable, togglable, and fully CMS controlled.
+   */
+  headerActions?:
+    | {
+        /**
+         * Action type determines whether this is a link or an interactive header tool.
+         */
+        actionType: 'link' | 'search' | 'cart';
+        /**
+         * Display label for the action (e.g. "FAQ", "CONTACT", "Search", "MY CART").
+         */
+        label: string;
+        linkType?: ('internal' | 'custom') | null;
+        /**
+         * Select an internal page or catalog item.
+         */
+        internalDoc?:
+          | ({
+              relationTo: 'pages';
+              value: number | Page;
+            } | null)
+          | ({
+              relationTo: 'categories';
+              value: number | Category;
+            } | null)
+          | ({
+              relationTo: 'collections';
+              value: number | Collection;
+            } | null)
+          | ({
+              relationTo: 'product-types';
+              value: number | ProductType;
+            } | null)
+          | ({
+              relationTo: 'products';
+              value: number | Product;
+            } | null);
+        /**
+         * Destination URL (e.g. /faq, /contact, /shop).
+         */
+        url?: string | null;
+        /**
+         * Open in a new browser tab
+         */
+        newTab?: boolean | null;
+        /**
+         * Toggle visibility in the header. If unchecked or removed, item will not render.
+         */
+        enabled?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2893,6 +2953,7 @@ export interface HomepageLayoutSelect<T extends boolean = true> {
  */
 export interface HeaderSelect<T extends boolean = true> {
   brandName?: T;
+  tagline?: T;
   logo?: T;
   showAnnouncement?: T;
   updatedAt?: T;
@@ -2979,6 +3040,18 @@ export interface NavigationSelect<T extends boolean = true> {
               newTab?: T;
               id?: T;
             };
+        id?: T;
+      };
+  headerActions?:
+    | T
+    | {
+        actionType?: T;
+        label?: T;
+        linkType?: T;
+        internalDoc?: T;
+        url?: T;
+        newTab?: T;
+        enabled?: T;
         id?: T;
       };
   updatedAt?: T;

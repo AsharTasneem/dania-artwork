@@ -66,7 +66,7 @@ export default async function StorefrontLayout({
           <AnnouncementBar data={announcementData} />
 
           {/* Sticky Storefront Navigation Header */}
-          <Header headerData={headerData} navigationItems={navigationData?.items} />
+          <Header headerData={headerData} navigationData={navigationData} />
 
           {/* Main Content Area */}
           <main className="min-h-[70vh]">
