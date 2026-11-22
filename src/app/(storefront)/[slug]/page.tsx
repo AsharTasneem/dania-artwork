@@ -23,16 +23,17 @@ export async function generateMetadata({ params }: CMSPageProps): Promise<Metada
       limit: 1,
     })
     const page = res.docs[0]
-    if (!page) return { title: 'Page Not Found | Dania Artwork' }
+    if (!page) return {}
+
+    const storeSettings = await payload.findGlobal({ slug: 'store-settings' }).catch(() => null)
+    const siteTitle = storeSettings?.storeName || ''
 
     return {
-      title: page.seo?.metaTitle || `${page.title} | Dania Artwork`,
-      description: page.seo?.metaDescription,
+      title: page.seo?.metaTitle || (page.title ? (siteTitle ? `${page.title} | ${siteTitle}` : page.title) : undefined),
+      description: page.seo?.metaDescription || undefined,
     }
   } catch {
-    return {
-      title: 'Dania Artwork & Handmade Crafts',
-    }
+    return {}
   }
 }
 

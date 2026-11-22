@@ -25,8 +25,8 @@ export function Header({ headerData, navigationItems }: HeaderProps) {
   const toggleCart = useCartStore((state) => state.toggleCart)
 
   const logoUrl = typeof headerData?.logo === 'object' ? headerData?.logo?.url : null
-  const logoAlt = typeof headerData?.logo === 'object' ? headerData?.logo?.alt : 'Dania Artwork'
-  const brandName = headerData?.brandName || 'soul & lane / Dania Artwork'
+  const logoAlt = typeof headerData?.logo === 'object' ? headerData?.logo?.alt : (headerData?.brandName || "Dania's Paint Brush")
+  const brandName = headerData?.brandName || "Dania's Paint Brush"
 
   // Default left navigation links matching reference asset if not customized in CMS
   const navLinks = navigationItems && navigationItems.length > 0

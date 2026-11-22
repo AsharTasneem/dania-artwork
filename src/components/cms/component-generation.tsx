@@ -9,6 +9,8 @@ import { NewsletterBar } from '@/components/cms/blocks/newsletter-section'
 import { ImageTextSection } from '@/components/cms/blocks/image-text-section'
 import { RichTextSection } from '@/components/cms/blocks/rich-text-section'
 import { TestimonialsSection } from '@/components/cms/blocks/testimonials'
+import { ContactSection } from '@/components/cms/blocks/contact-section'
+import { FaqAccordion } from '@/components/cms/blocks/faq-accordion'
 
 // SINGLE SOURCE OF TRUTH: MAPPING PAYLOAD BLOCK SLUGS TO REACT COMPONENTS
 export const COMPONENT_REGISTRY: Record<string, React.ComponentType<any>> = {
@@ -22,6 +24,8 @@ export const COMPONENT_REGISTRY: Record<string, React.ComponentType<any>> = {
   imageTextSection: ImageTextSection,
   richText: RichTextSection,
   testimonials: TestimonialsSection,
+  contactSection: ContactSection,
+  faqAccordion: FaqAccordion,
 }
 
 export interface BlockData {

@@ -20,7 +20,7 @@ export function Footer({ data }: FooterProps) {
           {/* Column 1: Brand & Contact Info */}
           <div className="flex flex-col space-y-4">
             <h4 className="font-serif text-2xl uppercase tracking-widest font-light text-[var(--color-text-primary)]">
-              {colOne?.studioName || 'soul & lane'}
+              {colOne?.studioName || "Dania's Paint Brush"}
             </h4>
             <div className="text-xs font-sans text-[var(--color-text-secondary)] space-y-2 pt-2">
               {colOne?.supportPhone && (
@@ -39,7 +39,7 @@ export function Footer({ data }: FooterProps) {
           {/* Column 2: Brand / Store Links */}
           <div className="flex flex-col space-y-4">
             <h5 className="font-sans text-[11px] uppercase font-semibold tracking-[0.2em] text-[var(--color-text-primary)]">
-              {colTwo?.columnTitle || 'SOUL & LANE'}
+              {colTwo?.columnTitle || 'COLLECTIONS'}
             </h5>
             <ul className="space-y-2.5 text-xs font-sans text-[var(--color-text-secondary)]">
               {(colTwo?.links && colTwo.links.length > 0
@@ -150,7 +150,7 @@ export function Footer({ data }: FooterProps) {
 
         {/* Bottom Bar: Copyright */}
         <div className="border-t border-[var(--color-border-subtle)] pt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] font-sans text-[var(--color-text-muted)]">
-          <p>{data?.copyrightText || '© 2026 Dania Artwork & Handmade Crafts. All rights reserved.'}</p>
+          <p>{data?.copyrightText || "© 2026 Dania's Paint Brush. All rights reserved."}</p>
           <div className="flex items-center space-x-6 mt-4 sm:mt-0">
             <Link href="/privacy-policy" className="hover:underline">Privacy Policy</Link>
             <Link href="/terms" className="hover:underline">Terms of Service</Link>

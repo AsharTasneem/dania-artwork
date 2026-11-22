@@ -10,6 +10,8 @@ import { NewsletterBarBlock } from '../blocks/NewsletterBar/config'
 import { ImageTextSectionBlock } from '../blocks/ImageTextSection/config'
 import { RichTextSectionBlock } from '../blocks/RichTextSection/config'
 import { TestimonialsBlock } from '../blocks/Testimonials/config'
+import { ContactSectionBlock } from '../blocks/ContactSection/config'
+import { FaqAccordionBlock } from '../blocks/FaqAccordion/config'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -62,6 +64,8 @@ export const Pages: CollectionConfig = {
         ImageTextSectionBlock,
         RichTextSectionBlock,
         TestimonialsBlock,
+        ContactSectionBlock,
+        FaqAccordionBlock,
       ],
     },
     {

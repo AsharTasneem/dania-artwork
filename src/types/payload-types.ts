@@ -1214,6 +1214,64 @@ export interface Page {
             blockName?: string | null;
             blockType: 'testimonials';
           }
+        | {
+            /**
+             * Section headline (e.g. Contact Our Studio).
+             */
+            headline?: string | null;
+            /**
+             * Section subhead (e.g. Get in Touch).
+             */
+            subhead?: string | null;
+            /**
+             * Short intro description.
+             */
+            description?: string | null;
+            /**
+             * Support phone or WhatsApp number.
+             */
+            phone?: string | null;
+            /**
+             * Studio email address.
+             */
+            email?: string | null;
+            /**
+             * WhatsApp number for click-to-chat (e.g. +923001234567).
+             */
+            whatsappNumber?: string | null;
+            /**
+             * Studio operating hours.
+             */
+            hours?: string | null;
+            /**
+             * Studio workshop location (e.g. Lahore, Punjab, Pakistan).
+             */
+            location?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactSection';
+          }
+        | {
+            /**
+             * Section title (e.g. Frequently Asked Questions).
+             */
+            title?: string | null;
+            /**
+             * Section subtitle (e.g. Studio Knowledge Base).
+             */
+            subtitle?: string | null;
+            /**
+             * Short intro text explaining the FAQ.
+             */
+            description?: string | null;
+            /**
+             * WhatsApp number for custom inquiries (e.g. +92 300 1234567).
+             */
+            supportWhatsapp?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'faqAccordion';
+          }
       )[]
     | null;
   seo?: {
@@ -2003,6 +2061,30 @@ export interface PagesSelect<T extends boolean = true> {
               title?: T;
               subtitle?: T;
               items?: T;
+              id?: T;
+              blockName?: T;
+            };
+        contactSection?:
+          | T
+          | {
+              headline?: T;
+              subhead?: T;
+              description?: T;
+              phone?: T;
+              email?: T;
+              whatsappNumber?: T;
+              hours?: T;
+              location?: T;
+              id?: T;
+              blockName?: T;
+            };
+        faqAccordion?:
+          | T
+          | {
+              title?: T;
+              subtitle?: T;
+              description?: T;
+              supportWhatsapp?: T;
               id?: T;
               blockName?: T;
             };
