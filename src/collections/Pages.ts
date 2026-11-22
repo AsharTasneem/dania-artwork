@@ -1,0 +1,74 @@
+import type { CollectionConfig } from 'payload'
+import { HeroSliderBlock } from '../blocks/HeroSlider/config'
+import { PromoSplitBannersBlock } from '../blocks/PromoSplitBanners/config'
+import { CategoryQuadGridBlock } from '../blocks/CategoryQuadGrid/config'
+import { ProductShowcaseBlock } from '../blocks/ProductShowcase/config'
+import { CollectionShowcaseBlock } from '../blocks/CollectionShowcase/config'
+import { InstagramCommunityBlock } from '../blocks/InstagramCommunity/config'
+import { NewsletterBarBlock } from '../blocks/NewsletterBar/config'
+import { ImageTextSectionBlock } from '../blocks/ImageTextSection/config'
+import { RichTextSectionBlock } from '../blocks/RichTextSection/config'
+import { TestimonialsBlock } from '../blocks/Testimonials/config'
+
+export const Pages: CollectionConfig = {
+  slug: 'pages',
+  admin: {
+    useAsTitle: 'title',
+    group: 'Content & Editorial',
+    defaultColumns: ['title', 'slug', 'updatedAt'],
+  },
+  access: {
+    read: () => true,
+    create: ({ req: { user } }) => Boolean(user),
+    update: ({ req: { user } }) => Boolean(user),
+    delete: ({ req: { user } }) => (user as any)?.role === 'admin',
+  },
+  fields: [
+    {
+      name: 'title',
+      type: 'text',
+      required: true,
+      admin: {
+        description: 'Page title (e.g. About Our Studio, Care Instructions, Returns & Exchanges).',
+      },
+    },
+    {
+      name: 'slug',
+      type: 'text',
+      required: true,
+      unique: true,
+      index: true,
+      admin: {
+        description: 'URL segment for this editorial page (/[slug]).',
+      },
+    },
+    {
+      name: 'layout',
+      type: 'blocks',
+      required: true,
+      admin: {
+        description: 'Dynamic page sections composed using the shared block builder.',
+      },
+      blocks: [
+        HeroSliderBlock,
+        PromoSplitBannersBlock,
+        CategoryQuadGridBlock,
+        ProductShowcaseBlock,
+        CollectionShowcaseBlock,
+        InstagramCommunityBlock,
+        NewsletterBarBlock,
+        ImageTextSectionBlock,
+        RichTextSectionBlock,
+        TestimonialsBlock,
+      ],
+    },
+    {
+      name: 'seo',
+      type: 'group',
+      fields: [
+        { name: 'metaTitle', type: 'text' },
+        { name: 'metaDescription', type: 'textarea' },
+      ],
+    },
+  ],
+}

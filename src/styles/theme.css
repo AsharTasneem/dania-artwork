@@ -1,0 +1,33 @@
+:root {
+  /* Canvas & Neutral Backgrounds */
+  --color-canvas-bg: #FBF9F5;          /* Warm alabaster canvas */
+  --color-surface-white: #FFFFFF;      /* Clean card surface */
+  --color-surface-subtle: #F3EFE6;     /* Cream background for promo boxes */
+  --color-surface-overlay: #EBE6DA;    /* Divider & input field background */
+
+  /* Text & Typographic Hierarchy */
+  --color-text-primary: #2B2A27;       /* Soft charcoal (never harsh #000) */
+  --color-text-secondary: #767267;     /* Warm muted grey for subtext */
+  --color-text-muted: #A39E93;         /* Placeholder text & inactive dots */
+
+  /* Artisanal Brand Accents */
+  --color-accent-tan: #B89658;         /* Warm ochre gold (Hero CTA, Newsletter button) */
+  --color-accent-tan-hover: #A08249;   /* Darker ochre on interaction */
+  --color-accent-olive: #7B8A64;       /* Sage/Olive green ("New" badge, promo box) */
+  --color-accent-coral: #C96A53;       /* Terracotta/Coral ("Sale" badge, alert banner) */
+  --color-accent-charcoal: #2D2D2D;    /* Deep slate (Primary buttons, footer links) */
+  --color-accent-charcoal-hover: #1A1A1A;
+
+  /* Borders & Dividers */
+  --color-border-subtle: #E8E3D7;      /* Clean 1px divider lines */
+  --color-border-strong: #D1C9B8;      /* Active input border */
+
+  /* Typography Families */
+  --font-serif-display: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-sans-body: "Plus Jakarta Sans", "Inter", -apple-system, sans-serif;
+
+  /* Spatial Scale */
+  --spacing-section-desktop: 96px;     /* Vertical breathing room */
+  --spacing-section-mobile: 56px;
+  --max-content-width: 1320px;
+}

@@ -1,0 +1,97 @@
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+export interface CartItem {
+  id: string // unique identifier (productId or variantId)
+  productId: string
+  title: string
+  price: number
+  salePrice?: number | null
+  image?: string | null
+  quantity: number
+  customNotes?: string | null
+  inventoryType: 'ready_to_ship' | 'made_to_order'
+  prepTimeMinDays?: number | null
+  prepTimeMaxDays?: number | null
+  variantTitle?: string | null
+}
+
+interface CartStore {
+  items: CartItem[]
+  isOpen: boolean
+  addItem: (item: Omit<CartItem, 'quantity'> & { quantity?: number }) => void
+  removeItem: (id: string) => void
+  updateQuantity: (id: string, quantity: number) => void
+  clearCart: () => void
+  openCart: () => void
+  closeCart: () => void
+  toggleCart: () => void
+  getSubtotal: () => number
+  getTotalCount: () => number
+}
+
+export const useCartStore = create<CartStore>()(
+  persist(
+    (set, get) => ({
+      items: [],
+      isOpen: false,
+
+      addItem: (newItem) => {
+        set((state) => {
+          const existingIndex = state.items.findIndex(
+            (i) => i.id === newItem.id && (i.customNotes || '') === (newItem.customNotes || '')
+          )
+
+          const addQuantity = newItem.quantity || 1
+
+          if (existingIndex > -1) {
+            const updated = [...state.items]
+            updated[existingIndex].quantity += addQuantity
+            return { items: updated, isOpen: true }
+          }
+
+          return {
+            items: [...state.items, { ...newItem, quantity: addQuantity }],
+            isOpen: true,
+          }
+        })
+      },
+
+      removeItem: (id) => {
+        set((state) => ({
+          items: state.items.filter((i) => i.id !== id),
+        }))
+      },
+
+      updateQuantity: (id, quantity) => {
+        set((state) => {
+          if (quantity <= 0) {
+            return { items: state.items.filter((i) => i.id !== id) }
+          }
+          return {
+            items: state.items.map((i) => (i.id === id ? { ...i, quantity } : i)),
+          }
+        })
+      },
+
+      clearCart: () => set({ items: [] }),
+      openCart: () => set({ isOpen: true }),
+      closeCart: () => set({ isOpen: false }),
+      toggleCart: () => set((state) => ({ isOpen: !state.isOpen })),
+
+      getSubtotal: () => {
+        return get().items.reduce((sum, item) => {
+          const effectivePrice = typeof item.salePrice === 'number' && item.salePrice > 0 ? item.salePrice : item.price
+          return sum + effectivePrice * item.quantity
+        }, 0)
+      },
+
+      getTotalCount: () => {
+        return get().items.reduce((sum, item) => sum + item.quantity, 0)
+      },
+    }),
+    {
+      name: 'dania_cart_store_v1',
+    }
+  )
+)
