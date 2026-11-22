@@ -1,0 +1,200 @@
+'use client'
+
+import React, { useEffect } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight } from 'lucide-react'
+import { useCartStore } from '@/store/useCartStore'
+
+export function CartDrawer() {
+  const { items, isOpen, closeCart, removeItem, updateQuantity, getSubtotal, getTotalCount } = useCartStore()
+
+  // Prevent body scroll when drawer is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [isOpen])
+
+  if (!isOpen) return null
+
+  const subtotal = getSubtotal()
+  const totalCount = getTotalCount()
+
+  // Check if any items are made to order to calculate lead time notice
+  const hasMadeToOrder = items.some((item) => item.inventoryType === 'made_to_order')
+
+  return (
+    <div className="fixed inset-0 z-50 overflow-hidden">
+      {/* Backdrop */}
+      <div
+        onClick={closeCart}
+        className="absolute inset-0 bg-black/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-300"
+      />
+
+      <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
+        <div
+          data-lenis-prevent
+          className="w-screen max-w-md bg-white shadow-2xl flex flex-col justify-between animate-in slide-in-from-right duration-300"
+        >
+          {/* Header */}
+          <div className="p-6 border-b border-[var(--color-border-subtle)] flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <ShoppingBag className="w-5 h-5 text-[var(--color-accent-tan)]" />
+              <h3 className="font-serif text-xl uppercase tracking-wider font-medium text-[var(--color-text-primary)]">
+                Shopping Cart ({totalCount})
+              </h3>
+            </div>
+            <button
+              onClick={closeCart}
+              aria-label="Close Shopping Cart"
+              className="p-1.5 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Cart Item List */}
+          <div className="flex-1 overflow-y-auto p-6 space-y-6 divide-y divide-[var(--color-border-subtle)]">
+            {items.length === 0 ? (
+              <div className="h-full flex flex-col items-center justify-center text-center py-12">
+                <ShoppingBag className="w-12 h-12 text-[var(--color-border-strong)] mb-4" />
+                <p className="font-serif text-lg uppercase tracking-wider text-[var(--color-text-primary)] mb-2">
+                  Your Cart is Empty
+                </p>
+                <p className="text-xs text-[var(--color-text-secondary)] mb-6 max-w-xs">
+                  Discover our handmade collections of paintings, crochet plushies, and bouquets.
+                </p>
+                <button
+                  onClick={closeCart}
+                  className="px-6 py-2.5 bg-[var(--color-accent-charcoal)] hover:bg-[var(--color-accent-charcoal-hover)] text-white text-xs uppercase font-medium tracking-widest transition-colors"
+                >
+                  Explore Catalog
+                </button>
+              </div>
+            ) : (
+              items.map((item) => {
+                const effectivePrice =
+                  typeof item.salePrice === 'number' && item.salePrice > 0 ? item.salePrice : item.price
+
+                return (
+                  <div key={item.id} className="pt-6 first:pt-0 flex space-x-4">
+                    {/* Thumbnail */}
+                    <div className="relative w-20 h-20 bg-[var(--color-surface-subtle)] shrink-0 overflow-hidden border border-[var(--color-border-subtle)]">
+                      {item.image ? (
+                        <Image src={item.image} alt={item.title} fill className="object-cover" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-[10px] text-stone-400">
+                          Art
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Details */}
+                    <div className="flex-1 flex flex-col justify-between">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <h4 className="text-xs uppercase font-sans font-medium tracking-wider text-[var(--color-text-primary)] line-clamp-1">
+                            {item.title}
+                          </h4>
+                          {item.variantTitle && (
+                            <span className="text-[10px] text-[var(--color-text-muted)] block mt-0.5">
+                              {item.variantTitle}
+                            </span>
+                          )}
+                          {item.customNotes && (
+                            <p className="text-[10px] italic text-[var(--color-text-secondary)] mt-1 line-clamp-2">
+                              Note: {item.customNotes}
+                            </p>
+                          )}
+                          {item.inventoryType === 'made_to_order' && (
+                            <span className="text-[9px] uppercase font-semibold text-[var(--color-accent-tan)] tracking-wider block mt-1">
+                              Made-to-Order ({item.prepTimeMinDays || 3}–{item.prepTimeMaxDays || 7} days)
+                            </span>
+                          )}
+                        </div>
+
+                        <button
+                          onClick={() => removeItem(item.id)}
+                          aria-label="Remove item"
+                          className="text-stone-400 hover:text-red-600 transition-colors p-1"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      {/* Quantity & Price */}
+                      <div className="flex items-center justify-between pt-3">
+                        <div className="flex items-center border border-[var(--color-border-strong)] rounded-xs">
+                          <button
+                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                            className="p-1 hover:bg-stone-100 transition-colors"
+                          >
+                            <Minus className="w-3 h-3 text-stone-600" />
+                          </button>
+                          <span className="px-2.5 text-xs font-medium text-stone-900">{item.quantity}</span>
+                          <button
+                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                            className="p-1 hover:bg-stone-100 transition-colors"
+                          >
+                            <Plus className="w-3 h-3 text-stone-600" />
+                          </button>
+                        </div>
+
+                        <span className="text-xs font-semibold text-stone-900">
+                          Rs. {(effectivePrice * item.quantity).toLocaleString()}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })
+            )}
+          </div>
+
+          {/* Footer Actions */}
+          {items.length > 0 && (
+            <div className="p-6 border-t border-[var(--color-border-subtle)] bg-[var(--color-canvas-bg)] space-y-4">
+              {hasMadeToOrder && (
+                <div className="p-3 bg-[var(--color-surface-subtle)] border border-[var(--color-border-subtle)] rounded-xs text-[10px] text-[var(--color-text-secondary)] leading-relaxed">
+                  Your order contains handcrafted items created upon order. Entire package will ship in 4–7 business days.
+                </div>
+              )}
+
+              <div className="flex items-center justify-between text-xs font-sans">
+                <span className="uppercase tracking-widest text-[var(--color-text-secondary)]">Subtotal</span>
+                <span className="font-serif text-lg font-bold text-[var(--color-text-primary)]">
+                  Rs. {subtotal.toLocaleString()}
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-2 pt-2">
+                <Link
+                  href="/checkout"
+                  onClick={closeCart}
+                  className="w-full py-3.5 bg-[var(--color-accent-tan)] hover:bg-[var(--color-accent-tan-hover)] text-white text-xs uppercase font-sans font-semibold tracking-widest text-center flex items-center justify-center gap-2 shadow-sm transition-colors"
+                >
+                  <span>Proceed to Checkout</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+
+                <Link
+                  href="/cart"
+                  onClick={closeCart}
+                  className="w-full py-2.5 border border-[var(--color-border-strong)] hover:bg-white text-[var(--color-text-primary)] text-xs uppercase font-sans font-medium tracking-widest text-center transition-colors"
+                >
+                  View Full Cart
+                </Link>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}

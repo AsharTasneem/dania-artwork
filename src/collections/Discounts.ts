@@ -1,0 +1,82 @@
+import type { CollectionConfig } from 'payload'
+
+export const Discounts: CollectionConfig = {
+  slug: 'discounts',
+  admin: {
+    useAsTitle: 'code',
+    group: 'Merchandising',
+    defaultColumns: ['code', 'type', 'value', 'isActive', 'redemptionCount'],
+  },
+  access: {
+    read: () => true,
+    create: ({ req: { user } }) => Boolean(user),
+    update: ({ req: { user } }) => Boolean(user),
+    delete: ({ req: { user } }) => (user as any)?.role === 'admin',
+  },
+  fields: [
+    {
+      name: 'code',
+      type: 'text',
+      required: true,
+      unique: true,
+      index: true,
+      admin: {
+        description: 'Uppercase coupon code (e.g. WELCOME10, SUMMERDROP, EID2026).',
+      },
+    },
+    {
+      name: 'type',
+      type: 'select',
+      required: true,
+      defaultValue: 'percentage',
+      options: [
+        { label: 'Percentage Discount (e.g. 15% OFF)', value: 'percentage' },
+        { label: 'Fixed Amount Discount (e.g. 500 PKR OFF)', value: 'fixed' },
+      ],
+    },
+    {
+      name: 'value',
+      type: 'number',
+      required: true,
+      admin: {
+        description: 'Discount percentage or fixed currency amount.',
+      },
+    },
+    {
+      name: 'minOrderValue',
+      type: 'number',
+      defaultValue: 0,
+      admin: {
+        description: 'Minimum subtotal required to apply this coupon.',
+      },
+    },
+    {
+      name: 'maxRedemptions',
+      type: 'number',
+      admin: {
+        description: 'Total allowed uses before coupon expires (leave blank for unlimited).',
+      },
+    },
+    {
+      name: 'redemptionCount',
+      type: 'number',
+      defaultValue: 0,
+      access: {
+        update: () => false,
+      },
+    },
+    {
+      name: 'validFrom',
+      type: 'date',
+    },
+    {
+      name: 'validUntil',
+      type: 'date',
+    },
+    {
+      name: 'isActive',
+      type: 'checkbox',
+      defaultValue: true,
+    },
+  ],
+}
