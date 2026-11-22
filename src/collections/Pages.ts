@@ -48,10 +48,17 @@ export const Pages: CollectionConfig = {
       },
     },
     {
+      name: 'content',
+      type: 'richText',
+      admin: {
+        description: 'Main page content (WordPress-style rich text editor with headings, paragraphs, bullet lists, links, etc.).',
+      },
+    },
+    {
       name: 'layout',
       type: 'blocks',
       admin: {
-        description: 'Dynamic page sections composed using the shared block builder.',
+        description: 'Optional supplementary page blocks (such as newsletter signup, hero sliders, or product showcases).',
       },
       blocks: [
         HeroSliderBlock,

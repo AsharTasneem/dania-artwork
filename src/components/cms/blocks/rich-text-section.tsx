@@ -34,22 +34,38 @@ export function LexicalNodeRenderer({ nodes }: { nodes: any[] }) {
         switch (node.type) {
           case 'heading': {
             const Tag = (node.tag || 'h2') as keyof React.JSX.IntrinsicElements
+            const sizeClass =
+              node.tag === 'h1'
+                ? 'text-2xl sm:text-3xl font-serif font-light'
+                : node.tag === 'h3'
+                ? 'text-base sm:text-lg font-serif font-semibold'
+                : 'text-lg sm:text-xl font-serif font-medium'
+
             return (
-              <Tag key={index} className="mt-8 mb-4">
+              <Tag
+                key={index}
+                className={`mt-8 mb-3 uppercase tracking-wider text-[var(--color-text-primary)] ${sizeClass}`}
+              >
                 <LexicalNodeRenderer nodes={node.children} />
               </Tag>
             )
           }
-          case 'paragraph':
+          case 'paragraph': {
+            if (!node.children || node.children.length === 0) return null
+            const hasText = node.children.some((c: any) => c.text && c.text.trim().length > 0)
+            if (!hasText) return null
+
             return (
-              <p key={index} className="mb-4 text-sm leading-relaxed text-stone-700">
+              <p key={index} className="mb-4 text-xs sm:text-sm leading-relaxed text-stone-700 font-sans">
                 <LexicalNodeRenderer nodes={node.children} />
               </p>
             )
+          }
           case 'list': {
             const ListTag = node.listType === 'number' ? 'ol' : 'ul'
+            const listClass = node.listType === 'number' ? 'list-decimal' : 'list-disc'
             return (
-              <ListTag key={index} className="my-4 pl-6 space-y-1 text-sm text-stone-700">
+              <ListTag key={index} className={`my-4 pl-6 space-y-1.5 text-xs sm:text-sm text-stone-700 ${listClass}`}>
                 <LexicalNodeRenderer nodes={node.children} />
               </ListTag>
             )

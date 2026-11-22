@@ -968,7 +968,25 @@ export interface Page {
    */
   slug?: string | null;
   /**
-   * Dynamic page sections composed using the shared block builder.
+   * Main page content (WordPress-style rich text editor with headings, paragraphs, bullet lists, links, etc.).
+   */
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Optional supplementary page blocks (such as newsletter signup, hero sliders, or product showcases).
    */
   layout?:
     | (
@@ -1925,6 +1943,7 @@ export interface ShippingMethodsSelect<T extends boolean = true> {
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
+  content?: T;
   layout?:
     | T
     | {
