@@ -69,7 +69,7 @@ export function HeroSlider({ data }: HeroSliderProps) {
 
           {/* Right / Hero Imagery (Reference Design Hanging Planter / Studio Art) */}
           <div className="w-full lg:w-1/2 relative h-[320px] sm:h-[420px] md:h-[500px] flex items-center justify-center">
-            {imageUrl && (
+            {imageUrl ? (
               <div className="relative w-full h-full">
                 <Image
                   src={imageUrl}
@@ -79,6 +79,19 @@ export function HeroSlider({ data }: HeroSliderProps) {
                   className="object-contain object-center transition-all duration-700 ease-out"
                   sizes="(max-width: 1024px) 100vw, 50vw"
                 />
+              </div>
+            ) : (
+              <div className="relative w-full h-full max-h-[460px] flex flex-col items-center justify-center rounded-2xl bg-gradient-to-tr from-[#ece6dc] via-[#f7f5f0] to-[#eae3d8] border border-[#e4ded4] p-8 text-center shadow-inner">
+                <div className="w-24 h-24 rounded-full bg-white/90 border border-stone-200/70 flex items-center justify-center mb-6 shadow-sm">
+                  <span className="font-serif text-4xl">🎨</span>
+                </div>
+                <h3 className="font-serif text-2xl sm:text-3xl uppercase tracking-wider text-[var(--color-text-primary)] font-light mb-3">
+                  Artisanal Creations
+                </h3>
+                <div className="w-12 h-0.5 bg-[var(--color-accent-tan)] mb-4" />
+                <p className="text-xs uppercase tracking-[0.2em] text-[var(--color-text-secondary)] font-sans max-w-xs leading-relaxed">
+                  Paintings • Crochet • Pipe Cleaners • Bespoke Crafts
+                </p>
               </div>
             )}
           </div>

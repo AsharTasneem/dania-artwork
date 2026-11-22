@@ -77,20 +77,25 @@ export function ProductCard({ product, currencySymbol = 'Rs.' }: ProductCardProp
           )}
         </div>
 
-        {/* Product Image */}
-        {imageUrl ? (
-          <Image
-            src={imageUrl}
-            alt={imageAlt || product.title}
-            fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-[var(--color-text-muted)] text-xs">
-            Artwork Studio Photo
-          </div>
-        )}
+        {/* Product Image Link */}
+        <Link href={`/products/${product.slug}`} className="block w-full h-full relative cursor-pointer">
+          {imageUrl ? (
+            <Image
+              src={imageUrl}
+              alt={imageAlt || product.title}
+              fill
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+            />
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center text-[var(--color-text-muted)] text-xs p-4 bg-stone-100/70 group-hover:bg-stone-200/60 transition-colors">
+              <svg className="w-8 h-8 mb-2 text-stone-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span className="font-serif italic text-stone-500">Handmade Artwork</span>
+            </div>
+          )}
+        </Link>
 
         {/* Hover Slide-Up "ADD TO CART" Action Button (Reference Design) */}
         <div className="absolute bottom-0 inset-x-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out z-20">

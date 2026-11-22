@@ -16,46 +16,82 @@ export default async function HomePage() {
       depth: 2,
     })
 
-    if (homepageLayout?.sections && Array.isArray(homepageLayout.sections)) {
+    if (homepageLayout?.sections && Array.isArray(homepageLayout.sections) && homepageLayout.sections.length > 0) {
       sections = homepageLayout.sections
+    } else {
+      // Default Reference Image Layout if no custom blocks have been published in CMS yet
+      const categoriesRes = await payload.find({
+        collection: 'categories',
+        limit: 4,
+        depth: 1,
+      })
+
+      const quadCategories = categoriesRes.docs.length > 0
+        ? categoriesRes.docs.map((cat) => ({
+            category: cat,
+            labelOverride: cat.name,
+          }))
+        : [
+            { labelOverride: 'CANVAS PAINTINGS' },
+            { labelOverride: 'CROCHET BOUQUETS' },
+            { labelOverride: 'PIPE CLEANER CRAFTS' },
+            { labelOverride: 'CUSTOM COMMISSIONS' },
+          ]
+
+      sections = [
+        {
+          blockType: 'heroSlider',
+          slides: [
+            {
+              subhead: 'NEW ARRIVALS',
+              headline: 'HANDMADE BOTANICAL & CROCHET CREATIONS',
+              buttonLabel: 'SHOP NOW',
+              buttonUrl: '/shop',
+            },
+          ],
+        },
+        {
+          blockType: 'promoSplitBanners',
+          bannerLeft: {
+            tagline: 'LIMITED RUN',
+            headline: 'SPRING FLOWER DROPS',
+            accentColor: 'olive',
+            buttonLabel: 'DISCOVER',
+            buttonUrl: '/shop',
+          },
+          bannerRight: {
+            tagline: 'MADE TO ORDER',
+            headline: 'CUSTOM CANVAS PAINTINGS',
+            accentColor: 'tan',
+            buttonLabel: 'COMMISSION NOW',
+            buttonUrl: '/shop',
+          },
+        },
+        {
+          blockType: 'categoryQuadGrid',
+          categories: quadCategories,
+        },
+        {
+          blockType: 'productShowcase',
+          title: 'STUDIO FAVORITES',
+          subtitle: 'Handcrafted with passion in our artisanal workshop',
+          queryMode: 'featured',
+          limit: 8,
+          actionButtonLabel: 'VIEW ALL CREATIONS',
+          actionButtonUrl: '/shop',
+        },
+        {
+          blockType: 'newsletterBar',
+          promptText: 'SIGN UP FOR OUR ARTISANAL NEWSLETTER AND RECEIVE 10% OFF YOUR FIRST ORDER',
+          inputPlaceholder: 'ENTER YOUR EMAIL',
+          buttonLabel: 'SUBSCRIBE',
+        },
+      ]
     }
   } catch (error) {
     console.error('Failed to load homepage layout from Payload CMS:', error)
   }
 
-  // If sections are configured in Payload Admin, render via the Component Generator
-  if (sections.length > 0) {
-    return <ComponentGenerator blocks={sections} />
-  }
-
-  // Initial Studio Welcome if database is fresh and no blocks have been published yet
-  return (
-    <div className="min-h-[60vh] flex flex-col items-center justify-center px-4 text-center py-20">
-      <span className="text-xs uppercase font-sans font-semibold tracking-[0.25em] text-[var(--color-accent-tan)] mb-4 block">
-        Artisanal Commerce Platform
-      </span>
-      <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl uppercase tracking-wider font-light text-[var(--color-text-primary)] max-w-3xl mb-6">
-        Dania Artwork & Handmade Crafts
-      </h1>
-      <div className="w-16 h-[1.5px] bg-[var(--color-accent-tan)] mx-auto mb-8" />
-      <p className="text-sm font-sans text-[var(--color-text-secondary)] max-w-xl leading-relaxed mb-10">
-        Welcome to the studio storefront. The platform is running Next.js 15 App Router with embedded Payload CMS 3.x.
-        Log into the admin panel to configure homepage layout blocks, craft disciplines, dynamic collections, and artisanal products.
-      </p>
-      <div className="flex flex-wrap items-center justify-center gap-4">
-        <Link
-          href="/admin"
-          className="px-8 py-3.5 bg-[var(--color-accent-tan)] hover:bg-[var(--color-accent-tan-hover)] text-white text-xs uppercase font-sans font-semibold tracking-widest transition-colors shadow-sm"
-        >
-          Open Payload Admin
-        </Link>
-        <Link
-          href="/shop"
-          className="px-8 py-3.5 bg-[var(--color-accent-charcoal)] hover:bg-[var(--color-accent-charcoal-hover)] text-white text-xs uppercase font-sans font-medium tracking-widest transition-colors shadow-sm"
-        >
-          Explore All Products
-        </Link>
-      </div>
-    </div>
-  )
+  // Render homepage sections via the CMS Component Generator
+  return <ComponentGenerator blocks={sections} />
 }
