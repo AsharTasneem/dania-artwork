@@ -538,11 +538,11 @@ export interface Product {
   /**
    * Craft discipline. Governs applicable specifications and landing page routing.
    */
-  productType: number | ProductType;
+  productType?: (number | null) | ProductType;
   /**
    * Assigned categories for catalog browsing and navigation.
    */
-  categories: (number | Category)[];
+  categories?: (number | Category)[] | null;
   /**
    * Optional promotional collections this item belongs to.
    */
@@ -558,7 +558,7 @@ export interface Product {
   /**
    * Regular selling price in store currency.
    */
-  price: number;
+  price?: number | null;
   /**
    * Discounted promotional price. Must be lower than regular price.
    */
@@ -599,14 +599,16 @@ export interface Product {
   /**
    * Product photography gallery. First image serves as primary card thumbnail.
    */
-  images: {
-    image: number | Media;
-    id?: string | null;
-  }[];
+  images?:
+    | {
+        image?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Brief artisanal summary displayed on product cards and quick-view modals.
    */
-  shortDescription: string;
+  shortDescription?: string | null;
   /**
    * Full product storytelling, materials, care guides, and artisanal dimensions.
    */

@@ -53,7 +53,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const product = res.docs[0]
   if (!product) notFound()
 
-  const hasDiscount = typeof product.salePrice === 'number' && product.salePrice > 0 && product.salePrice < product.price
+  const hasDiscount = typeof product.salePrice === 'number' && product.salePrice > 0 && typeof product.price === 'number' && product.salePrice < product.price
   const images = (product.images || []) as Array<{ image: { url: string; alt?: string } }>
   const primaryImageUrl = images[0]?.image?.url
   const productType = typeof product.productType === 'object' ? product.productType : null
@@ -70,7 +70,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     offers: {
       '@type': 'Offer',
       priceCurrency: 'PKR',
-      price: hasDiscount ? product.salePrice : product.price,
+      price: hasDiscount ? product.salePrice : (product.price || 0),
       availability:
         product.inventoryType === 'made_to_order' || (product.stockQuantity || 0) > 0
           ? 'https://schema.org/InStock'
@@ -167,7 +167,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                     Rs. {product.salePrice?.toLocaleString()}
                   </span>
                   <span className="text-base line-through text-stone-400 font-sans">
-                    Rs. {product.price.toLocaleString()}
+                    Rs. {(product.price || 0).toLocaleString()}
                   </span>
                   <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-[var(--color-accent-coral)] text-white rounded-xs">
                     Sale
@@ -175,7 +175,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 </>
               ) : (
                 <span className="font-serif text-3xl font-light text-[var(--color-text-primary)]">
-                  Rs. {product.price.toLocaleString()}
+                  Rs. {(product.price || 0).toLocaleString()}
                 </span>
               )}
             </div>

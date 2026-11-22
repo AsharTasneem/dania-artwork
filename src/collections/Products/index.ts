@@ -62,7 +62,6 @@ export const Products: CollectionConfig = {
       name: 'productType',
       type: 'relationship',
       relationTo: 'product-types',
-      required: true,
       admin: {
         description: 'Craft discipline. Governs applicable specifications and landing page routing.',
       },
@@ -72,7 +71,6 @@ export const Products: CollectionConfig = {
       type: 'relationship',
       relationTo: 'categories',
       hasMany: true,
-      required: true,
       admin: {
         description: 'Assigned categories for catalog browsing and navigation.',
       },
@@ -106,7 +104,7 @@ export const Products: CollectionConfig = {
     {
       name: 'price',
       type: 'number',
-      required: true,
+      defaultValue: 0,
       admin: {
         description: 'Regular selling price in store currency.',
       },
@@ -207,8 +205,6 @@ export const Products: CollectionConfig = {
     {
       name: 'images',
       type: 'array',
-      required: true,
-      minRows: 1,
       admin: {
         description: 'Product photography gallery. First image serves as primary card thumbnail.',
       },
@@ -217,14 +213,12 @@ export const Products: CollectionConfig = {
           name: 'image',
           type: 'upload',
           relationTo: 'media',
-          required: true,
         },
       ],
     },
     {
       name: 'shortDescription',
       type: 'textarea',
-      required: true,
       admin: {
         description: 'Brief artisanal summary displayed on product cards and quick-view modals.',
       },
