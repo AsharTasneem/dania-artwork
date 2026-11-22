@@ -32,7 +32,6 @@ export const HeroSliderBlock: Block = {
           name: 'image',
           type: 'upload',
           relationTo: 'media',
-          required: true,
           admin: {
             description: 'Hero lifestyle photography (recommended 1920x840).',
           },

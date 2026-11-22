@@ -12,7 +12,7 @@ export const PromoSplitBannersBlock: Block = {
         { name: 'headline', type: 'text', required: true, admin: { description: 'e.g. "SUMMER 18 COLLECTIONS"' } },
         { name: 'buttonLabel', type: 'text', required: true, defaultValue: 'Shop Now' },
         { name: 'buttonUrl', type: 'text', required: true, defaultValue: '/collections/new-arrivals' },
-        { name: 'image', type: 'upload', relationTo: 'media', required: true },
+        { name: 'image', type: 'upload', relationTo: 'media' },
         {
           name: 'accentColor',
           type: 'select',
@@ -34,7 +34,7 @@ export const PromoSplitBannersBlock: Block = {
         { name: 'headline', type: 'text', required: true, admin: { description: 'e.g. "UP TO 70% OFF"' } },
         { name: 'buttonLabel', type: 'text', required: true, defaultValue: 'Shop Now' },
         { name: 'buttonUrl', type: 'text', required: true, defaultValue: '/collections/sale' },
-        { name: 'image', type: 'upload', relationTo: 'media', required: true },
+        { name: 'image', type: 'upload', relationTo: 'media' },
         {
           name: 'accentColor',
           type: 'select',

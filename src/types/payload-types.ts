@@ -988,7 +988,7 @@ export interface Page {
               /**
                * Hero lifestyle photography (recommended 1920x840).
                */
-              image: number | Media;
+              image?: (number | null) | Media;
               /**
                * Call to action button text.
                */
@@ -1015,7 +1015,7 @@ export interface Page {
               headline: string;
               buttonLabel: string;
               buttonUrl: string;
-              image: number | Media;
+              image?: (number | null) | Media;
               accentColor?: ('olive' | 'neutral' | 'tan') | null;
             };
             bannerRight: {
@@ -1029,7 +1029,7 @@ export interface Page {
               headline: string;
               buttonLabel: string;
               buttonUrl: string;
-              image: number | Media;
+              image?: (number | null) | Media;
               accentColor?: ('olive' | 'neutral' | 'tan') | null;
             };
             id?: string | null;
@@ -1038,20 +1038,22 @@ export interface Page {
           }
         | {
             /**
-             * Exact 4 category tiles corresponding to the 2x2 quad grid in the reference design.
+             * Category tiles corresponding to the quad grid in the reference design.
              */
-            categories: {
-              category: number | Category;
-              /**
-               * Optional pill text override (e.g. "THROWS + PILLOWS", "HOME DECOR").
-               */
-              labelOverride?: string | null;
-              /**
-               * Optional custom lifestyle image override if different from category default thumbnail.
-               */
-              customImage?: (number | null) | Media;
-              id?: string | null;
-            }[];
+            categories?:
+              | {
+                  category?: (number | null) | Category;
+                  /**
+                   * Optional pill text override (e.g. "THROWS + PILLOWS", "HOME DECOR").
+                   */
+                  labelOverride?: string | null;
+                  /**
+                   * Optional custom lifestyle image override if different from category default thumbnail.
+                   */
+                  customImage?: (number | null) | Media;
+                  id?: string | null;
+                }[]
+              | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'categoryQuadGrid';
@@ -2105,7 +2107,7 @@ export interface HomepageLayout {
           /**
            * Hero lifestyle photography (recommended 1920x840).
            */
-          image: number | Media;
+          image?: (number | null) | Media;
           /**
            * Call to action button text.
            */
@@ -2132,7 +2134,7 @@ export interface HomepageLayout {
           headline: string;
           buttonLabel: string;
           buttonUrl: string;
-          image: number | Media;
+          image?: (number | null) | Media;
           accentColor?: ('olive' | 'neutral' | 'tan') | null;
         };
         bannerRight: {
@@ -2146,7 +2148,7 @@ export interface HomepageLayout {
           headline: string;
           buttonLabel: string;
           buttonUrl: string;
-          image: number | Media;
+          image?: (number | null) | Media;
           accentColor?: ('olive' | 'neutral' | 'tan') | null;
         };
         id?: string | null;
@@ -2155,20 +2157,22 @@ export interface HomepageLayout {
       }
     | {
         /**
-         * Exact 4 category tiles corresponding to the 2x2 quad grid in the reference design.
+         * Category tiles corresponding to the quad grid in the reference design.
          */
-        categories: {
-          category: number | Category;
-          /**
-           * Optional pill text override (e.g. "THROWS + PILLOWS", "HOME DECOR").
-           */
-          labelOverride?: string | null;
-          /**
-           * Optional custom lifestyle image override if different from category default thumbnail.
-           */
-          customImage?: (number | null) | Media;
-          id?: string | null;
-        }[];
+        categories?:
+          | {
+              category?: (number | null) | Category;
+              /**
+               * Optional pill text override (e.g. "THROWS + PILLOWS", "HOME DECOR").
+               */
+              labelOverride?: string | null;
+              /**
+               * Optional custom lifestyle image override if different from category default thumbnail.
+               */
+              customImage?: (number | null) | Media;
+              id?: string | null;
+            }[]
+          | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'categoryQuadGrid';

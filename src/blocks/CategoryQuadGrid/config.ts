@@ -7,18 +7,14 @@ export const CategoryQuadGridBlock: Block = {
     {
       name: 'categories',
       type: 'array',
-      required: true,
-      minRows: 4,
-      maxRows: 4,
       admin: {
-        description: 'Exact 4 category tiles corresponding to the 2x2 quad grid in the reference design.',
+        description: 'Category tiles corresponding to the quad grid in the reference design.',
       },
       fields: [
         {
           name: 'category',
           type: 'relationship',
           relationTo: 'categories',
-          required: true,
         },
         {
           name: 'labelOverride',
