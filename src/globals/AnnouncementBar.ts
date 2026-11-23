@@ -20,13 +20,6 @@ export const AnnouncementBar: GlobalConfig = {
     },
     ...linkFields,
     {
-      name: 'linkUrl',
-      type: 'text',
-      admin: {
-        hidden: true,
-      },
-    },
-    {
       name: 'backgroundColor',
       type: 'text',
       defaultValue: 'var(--color-primary)',

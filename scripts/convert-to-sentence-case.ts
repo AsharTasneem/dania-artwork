@@ -273,3 +273,4 @@ convertAllToSentenceCase().catch(err => {
   console.error('Error during conversion:', err)
   process.exit(1)
 })
+

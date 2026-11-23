@@ -1047,8 +1047,6 @@ export interface Page {
                * Open link in a new browser tab
                */
               newTab?: boolean | null;
-              buttonLabel?: string | null;
-              buttonUrl?: string | null;
               id?: string | null;
             }[];
             id?: string | null;
@@ -1105,8 +1103,6 @@ export interface Page {
                * Open link in a new browser tab
                */
               newTab?: boolean | null;
-              buttonLabel?: string | null;
-              buttonUrl?: string | null;
               image?: (number | null) | Media;
               accentColor?: ('olive' | 'neutral' | 'tan') | null;
             };
@@ -1159,8 +1155,6 @@ export interface Page {
                * Open link in a new browser tab
                */
               newTab?: boolean | null;
-              buttonLabel?: string | null;
-              buttonUrl?: string | null;
               image?: (number | null) | Media;
               accentColor?: ('olive' | 'neutral' | 'tan') | null;
             };
@@ -1342,8 +1336,6 @@ export interface Page {
              * Open link in a new browser tab
              */
             newTab?: boolean | null;
-            buttonLabel?: string | null;
-            buttonUrl?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'imageTextSection';
@@ -2115,8 +2107,6 @@ export interface PagesSelect<T extends boolean = true> {
                     internalDoc?: T;
                     url?: T;
                     newTab?: T;
-                    buttonLabel?: T;
-                    buttonUrl?: T;
                     id?: T;
                   };
               id?: T;
@@ -2135,8 +2125,6 @@ export interface PagesSelect<T extends boolean = true> {
                     internalDoc?: T;
                     url?: T;
                     newTab?: T;
-                    buttonLabel?: T;
-                    buttonUrl?: T;
                     image?: T;
                     accentColor?: T;
                   };
@@ -2150,8 +2138,6 @@ export interface PagesSelect<T extends boolean = true> {
                     internalDoc?: T;
                     url?: T;
                     newTab?: T;
-                    buttonLabel?: T;
-                    buttonUrl?: T;
                     image?: T;
                     accentColor?: T;
                   };
@@ -2235,8 +2221,6 @@ export interface PagesSelect<T extends boolean = true> {
               internalDoc?: T;
               url?: T;
               newTab?: T;
-              buttonLabel?: T;
-              buttonUrl?: T;
               id?: T;
               blockName?: T;
             };
@@ -2423,8 +2407,6 @@ export interface HomepageLayout {
            * Open link in a new browser tab
            */
           newTab?: boolean | null;
-          buttonLabel?: string | null;
-          buttonUrl?: string | null;
           id?: string | null;
         }[];
         id?: string | null;
@@ -2481,8 +2463,6 @@ export interface HomepageLayout {
            * Open link in a new browser tab
            */
           newTab?: boolean | null;
-          buttonLabel?: string | null;
-          buttonUrl?: string | null;
           image?: (number | null) | Media;
           accentColor?: ('olive' | 'neutral' | 'tan') | null;
         };
@@ -2535,8 +2515,6 @@ export interface HomepageLayout {
            * Open link in a new browser tab
            */
           newTab?: boolean | null;
-          buttonLabel?: string | null;
-          buttonUrl?: string | null;
           image?: (number | null) | Media;
           accentColor?: ('olive' | 'neutral' | 'tan') | null;
         };
@@ -2718,8 +2696,6 @@ export interface HomepageLayout {
          * Open link in a new browser tab
          */
         newTab?: boolean | null;
-        buttonLabel?: string | null;
-        buttonUrl?: string | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'imageTextSection';
@@ -3098,7 +3074,6 @@ export interface AnnouncementBar {
    * Open link in a new browser tab
    */
   newTab?: boolean | null;
-  linkUrl?: string | null;
   /**
    * CSS color or variable (e.g. var(--color-primary) or #164E74).
    */
@@ -3132,8 +3107,6 @@ export interface HomepageLayoutSelect<T extends boolean = true> {
                     internalDoc?: T;
                     url?: T;
                     newTab?: T;
-                    buttonLabel?: T;
-                    buttonUrl?: T;
                     id?: T;
                   };
               id?: T;
@@ -3152,8 +3125,6 @@ export interface HomepageLayoutSelect<T extends boolean = true> {
                     internalDoc?: T;
                     url?: T;
                     newTab?: T;
-                    buttonLabel?: T;
-                    buttonUrl?: T;
                     image?: T;
                     accentColor?: T;
                   };
@@ -3167,8 +3138,6 @@ export interface HomepageLayoutSelect<T extends boolean = true> {
                     internalDoc?: T;
                     url?: T;
                     newTab?: T;
-                    buttonLabel?: T;
-                    buttonUrl?: T;
                     image?: T;
                     accentColor?: T;
                   };
@@ -3252,8 +3221,6 @@ export interface HomepageLayoutSelect<T extends boolean = true> {
               internalDoc?: T;
               url?: T;
               newTab?: T;
-              buttonLabel?: T;
-              buttonUrl?: T;
               id?: T;
               blockName?: T;
             };
@@ -3418,7 +3385,6 @@ export interface AnnouncementBarSelect<T extends boolean = true> {
   internalDoc?: T;
   url?: T;
   newTab?: T;
-  linkUrl?: T;
   backgroundColor?: T;
   textColor?: T;
   startsAt?: T;

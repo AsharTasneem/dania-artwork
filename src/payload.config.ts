@@ -81,6 +81,7 @@ export default buildConfig({
     outputFile: path.resolve(dirname, 'types/payload-types.ts'),
   },
   db: postgresAdapter({
+    push: false,
     pool: {
       connectionString: process.env.DATABASE_URI || 'postgresql://postgres:postgres@127.0.0.1:5432/dania_artwork',
     },

@@ -51,3 +51,4 @@ export const createLinkFields = (options?: { enumName?: string; defaultLabel?: s
 ]
 
 export const linkFields: Field[] = createLinkFields()
+

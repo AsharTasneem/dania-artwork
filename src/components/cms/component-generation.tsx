@@ -1,7 +1,7 @@
 import React from 'react'
 import { HeroSlider } from '@/components/cms/blocks/hero-slider'
 import { PromoSplitBanners } from '@/components/cms/blocks/promo-split-banner'
-import { CategoryQuadGrid } from '@/components/cms/blocks/category-grid'
+import { CategoryQuadGrid, CategoryGrid } from '@/components/cms/blocks/category-grid'
 import { ProductShowcase } from '@/components/cms/blocks/product-showcase'
 import { CollectionShowcase } from '@/components/cms/blocks/collection-showcase'
 import { InstagramCommunity } from '@/components/cms/blocks/instagram-section'

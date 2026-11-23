@@ -38,8 +38,6 @@ export const HeroSliderBlock: Block = {
           },
         },
         ...linkFields,
-        { name: 'buttonLabel', type: 'text', admin: { hidden: true } },
-        { name: 'buttonUrl', type: 'text', admin: { hidden: true } },
       ],
     },
   ],

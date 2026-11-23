@@ -13,8 +13,6 @@ export const PromoSplitBannersBlock: Block = {
         { name: 'tagline', type: 'text', admin: { description: 'e.g. "- New arrivals -"' } },
         { name: 'headline', type: 'text', required: true, admin: { description: 'e.g. "Summer collections"' } },
         ...createLinkFields({ enumName: 'promo_left_link_type' }),
-        { name: 'buttonLabel', type: 'text', admin: { hidden: true } },
-        { name: 'buttonUrl', type: 'text', admin: { hidden: true } },
         { name: 'image', type: 'upload', relationTo: 'media' },
         {
           name: 'accentColor',
@@ -37,8 +35,6 @@ export const PromoSplitBannersBlock: Block = {
         { name: 'tagline', type: 'text', admin: { description: 'e.g. "- Special drops -"' } },
         { name: 'headline', type: 'text', required: true, admin: { description: 'e.g. "Handcrafted specials"' } },
         ...createLinkFields({ enumName: 'promo_right_link_type' }),
-        { name: 'buttonLabel', type: 'text', admin: { hidden: true } },
-        { name: 'buttonUrl', type: 'text', admin: { hidden: true } },
         { name: 'image', type: 'upload', relationTo: 'media' },
         {
           name: 'accentColor',
