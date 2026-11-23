@@ -8,20 +8,23 @@ export const NewsletterBarBlock: Block = {
       name: 'promptText',
       type: 'text',
       required: true,
-      defaultValue: 'SUBSCRIBE TO GET NEWS AND UPDATES TO YOUR INBOX EVERY WEEK',
       admin: {
-        description: 'Centered uppercase prompt label.',
+        description: 'Centered prompt label (e.g. "Subscribe for studio updates & exclusive craft drops").',
       },
     },
     {
       name: 'inputPlaceholder',
       type: 'text',
-      defaultValue: 'EMAIL ADDRESS',
+      admin: {
+        description: 'Placeholder inside email input (e.g. "Enter your email address").',
+      },
     },
     {
       name: 'buttonLabel',
       type: 'text',
-      defaultValue: 'SIGN UP',
+      admin: {
+        description: 'Action button text (e.g. "Sign up").',
+      },
     },
   ],
 }

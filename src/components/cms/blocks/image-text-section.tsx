@@ -30,8 +30,8 @@ export function ImageTextSection({ data }: ImageTextSectionProps) {
   const contentChildren = data.content?.root?.children
 
   const linkObj = data.cta || data
-  const label = data.label?.trim() || data.cta?.label?.trim() || data.buttonLabel?.trim() || ''
-  const href = getLinkHref(linkObj)
+  const label = (data.label || data.cta?.label || data.buttonLabel || '').trim()
+  const href = getLinkHref(linkObj) || '#'
   const isNewTab = Boolean(data.newTab || data.cta?.newTab)
   const target = isNewTab ? '_blank' : undefined
   const rel = isNewTab ? 'noopener noreferrer' : undefined
@@ -61,7 +61,7 @@ export function ImageTextSection({ data }: ImageTextSectionProps) {
             </div>
           )}
 
-          {label && href && (
+          {Boolean(label) && (
             <div className="pt-8 text-center">
               <Link
                 href={href}
@@ -114,7 +114,7 @@ export function ImageTextSection({ data }: ImageTextSectionProps) {
               </div>
             )}
 
-            {label && href && (
+            {Boolean(label) && (
               <div className="pt-4">
                 <Link
                   href={href}

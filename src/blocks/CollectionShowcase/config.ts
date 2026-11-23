@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { createLinkFields } from '../../fields/link'
 
 export const CollectionShowcaseBlock: Block = {
   slug: 'collectionShowcase',
@@ -35,10 +36,6 @@ export const CollectionShowcaseBlock: Block = {
         description: 'Maximum items to display in this showcase.',
       },
     },
-    {
-      name: 'actionButtonLabel',
-      type: 'text',
-      defaultValue: 'VIEW COLLECTION',
-    },
+    ...createLinkFields({ enumName: 'enum_coll_showcase_link_type' }),
   ],
 }

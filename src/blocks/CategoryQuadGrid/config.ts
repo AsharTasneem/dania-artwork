@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { createLinkFields } from '../../fields/link'
 
 export const CategoryQuadGridBlock: Block = {
   slug: 'categoryQuadGrid',
@@ -20,9 +21,10 @@ export const CategoryQuadGridBlock: Block = {
           name: 'labelOverride',
           type: 'text',
           admin: {
-            description: 'Optional pill text override (e.g. "THROWS + PILLOWS", "HOME DECOR").',
+            description: 'Optional pill text override (e.g. "Pipe cleaner bouquets", "Canvas paintings").',
           },
         },
+        ...createLinkFields({ enumName: 'enum_cat_quad_link_type' }),
         {
           name: 'customImage',
           type: 'upload',

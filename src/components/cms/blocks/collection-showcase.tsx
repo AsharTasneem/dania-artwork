@@ -4,6 +4,7 @@ import { ProductGrid } from '@/components/product/ProductGrid'
 import { resolveCollectionProducts } from '@/services/collection-rule-engine'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import { getLinkHref } from '@/lib/get-link-href'
 
 interface CollectionShowcaseProps {
   data: {
@@ -11,7 +12,14 @@ interface CollectionShowcaseProps {
     titleOverride?: string | null
     subtitle?: string | null
     limit?: number | null
+    label?: string | null
+    linkType?: 'internal' | 'custom' | null
+    internalDoc?: any
+    url?: string | null
+    newTab?: boolean | null
+    cta?: any
     actionButtonLabel?: string | null
+    [key: string]: any
   }
 }
 
@@ -38,11 +46,18 @@ export async function CollectionShowcase({ data }: CollectionShowcaseProps) {
   if (!collection || !collection.isActive) return null
 
   const products = await resolveCollectionProducts(collection, data.limit || 8)
-  // Strict No-Fallback: If no products match the collection rules, do not render an empty block
   if (!products || products.length === 0) return null
 
   const title = data.titleOverride || collection.title
-  const actionLabel = data.actionButtonLabel || 'VIEW COLLECTION'
+
+  // Unified CTA resolution: Render ONLY IF label is provided
+  const linkObj = data.cta || data
+  const label = (data.label || data.actionButtonLabel || data.cta?.label || '').trim()
+  const cmsHref = getLinkHref(linkObj)
+  const href = cmsHref !== '#' ? cmsHref : collection.slug ? `/collections/${collection.slug}` : '#'
+  const isNewTab = Boolean(data.newTab || data.cta?.newTab)
+  const target = isNewTab ? '_blank' : undefined
+  const rel = isNewTab ? 'noopener noreferrer' : undefined
 
   return (
     <section className="py-12 md:py-20 bg-[var(--color-surface-subtle)] border-y border-[var(--color-border-subtle)]">
@@ -53,22 +68,29 @@ export async function CollectionShowcase({ data }: CollectionShowcaseProps) {
               {data.subtitle}
             </span>
           )}
-          <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl uppercase tracking-wider font-light text-[var(--color-text-primary)]">
-            {title}
-          </h2>
+          {title && (
+            <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl uppercase tracking-wider font-light text-[var(--color-text-primary)]">
+              {title}
+            </h2>
+          )}
           <div className="w-12 h-[1.5px] bg-[var(--color-accent-tan)] mx-auto mt-4" />
         </div>
 
         <ProductGrid products={products} columns={4} />
 
-        <div className="text-center mt-12 md:mt-16">
-          <Link
-            href={`/collections/${collection.slug}`}
-            className="px-10 py-3.5 bg-[var(--color-accent-charcoal)] hover:bg-[var(--color-accent-charcoal-hover)] text-white text-xs uppercase font-sans font-medium tracking-[0.2em] transition-all duration-300 hover:scale-102 inline-block shadow-sm"
-          >
-            {actionLabel}
-          </Link>
-        </div>
+        {/* Action Button: Renders ONLY if label exists */}
+        {label && (
+          <div className="text-center mt-12 md:mt-16">
+            <Link
+              href={href}
+              target={target}
+              rel={rel}
+              className="btn-primary"
+            >
+              {label}
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   )

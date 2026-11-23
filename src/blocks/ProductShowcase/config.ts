@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { createLinkFields } from '../../fields/link'
 
 export const ProductShowcaseBlock: Block = {
   slug: 'productShowcase',
@@ -8,9 +9,8 @@ export const ProductShowcaseBlock: Block = {
       name: 'title',
       type: 'text',
       required: true,
-      defaultValue: 'MOST POPULAR PRODUCTS',
       admin: {
-        description: 'Tracked uppercase section title.',
+        description: 'Section title in sentence case (e.g. "Most popular products").',
       },
     },
     {
@@ -57,15 +57,6 @@ export const ProductShowcaseBlock: Block = {
         description: 'Items displayed (8 items creates the 4-column x 2-row layout of reference asset).',
       },
     },
-    {
-      name: 'actionButtonLabel',
-      type: 'text',
-      defaultValue: 'DISCOVER ALL',
-    },
-    {
-      name: 'actionButtonUrl',
-      type: 'text',
-      defaultValue: '/shop',
-    },
+    ...createLinkFields({ enumName: 'enum_prod_showcase_link_type' }),
   ],
 }

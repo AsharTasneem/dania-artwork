@@ -47,8 +47,8 @@ export function PromoSplitBanners({ data }: PromoSplitBannersProps) {
 
             const imageUrl = banner.image?.url
             const linkObj = banner.cta || banner
-            const label = banner.label?.trim() || banner.cta?.label?.trim() || banner.buttonLabel?.trim() || ''
-            const href = getLinkHref(linkObj)
+            const label = (banner.label || banner.cta?.label || banner.buttonLabel || '').trim()
+            const href = getLinkHref(linkObj) || '#'
             const isNewTab = Boolean(banner.newTab || banner.cta?.newTab)
             const target = isNewTab ? '_blank' : undefined
             const rel = isNewTab ? 'noopener noreferrer' : undefined
@@ -84,7 +84,7 @@ export function PromoSplitBanners({ data }: PromoSplitBannersProps) {
                   </h3>
                 </div>
 
-                {label && href && (
+                {Boolean(label) && (
                   <div className="relative z-10 pt-6">
                     <Link
                       href={href}

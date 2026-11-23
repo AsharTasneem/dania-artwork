@@ -46,8 +46,8 @@ export function HeroSlider({ data }: HeroSliderProps) {
   const imageUrl = activeSlide?.image?.url
 
   const linkObj = activeSlide?.cta || activeSlide
-  const label = activeSlide?.label?.trim() || activeSlide?.cta?.label?.trim() || activeSlide?.buttonLabel?.trim() || ''
-  const href = getLinkHref(linkObj)
+  const label = (activeSlide?.label || activeSlide?.cta?.label || activeSlide?.buttonLabel || '').trim()
+  const href = getLinkHref(linkObj) || '#'
   const isNewTab = Boolean(activeSlide?.newTab || activeSlide?.cta?.newTab)
   const target = isNewTab ? '_blank' : undefined
   const rel = isNewTab ? 'noopener noreferrer' : undefined
@@ -69,7 +69,7 @@ export function HeroSlider({ data }: HeroSliderProps) {
               {activeSlide.headline}
             </h1>
 
-            {label && href && (
+            {Boolean(label) && (
               <div className="pt-2">
                 <Link
                   href={href}

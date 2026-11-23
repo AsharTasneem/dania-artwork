@@ -1170,9 +1170,49 @@ export interface Page {
               | {
                   category?: (number | null) | Category;
                   /**
-                   * Optional pill text override (e.g. "THROWS + PILLOWS", "HOME DECOR").
+                   * Optional pill text override (e.g. "Pipe cleaner bouquets", "Canvas paintings").
                    */
                   labelOverride?: string | null;
+                  /**
+                   * Display label for the link or CTA button.
+                   */
+                  label?: string | null;
+                  /**
+                   * Choose whether this links to an internal store item or an external web address.
+                   */
+                  linkType?: ('internal' | 'custom') | null;
+                  /**
+                   * Select any internal page, category, collection, product type, or product.
+                   */
+                  internalDoc?:
+                    | ({
+                        relationTo: 'pages';
+                        value: number | Page;
+                      } | null)
+                    | ({
+                        relationTo: 'categories';
+                        value: number | Category;
+                      } | null)
+                    | ({
+                        relationTo: 'collections';
+                        value: number | Collection;
+                      } | null)
+                    | ({
+                        relationTo: 'product-types';
+                        value: number | ProductType;
+                      } | null)
+                    | ({
+                        relationTo: 'products';
+                        value: number | Product;
+                      } | null);
+                  /**
+                   * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+                   */
+                  url?: string | null;
+                  /**
+                   * Open link in a new browser tab
+                   */
+                  newTab?: boolean | null;
                   /**
                    * Optional custom lifestyle image override if different from category default thumbnail.
                    */
@@ -1186,7 +1226,7 @@ export interface Page {
           }
         | {
             /**
-             * Tracked uppercase section title.
+             * Section title in sentence case (e.g. "Most popular products").
              */
             title: string;
             /**
@@ -1200,8 +1240,46 @@ export interface Page {
              * Items displayed (8 items creates the 4-column x 2-row layout of reference asset).
              */
             limit?: number | null;
-            actionButtonLabel?: string | null;
-            actionButtonUrl?: string | null;
+            /**
+             * Display label for the link or CTA button.
+             */
+            label?: string | null;
+            /**
+             * Choose whether this links to an internal store item or an external web address.
+             */
+            linkType?: ('internal' | 'custom') | null;
+            /**
+             * Select any internal page, category, collection, product type, or product.
+             */
+            internalDoc?:
+              | ({
+                  relationTo: 'pages';
+                  value: number | Page;
+                } | null)
+              | ({
+                  relationTo: 'categories';
+                  value: number | Category;
+                } | null)
+              | ({
+                  relationTo: 'collections';
+                  value: number | Collection;
+                } | null)
+              | ({
+                  relationTo: 'product-types';
+                  value: number | ProductType;
+                } | null)
+              | ({
+                  relationTo: 'products';
+                  value: number | Product;
+                } | null);
+            /**
+             * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+             */
+            url?: string | null;
+            /**
+             * Open link in a new browser tab
+             */
+            newTab?: boolean | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'productShowcase';
@@ -1223,7 +1301,46 @@ export interface Page {
              * Maximum items to display in this showcase.
              */
             limit?: number | null;
-            actionButtonLabel?: string | null;
+            /**
+             * Display label for the link or CTA button.
+             */
+            label?: string | null;
+            /**
+             * Choose whether this links to an internal store item or an external web address.
+             */
+            linkType?: ('internal' | 'custom') | null;
+            /**
+             * Select any internal page, category, collection, product type, or product.
+             */
+            internalDoc?:
+              | ({
+                  relationTo: 'pages';
+                  value: number | Page;
+                } | null)
+              | ({
+                  relationTo: 'categories';
+                  value: number | Category;
+                } | null)
+              | ({
+                  relationTo: 'collections';
+                  value: number | Collection;
+                } | null)
+              | ({
+                  relationTo: 'product-types';
+                  value: number | ProductType;
+                } | null)
+              | ({
+                  relationTo: 'products';
+                  value: number | Product;
+                } | null);
+            /**
+             * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+             */
+            url?: string | null;
+            /**
+             * Open link in a new browser tab
+             */
+            newTab?: boolean | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'collectionShowcase';
@@ -1255,10 +1372,16 @@ export interface Page {
           }
         | {
             /**
-             * Centered uppercase prompt label.
+             * Centered prompt label (e.g. "Subscribe for studio updates & exclusive craft drops").
              */
             promptText: string;
+            /**
+             * Placeholder inside email input (e.g. "Enter your email address").
+             */
             inputPlaceholder?: string | null;
+            /**
+             * Action button text (e.g. "Sign up").
+             */
             buttonLabel?: string | null;
             id?: string | null;
             blockName?: string | null;
@@ -2152,6 +2275,11 @@ export interface PagesSelect<T extends boolean = true> {
                 | {
                     category?: T;
                     labelOverride?: T;
+                    label?: T;
+                    linkType?: T;
+                    internalDoc?: T;
+                    url?: T;
+                    newTab?: T;
                     customImage?: T;
                     id?: T;
                   };
@@ -2167,8 +2295,11 @@ export interface PagesSelect<T extends boolean = true> {
               selectedCategory?: T;
               manualProducts?: T;
               limit?: T;
-              actionButtonLabel?: T;
-              actionButtonUrl?: T;
+              label?: T;
+              linkType?: T;
+              internalDoc?: T;
+              url?: T;
+              newTab?: T;
               id?: T;
               blockName?: T;
             };
@@ -2179,7 +2310,11 @@ export interface PagesSelect<T extends boolean = true> {
               titleOverride?: T;
               subtitle?: T;
               limit?: T;
-              actionButtonLabel?: T;
+              label?: T;
+              linkType?: T;
+              internalDoc?: T;
+              url?: T;
+              newTab?: T;
               id?: T;
               blockName?: T;
             };
@@ -2530,9 +2665,49 @@ export interface HomepageLayout {
           | {
               category?: (number | null) | Category;
               /**
-               * Optional pill text override (e.g. "THROWS + PILLOWS", "HOME DECOR").
+               * Optional pill text override (e.g. "Pipe cleaner bouquets", "Canvas paintings").
                */
               labelOverride?: string | null;
+              /**
+               * Display label for the link or CTA button.
+               */
+              label?: string | null;
+              /**
+               * Choose whether this links to an internal store item or an external web address.
+               */
+              linkType?: ('internal' | 'custom') | null;
+              /**
+               * Select any internal page, category, collection, product type, or product.
+               */
+              internalDoc?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'categories';
+                    value: number | Category;
+                  } | null)
+                | ({
+                    relationTo: 'collections';
+                    value: number | Collection;
+                  } | null)
+                | ({
+                    relationTo: 'product-types';
+                    value: number | ProductType;
+                  } | null)
+                | ({
+                    relationTo: 'products';
+                    value: number | Product;
+                  } | null);
+              /**
+               * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+               */
+              url?: string | null;
+              /**
+               * Open link in a new browser tab
+               */
+              newTab?: boolean | null;
               /**
                * Optional custom lifestyle image override if different from category default thumbnail.
                */
@@ -2546,7 +2721,7 @@ export interface HomepageLayout {
       }
     | {
         /**
-         * Tracked uppercase section title.
+         * Section title in sentence case (e.g. "Most popular products").
          */
         title: string;
         /**
@@ -2560,8 +2735,46 @@ export interface HomepageLayout {
          * Items displayed (8 items creates the 4-column x 2-row layout of reference asset).
          */
         limit?: number | null;
-        actionButtonLabel?: string | null;
-        actionButtonUrl?: string | null;
+        /**
+         * Display label for the link or CTA button.
+         */
+        label?: string | null;
+        /**
+         * Choose whether this links to an internal store item or an external web address.
+         */
+        linkType?: ('internal' | 'custom') | null;
+        /**
+         * Select any internal page, category, collection, product type, or product.
+         */
+        internalDoc?:
+          | ({
+              relationTo: 'pages';
+              value: number | Page;
+            } | null)
+          | ({
+              relationTo: 'categories';
+              value: number | Category;
+            } | null)
+          | ({
+              relationTo: 'collections';
+              value: number | Collection;
+            } | null)
+          | ({
+              relationTo: 'product-types';
+              value: number | ProductType;
+            } | null)
+          | ({
+              relationTo: 'products';
+              value: number | Product;
+            } | null);
+        /**
+         * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+         */
+        url?: string | null;
+        /**
+         * Open link in a new browser tab
+         */
+        newTab?: boolean | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'productShowcase';
@@ -2583,7 +2796,46 @@ export interface HomepageLayout {
          * Maximum items to display in this showcase.
          */
         limit?: number | null;
-        actionButtonLabel?: string | null;
+        /**
+         * Display label for the link or CTA button.
+         */
+        label?: string | null;
+        /**
+         * Choose whether this links to an internal store item or an external web address.
+         */
+        linkType?: ('internal' | 'custom') | null;
+        /**
+         * Select any internal page, category, collection, product type, or product.
+         */
+        internalDoc?:
+          | ({
+              relationTo: 'pages';
+              value: number | Page;
+            } | null)
+          | ({
+              relationTo: 'categories';
+              value: number | Category;
+            } | null)
+          | ({
+              relationTo: 'collections';
+              value: number | Collection;
+            } | null)
+          | ({
+              relationTo: 'product-types';
+              value: number | ProductType;
+            } | null)
+          | ({
+              relationTo: 'products';
+              value: number | Product;
+            } | null);
+        /**
+         * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+         */
+        url?: string | null;
+        /**
+         * Open link in a new browser tab
+         */
+        newTab?: boolean | null;
         id?: string | null;
         blockName?: string | null;
         blockType: 'collectionShowcase';
@@ -2615,10 +2867,16 @@ export interface HomepageLayout {
       }
     | {
         /**
-         * Centered uppercase prompt label.
+         * Centered prompt label (e.g. "Subscribe for studio updates & exclusive craft drops").
          */
         promptText: string;
+        /**
+         * Placeholder inside email input (e.g. "Enter your email address").
+         */
         inputPlaceholder?: string | null;
+        /**
+         * Action button text (e.g. "Sign up").
+         */
         buttonLabel?: string | null;
         id?: string | null;
         blockName?: string | null;
@@ -3152,6 +3410,11 @@ export interface HomepageLayoutSelect<T extends boolean = true> {
                 | {
                     category?: T;
                     labelOverride?: T;
+                    label?: T;
+                    linkType?: T;
+                    internalDoc?: T;
+                    url?: T;
+                    newTab?: T;
                     customImage?: T;
                     id?: T;
                   };
@@ -3167,8 +3430,11 @@ export interface HomepageLayoutSelect<T extends boolean = true> {
               selectedCategory?: T;
               manualProducts?: T;
               limit?: T;
-              actionButtonLabel?: T;
-              actionButtonUrl?: T;
+              label?: T;
+              linkType?: T;
+              internalDoc?: T;
+              url?: T;
+              newTab?: T;
               id?: T;
               blockName?: T;
             };
@@ -3179,7 +3445,11 @@ export interface HomepageLayoutSelect<T extends boolean = true> {
               titleOverride?: T;
               subtitle?: T;
               limit?: T;
-              actionButtonLabel?: T;
+              label?: T;
+              linkType?: T;
+              internalDoc?: T;
+              url?: T;
+              newTab?: T;
               id?: T;
               blockName?: T;
             };

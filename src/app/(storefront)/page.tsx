@@ -11,7 +11,13 @@ export async function generateMetadata(): Promise<Metadata> {
     const payload = await getPayload({ config: configPromise })
     const homePageRes = await payload.find({
       collection: 'pages',
-      where: { slug: { equals: 'home' } },
+      where: {
+        or: [
+          { slug: { equals: 'home' } },
+          { slug: { equals: '' } },
+          { id: { equals: 1 } },
+        ],
+      },
       limit: 1,
     })
     const homePage = homePageRes.docs[0]
@@ -43,7 +49,13 @@ export default async function HomePage() {
     // 1. First check if a 'home' page exists in Pages collection
     const homePageRes = await payload.find({
       collection: 'pages',
-      where: { slug: { equals: 'home' } },
+      where: {
+        or: [
+          { slug: { equals: 'home' } },
+          { slug: { equals: '' } },
+          { id: { equals: 1 } },
+        ],
+      },
       depth: 2,
       limit: 1,
     })

@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { ProductGrid } from '@/components/product/ProductGrid'
 import type { ProductCardData } from '@/components/product/ProductCard'
+import { getLinkHref } from '@/lib/get-link-href'
 
 interface ProductShowcaseBlockProps {
   data: {
@@ -14,8 +15,15 @@ interface ProductShowcaseBlockProps {
     curatedProducts?: any[] | null
     category?: any | null
     productType?: any | null
+    label?: string | null
+    linkType?: 'internal' | 'custom' | null
+    internalDoc?: any
+    url?: string | null
+    newTab?: boolean | null
+    cta?: any
     actionButtonLabel?: string | null
     actionButtonUrl?: string | null
+    [key: string]: any
   }
 }
 
@@ -24,7 +32,7 @@ export async function ProductShowcase({ data }: ProductShowcaseBlockProps) {
 
   try {
     const payload = await getPayload({ config: configPromise })
-    const limit = data.displayLimit || 8
+    const limit = data.displayLimit || data.limit || 8
 
     if (data.selectionType === 'curated' && data.curatedProducts && data.curatedProducts.length > 0) {
       products = data.curatedProducts as unknown as ProductCardData[]
@@ -55,33 +63,45 @@ export async function ProductShowcase({ data }: ProductShowcaseBlockProps) {
 
   if (!products || products.length === 0) return null
 
+  // Unified CTA resolution: Render ONLY IF label is provided
+  const linkObj = data.cta || data
+  const label = (data.label || data.actionButtonLabel || data.cta?.label || '').trim()
+  const href = getLinkHref(linkObj) || data.actionButtonUrl || '#'
+  const isNewTab = Boolean(data.newTab || data.cta?.newTab)
+  const target = isNewTab ? '_blank' : undefined
+  const rel = isNewTab ? 'noopener noreferrer' : undefined
+
   return (
     <section className="editorial-section">
       <div className="editorial-container">
-        {/* Section Header (Sentence Case) */}
+        {/* Section Header */}
         <div className="section-header">
           {data.subtitle && (
             <span className="section-subtitle">
               {data.subtitle}
             </span>
           )}
-          <h2 className="section-title">
-            {data.title || 'Most popular products'}
-          </h2>
+          {data.title && (
+            <h2 className="section-title">
+              {data.title}
+            </h2>
+          )}
           <div className="section-divider" />
         </div>
 
         {/* 4-Column Product Grid */}
         <ProductGrid products={products} columns={4} />
 
-        {/* Bottom Centered Action Button */}
-        {data.actionButtonLabel && data.actionButtonUrl && (
+        {/* Bottom Centered Action Button: renders ONLY if label exists */}
+        {label && (
           <div className="text-center mt-12 md:mt-16">
             <Link
-              href={data.actionButtonUrl}
+              href={href}
+              target={target}
+              rel={rel}
               className="btn-primary"
             >
-              {data.actionButtonLabel}
+              {label}
             </Link>
           </div>
         )}
