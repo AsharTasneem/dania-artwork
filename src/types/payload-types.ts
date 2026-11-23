@@ -2982,6 +2982,11 @@ export interface StoreSetting {
   labelCartEmptySubtext?: string | null;
   labelCartSubtotal?: string | null;
   labelCartCheckout?: string | null;
+  labelCatalogDisciplines?: string | null;
+  labelCatalogCategories?: string | null;
+  labelCatalogAllCreations?: string | null;
+  labelCatalogNoProducts?: string | null;
+  labelCatalogClearFilters?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -3349,6 +3354,11 @@ export interface StoreSettingsSelect<T extends boolean = true> {
   labelCartEmptySubtext?: T;
   labelCartSubtotal?: T;
   labelCartCheckout?: T;
+  labelCatalogDisciplines?: T;
+  labelCatalogCategories?: T;
+  labelCatalogAllCreations?: T;
+  labelCatalogNoProducts?: T;
+  labelCatalogClearFilters?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

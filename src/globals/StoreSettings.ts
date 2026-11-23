@@ -251,6 +251,45 @@ export const StoreSettings: GlobalConfig = {
                 },
               ],
             },
+            {
+              type: 'collapsible',
+              label: 'Catalog & Shop Sidebar Microcopy',
+              admin: {
+                initCollapsed: false,
+              },
+              fields: [
+                {
+                  name: 'labelCatalogDisciplines',
+                  type: 'text',
+                  label: 'Sidebar Section: Craft Disciplines',
+                  defaultValue: 'Craft disciplines',
+                },
+                {
+                  name: 'labelCatalogCategories',
+                  type: 'text',
+                  label: 'Sidebar Section: Categories',
+                  defaultValue: 'Categories',
+                },
+                {
+                  name: 'labelCatalogAllCreations',
+                  type: 'text',
+                  label: 'Sidebar Option: All Creations',
+                  defaultValue: 'All creations',
+                },
+                {
+                  name: 'labelCatalogNoProducts',
+                  type: 'text',
+                  label: 'Empty State: No Products Found',
+                  defaultValue: 'No products found',
+                },
+                {
+                  name: 'labelCatalogClearFilters',
+                  type: 'text',
+                  label: 'Empty State: Clear Filters Button',
+                  defaultValue: 'Clear filters',
+                },
+              ],
+            },
           ],
         },
       ],
