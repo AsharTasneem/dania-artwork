@@ -1,12 +1,14 @@
 import React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { getLinkHref } from '@/lib/get-link-href'
 
 interface BannerItem {
   tagline?: string | null
   headline: string
-  buttonLabel: string
-  buttonUrl: string
+  cta?: any
+  buttonLabel?: string | null
+  buttonUrl?: string | null
   image?: { url: string; alt?: string | null } | null
   accentColor?: 'olive' | 'neutral' | 'tan' | null
 }
@@ -27,23 +29,27 @@ export function PromoSplitBanners({ data }: PromoSplitBannersProps) {
   const banners = [left, right].filter(Boolean) as BannerItem[]
 
   return (
-    <section className="py-8 md:py-12 bg-[var(--color-canvas-bg)]">
-      <div className="max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="editorial-section">
+      <div className="editorial-container">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
           {banners.map((banner, index) => {
             const bgClass =
               banner.accentColor === 'olive'
-                ? 'bg-[#7B8A64] text-white'
+                ? 'bg-[#687A52] text-white'
                 : banner.accentColor === 'tan'
-                ? 'bg-[#B89658] text-white'
-                : 'bg-[#4A5568] text-white'
+                ? 'bg-[var(--color-secondary)] text-white'
+                : 'bg-[var(--color-primary)] text-white'
 
             const imageUrl = banner.image?.url
+            const href = banner.cta ? getLinkHref(banner.cta) : banner.buttonUrl || '#'
+            const label = banner.cta?.label || banner.buttonLabel || 'Shop now'
+            const target = banner.cta?.newTab ? '_blank' : undefined
+            const rel = banner.cta?.newTab ? 'noopener noreferrer' : undefined
 
             return (
               <div
                 key={index}
-                className={`relative overflow-hidden min-h-[300px] sm:min-h-[360px] md:min-h-[400px] p-8 sm:p-12 flex flex-col justify-between ${bgClass} group`}
+                className={`relative overflow-hidden min-h-[300px] sm:min-h-[360px] md:min-h-[390px] p-8 sm:p-12 flex flex-col justify-between rounded-2xl ${bgClass} group shadow-sm`}
               >
                 {/* Background Image with Overlay */}
                 {imageUrl && (
@@ -59,24 +65,26 @@ export function PromoSplitBanners({ data }: PromoSplitBannersProps) {
                   </>
                 )}
 
-                {/* Banner Content */}
+                {/* Banner Content (Sentence Case) */}
                 <div className="relative z-10 space-y-2">
                   {banner.tagline && (
-                    <span className="text-xs uppercase font-sans font-semibold tracking-[0.25em] text-white/90 block">
+                    <span className="text-xs font-sans font-semibold text-white/90 tracking-wide block">
                       {banner.tagline}
                     </span>
                   )}
-                  <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl uppercase tracking-wider font-light text-white leading-tight">
+                  <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl font-normal text-white leading-tight">
                     {banner.headline}
                   </h3>
                 </div>
 
                 <div className="relative z-10 pt-6">
                   <Link
-                    href={banner.buttonUrl || '#'}
-                    className="px-6 py-2.5 bg-white text-stone-900 hover:bg-stone-100 text-xs font-sans font-semibold uppercase tracking-[0.2em] shadow-sm transition-all duration-300 inline-block"
+                    href={href}
+                    target={target}
+                    rel={rel}
+                    className="inline-flex items-center justify-center px-6 py-2.5 bg-white text-[var(--color-text-primary)] hover:bg-stone-50 text-xs font-sans font-semibold rounded-full shadow-sm transition-all duration-300 hover:scale-102"
                   >
-                    {banner.buttonLabel || 'Shop Now'}
+                    {label}
                   </Link>
                 </div>
               </div>

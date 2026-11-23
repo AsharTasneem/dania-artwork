@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { createLinkFields } from '../../fields/link'
 
 export const PromoSplitBannersBlock: Block = {
   slug: 'promoSplitBanners',
@@ -7,11 +8,13 @@ export const PromoSplitBannersBlock: Block = {
     {
       name: 'bannerLeft',
       type: 'group',
+      label: 'Left Promo Banner',
       fields: [
-        { name: 'tagline', type: 'text', admin: { description: 'e.g. "- NEW ARRIVALS -"' } },
-        { name: 'headline', type: 'text', required: true, admin: { description: 'e.g. "SUMMER 18 COLLECTIONS"' } },
-        { name: 'buttonLabel', type: 'text', required: true, defaultValue: 'Shop Now' },
-        { name: 'buttonUrl', type: 'text', required: true, defaultValue: '/collections/new-arrivals' },
+        { name: 'tagline', type: 'text', admin: { description: 'e.g. "- New arrivals -"' } },
+        { name: 'headline', type: 'text', required: true, admin: { description: 'e.g. "Summer collections"' } },
+        ...createLinkFields({ enumName: 'promo_left_link_type' }),
+        { name: 'buttonLabel', type: 'text', admin: { hidden: true } },
+        { name: 'buttonUrl', type: 'text', admin: { hidden: true } },
         { name: 'image', type: 'upload', relationTo: 'media' },
         {
           name: 'accentColor',
@@ -19,9 +22,9 @@ export const PromoSplitBannersBlock: Block = {
           enumName: 'promo_banner_left_accent',
           defaultValue: 'olive',
           options: [
-            { label: 'Olive Green (Matches Reference Asset)', value: 'olive' },
-            { label: 'Warm Neutral Slate', value: 'neutral' },
-            { label: 'Warm Tan Ochre', value: 'tan' },
+            { label: 'Olive Green', value: 'olive' },
+            { label: 'Warm Cerulean Blue', value: 'neutral' },
+            { label: 'Warm Terracotta Coral', value: 'tan' },
           ],
         },
       ],
@@ -29,11 +32,13 @@ export const PromoSplitBannersBlock: Block = {
     {
       name: 'bannerRight',
       type: 'group',
+      label: 'Right Promo Banner',
       fields: [
-        { name: 'tagline', type: 'text', admin: { description: 'e.g. "- SALE -"' } },
-        { name: 'headline', type: 'text', required: true, admin: { description: 'e.g. "UP TO 70% OFF"' } },
-        { name: 'buttonLabel', type: 'text', required: true, defaultValue: 'Shop Now' },
-        { name: 'buttonUrl', type: 'text', required: true, defaultValue: '/collections/sale' },
+        { name: 'tagline', type: 'text', admin: { description: 'e.g. "- Special drops -"' } },
+        { name: 'headline', type: 'text', required: true, admin: { description: 'e.g. "Handcrafted specials"' } },
+        ...createLinkFields({ enumName: 'promo_right_link_type' }),
+        { name: 'buttonLabel', type: 'text', admin: { hidden: true } },
+        { name: 'buttonUrl', type: 'text', admin: { hidden: true } },
         { name: 'image', type: 'upload', relationTo: 'media' },
         {
           name: 'accentColor',
@@ -42,8 +47,8 @@ export const PromoSplitBannersBlock: Block = {
           defaultValue: 'neutral',
           options: [
             { label: 'Olive Green', value: 'olive' },
-            { label: 'Warm Neutral Slate (Matches Reference Asset)', value: 'neutral' },
-            { label: 'Warm Tan Ochre', value: 'tan' },
+            { label: 'Warm Cerulean Blue', value: 'neutral' },
+            { label: 'Warm Terracotta Coral', value: 'tan' },
           ],
         },
       ],

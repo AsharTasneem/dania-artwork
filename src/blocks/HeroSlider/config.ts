@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { linkFields } from '../../fields/link'
 
 export const HeroSliderBlock: Block = {
   slug: 'heroSlider',
@@ -10,7 +11,7 @@ export const HeroSliderBlock: Block = {
       required: true,
       minRows: 1,
       admin: {
-        description: 'Full-width editorial hero slides matching reference design.',
+        description: 'Full-width editorial hero slides.',
       },
       fields: [
         {
@@ -18,7 +19,7 @@ export const HeroSliderBlock: Block = {
           type: 'text',
           required: true,
           admin: {
-            description: 'Serif uppercase display title (e.g. "IN TUNE WITH THE ARTS").',
+            description: 'Editorial display title (e.g. "In tune with the arts").',
           },
         },
         {
@@ -36,22 +37,9 @@ export const HeroSliderBlock: Block = {
             description: 'Hero lifestyle photography (recommended 1920x840).',
           },
         },
-        {
-          name: 'buttonLabel',
-          type: 'text',
-          defaultValue: 'Shop Now',
-          admin: {
-            description: 'Call to action button text.',
-          },
-        },
-        {
-          name: 'buttonUrl',
-          type: 'text',
-          defaultValue: '/shop',
-          admin: {
-            description: 'Target route for button click.',
-          },
-        },
+        ...linkFields,
+        { name: 'buttonLabel', type: 'text', admin: { hidden: true } },
+        { name: 'buttonUrl', type: 'text', admin: { hidden: true } },
       ],
     },
   ],

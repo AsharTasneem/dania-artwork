@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ShoppingBag, Menu, X } from 'lucide-react'
@@ -16,8 +16,55 @@ interface HeaderProps {
 
 export function Header({ headerData, navigationData, navigationItems }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [isVisible, setIsVisible] = useState(true)
+  const [lastScrollY, setLastScrollY] = useState(0)
+
   const cartCount = useCartStore((state) => state.getTotalCount())
   const toggleCart = useCartStore((state) => state.toggleCart)
+
+  // Smart Header Scroll Effect: Disappear on scroll down, reappear on scroll up
+  useEffect(() => {
+    let ticking = false
+
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const currentScrollY = window.scrollY
+
+          // Always visible at the very top of page
+          if (currentScrollY < 20) {
+            setIsVisible(true)
+            setLastScrollY(currentScrollY)
+            ticking = false
+            return
+          }
+
+          // Keep visible when mobile drawer is open
+          if (mobileMenuOpen) {
+            setIsVisible(true)
+            ticking = false
+            return
+          }
+
+          // Scrolling down past header -> hide smoothly
+          if (currentScrollY > lastScrollY + 6 && currentScrollY > 70) {
+            setIsVisible(false)
+          } 
+          // Scrolling up even a little bit -> reappear smoothly
+          else if (lastScrollY - currentScrollY > 4) {
+            setIsVisible(true)
+          }
+
+          setLastScrollY(currentScrollY)
+          ticking = false
+        })
+        ticking = true
+      }
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [lastScrollY, mobileMenuOpen])
 
   // 1. Dynamic Logo configuration from CMS
   const rawLogoUrl = typeof headerData?.logo === 'object' ? headerData?.logo?.url : null
@@ -27,7 +74,7 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
     headerData?.brandName ||
     "Dania's Paint Brush Logo"
 
-  // 2. Dynamic Brand Name & Tagline (no hardcoded fallback strings)
+  // 2. Dynamic Brand Name & Tagline (Sentence Case, no forced uppercase)
   const brandName = headerData?.brandName
   const tagline = headerData?.tagline
 
@@ -35,9 +82,13 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
   const navLinks = navigationData?.items || navigationItems || []
 
   return (
-    <header className="sticky top-0 z-40 bg-[var(--color-canvas-bg)]/95 backdrop-blur-md border-b border-[var(--color-border-subtle)] transition-colors">
+    <header
+      className={`sticky top-0 z-40 bg-[var(--color-canvas-bg)]/95 backdrop-blur-md border-b border-[var(--color-border-subtle)] transition-transform duration-300 ease-in-out ${
+        isVisible ? 'translate-y-0' : '-translate-y-full'
+      }`}
+    >
       <div className="max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between min-h-[5rem] sm:min-h-[5.5rem] md:min-h-[6rem] py-2 gap-3 md:gap-6">
+        <div className="flex items-center justify-between min-h-[4.75rem] sm:min-h-[5.25rem] md:min-h-[5.75rem] py-2 gap-3 md:gap-6">
           
           {/* 1. LEFT: Brand Logo Lockup & Dynamic Studio Identity */}
           <div className="flex items-center shrink-0">
@@ -55,16 +106,16 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
                 </div>
               )}
               
-              {/* Dynamic Brand Name & Tagline */}
+              {/* Dynamic Brand Name & Tagline (Sentence Case) */}
               {(brandName || tagline) && (
                 <div className="flex flex-col justify-center">
                   {brandName && (
-                    <span className="font-serif text-base sm:text-lg md:text-xl font-light tracking-[0.12em] uppercase text-[var(--color-text-primary)] group-hover:text-[var(--color-accent-tan)] transition-colors leading-tight">
+                    <span className="font-serif text-lg sm:text-xl md:text-2xl font-normal text-[var(--color-text-primary)] group-hover:text-[var(--color-primary)] transition-colors leading-tight">
                       {brandName}
                     </span>
                   )}
                   {tagline && (
-                    <span className="text-[8.5px] sm:text-[9.5px] uppercase font-sans tracking-[0.22em] text-[var(--color-accent-tan)] font-semibold mt-0.5">
+                    <span className="text-[10px] sm:text-[11px] font-sans font-medium text-[var(--color-secondary)] tracking-wider mt-0.5">
                       {tagline}
                     </span>
                   )}
@@ -73,9 +124,9 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
             </Link>
           </div>
 
-          {/* 2. CENTER: Navigation Menu In Between */}
+          {/* 2. CENTER: Navigation Menu In Between (Sentence Case) */}
           {navLinks.length > 0 && (
-            <nav className="hidden lg:flex items-center justify-center space-x-5 xl:space-x-8 flex-1 px-2">
+            <nav className="hidden lg:flex items-center justify-center space-x-6 xl:space-x-8 flex-1 px-2">
               {navLinks.map((item: any, index: number) => {
                 const href = getLinkHref(item)
                 return (
@@ -84,15 +135,15 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
                     href={href}
                     target={item?.newTab ? '_blank' : undefined}
                     rel={item?.newTab ? 'noopener noreferrer' : undefined}
-                    className="text-xs uppercase font-sans font-medium tracking-[0.16em] text-[var(--color-text-primary)] hover:text-[var(--color-accent-tan)] transition-colors relative py-1.5 group shrink-0"
+                    className="text-sm font-sans font-medium text-[var(--color-text-primary)] hover:text-[var(--color-primary)] transition-colors relative py-1.5 group shrink-0"
                   >
                     <span>{item.label}</span>
                     {item.badgeText && (
-                      <span className="ml-1.5 px-1.5 py-0.5 text-[8.5px] bg-[var(--color-accent-coral)] text-white font-bold tracking-wider rounded-xs uppercase">
+                      <span className="ml-1.5 px-2 py-0.5 text-[10px] bg-[var(--color-secondary)] text-white font-semibold rounded-full">
                         {item.badgeText}
                       </span>
                     )}
-                    <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-[var(--color-accent-tan)] transition-all duration-300 ease-out group-hover:w-full" />
+                    <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-[var(--color-primary)] transition-all duration-300 ease-out group-hover:w-full rounded-full" />
                   </Link>
                 )
               })}
@@ -110,15 +161,15 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
             <button
               onClick={toggleCart}
               aria-label="View Shopping Cart"
-              className="flex items-center space-x-2 py-2 px-2.5 sm:px-3 text-[var(--color-text-primary)] hover:text-[var(--color-accent-tan)] hover:bg-stone-100/70 rounded-full transition-colors relative cursor-pointer"
+              className="flex items-center space-x-2 py-2 px-2.5 sm:px-3 text-[var(--color-text-primary)] hover:text-[var(--color-primary)] hover:bg-stone-100/70 rounded-full transition-colors relative cursor-pointer"
             >
-              <span className="hidden xl:inline-block text-xs uppercase font-sans font-semibold tracking-[0.15em]">
-                MY CART
+              <span className="hidden xl:inline-block text-xs font-sans font-semibold tracking-wide">
+                My Cart
               </span>
               <div className="relative">
-                <ShoppingBag className="w-5 h-5" />
+                <ShoppingBag className="w-5 h-5 text-[var(--color-primary)]" />
                 {cartCount > 0 && (
-                  <span className="absolute -top-1.5 -right-2 bg-[var(--color-accent-tan)] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
+                  <span className="absolute -top-1.5 -right-2 bg-[var(--color-secondary)] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
                     {cartCount}
                   </span>
                 )}
@@ -129,7 +180,7 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle Navigation Menu"
-              className="p-2 text-[var(--color-text-primary)] hover:text-[var(--color-accent-tan)] lg:hidden transition-colors cursor-pointer"
+              className="p-2 text-[var(--color-text-primary)] hover:text-[var(--color-primary)] lg:hidden transition-colors cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -160,11 +211,11 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
                   target={item?.newTab ? '_blank' : undefined}
                   rel={item?.newTab ? 'noopener noreferrer' : undefined}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-xs uppercase font-sans font-medium tracking-[0.15em] text-[var(--color-text-primary)] hover:text-[var(--color-accent-tan)] transition-colors flex items-center justify-between py-1"
+                  className="text-sm font-sans font-medium text-[var(--color-text-primary)] hover:text-[var(--color-primary)] transition-colors flex items-center justify-between py-1"
                 >
                   <span>{item.label}</span>
                   {item.badgeText && (
-                    <span className="px-2 py-0.5 text-[8.5px] bg-[var(--color-accent-coral)] text-white font-bold rounded-xs">
+                    <span className="px-2 py-0.5 text-[10px] bg-[var(--color-secondary)] text-white font-semibold rounded-full">
                       {item.badgeText}
                     </span>
                   )}
@@ -173,16 +224,16 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
             })}
 
             {/* Mobile Cart Action */}
-            <div className="border-t border-[var(--color-border-subtle)] pt-4 flex flex-col space-y-3 text-xs uppercase font-sans tracking-[0.15em]">
+            <div className="border-t border-[var(--color-border-subtle)] pt-4 flex flex-col space-y-3 text-sm font-sans">
               <button
                 onClick={() => {
                   setMobileMenuOpen(false)
                   toggleCart()
                 }}
-                className="flex items-center space-x-2 text-left text-[var(--color-text-primary)] hover:text-[var(--color-accent-tan)] transition-colors py-1 cursor-pointer"
+                className="flex items-center space-x-2 text-left text-[var(--color-text-primary)] hover:text-[var(--color-primary)] transition-colors py-1 cursor-pointer"
               >
-                <ShoppingBag className="w-4 h-4" />
-                <span>MY CART ({cartCount})</span>
+                <ShoppingBag className="w-4 h-4 text-[var(--color-primary)]" />
+                <span>My Cart ({cartCount})</span>
               </button>
             </div>
           </nav>

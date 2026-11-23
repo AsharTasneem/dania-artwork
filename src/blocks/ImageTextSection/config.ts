@@ -1,4 +1,5 @@
 import type { Block } from 'payload'
+import { linkFields } from '../../fields/link'
 
 export const ImageTextSectionBlock: Block = {
   slug: 'imageTextSection',
@@ -9,7 +10,7 @@ export const ImageTextSectionBlock: Block = {
       type: 'text',
       required: true,
       admin: {
-        description: 'Serif editorial heading.',
+        description: 'Editorial heading in sentence case.',
       },
     },
     {
@@ -44,13 +45,8 @@ export const ImageTextSectionBlock: Block = {
         { label: 'Content on Left, Image on Right', value: 'right' },
       ],
     },
-    {
-      name: 'buttonLabel',
-      type: 'text',
-    },
-    {
-      name: 'buttonUrl',
-      type: 'text',
-    },
+    ...linkFields,
+    { name: 'buttonLabel', type: 'text', admin: { hidden: true } },
+    { name: 'buttonUrl', type: 'text', admin: { hidden: true } },
   ],
 }

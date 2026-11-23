@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { linkFields } from '../fields/link'
 
 export const AnnouncementBar: GlobalConfig = {
   slug: 'announcement-bar',
@@ -15,21 +16,22 @@ export const AnnouncementBar: GlobalConfig = {
       name: 'messageText',
       type: 'text',
       required: true,
-      defaultValue: 'Free Shipping Nationwide on Orders Over Rs. 3,500 | Handcrafted with Love',
+      defaultValue: 'Free shipping nationwide on orders over Rs. 3,500 | Handcrafted with love',
     },
+    ...linkFields,
     {
       name: 'linkUrl',
       type: 'text',
       admin: {
-        description: 'Optional click destination (e.g. /collections/sale).',
+        hidden: true,
       },
     },
     {
       name: 'backgroundColor',
       type: 'text',
-      defaultValue: '#B89658',
+      defaultValue: 'var(--color-primary)',
       admin: {
-        description: 'Hex background color (default is warm ochre gold #B89658).',
+        description: 'CSS color or variable (e.g. var(--color-primary) or #164E74).',
       },
     },
     {

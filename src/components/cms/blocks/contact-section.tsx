@@ -37,20 +37,20 @@ export function ContactSection({ data }: ContactSectionProps) {
     <section className="py-12 md:py-20 max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
       {/* Section Header */}
       {(headline || subhead || description) && (
-        <div className="text-center mb-16">
+        <div className="section-header mb-14">
           {subhead && (
-            <span className="text-xs uppercase font-sans font-semibold tracking-[0.25em] text-[var(--color-accent-tan)] block mb-2">
+            <span className="section-subtitle">
               {subhead}
             </span>
           )}
           {headline && (
-            <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl uppercase tracking-wider font-light text-[var(--color-text-primary)]">
+            <h2 className="section-title">
               {headline}
             </h2>
           )}
-          <div className="w-12 h-[1.5px] bg-[var(--color-accent-tan)] mx-auto mt-4 mb-4" />
+          <div className="section-divider" />
           {description && (
-            <p className="text-xs text-[var(--color-text-secondary)] font-sans max-w-lg mx-auto leading-relaxed">
+            <p className="text-sm text-[var(--color-text-secondary)] font-sans max-w-lg mx-auto leading-relaxed">
               {description}
             </p>
           )}

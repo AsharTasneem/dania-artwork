@@ -1,71 +1,49 @@
 import React from 'react'
 import Link from 'next/link'
-import { ProductGrid } from '@/components/product/ProductGrid'
-import { type ProductCardData } from '@/components/product/ProductCard'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import { ProductGrid } from '@/components/product/ProductGrid'
+import type { ProductCardData } from '@/components/product/ProductCard'
 
-interface ProductShowcaseProps {
+interface ProductShowcaseBlockProps {
   data: {
     title?: string | null
     subtitle?: string | null
-    queryMode?: 'featured' | 'new_arrivals' | 'by_category' | 'manual' | null
-    selectedCategory?: { id: string } | string | null
-    manualProducts?: ProductCardData[] | null
-    limit?: number | null
+    displayLimit?: number | null
+    selectionType?: 'curated' | 'by_category' | 'by_type' | 'all' | null
+    curatedProducts?: any[] | null
+    category?: any | null
+    productType?: any | null
     actionButtonLabel?: string | null
     actionButtonUrl?: string | null
   }
 }
 
-export async function ProductShowcase({ data }: ProductShowcaseProps) {
-  if (!data) return null
-
-  const limit = data.limit || 8
+export async function ProductShowcase({ data }: ProductShowcaseBlockProps) {
   let products: ProductCardData[] = []
 
   try {
     const payload = await getPayload({ config: configPromise })
+    const limit = data.displayLimit || 8
 
-    if (data.queryMode === 'manual' && data.manualProducts && data.manualProducts.length > 0) {
-      products = data.manualProducts.slice(0, limit)
-    } else if (data.queryMode === 'new_arrivals') {
-      const res = await payload.find({
-        collection: 'products',
-        where: {
-          and: [
-            { status: { equals: 'published' } },
-            { isNewArrival: { equals: true } },
-          ],
-        },
-        sort: '-createdAt',
-        limit,
-        depth: 1,
-      })
-      products = res.docs as unknown as ProductCardData[]
-    } else if (data.queryMode === 'by_category' && data.selectedCategory) {
-      const categoryId = typeof data.selectedCategory === 'object' ? data.selectedCategory.id : data.selectedCategory
-      const res = await payload.find({
-        collection: 'products',
-        where: {
-          and: [
-            { status: { equals: 'published' } },
-            { categories: { contains: categoryId } },
-          ],
-        },
-        sort: '-createdAt',
-        limit,
-        depth: 1,
-      })
-      products = res.docs as unknown as ProductCardData[]
+    if (data.selectionType === 'curated' && data.curatedProducts && data.curatedProducts.length > 0) {
+      products = data.curatedProducts as unknown as ProductCardData[]
     } else {
-      // Default: Featured products or fallback to latest published products
+      const where: any = {
+        status: { equals: 'published' },
+      }
+
+      if (data.selectionType === 'by_category' && data.category) {
+        const catId = typeof data.category === 'object' ? data.category.id : data.category
+        where.categories = { contains: catId }
+      } else if (data.selectionType === 'by_type' && data.productType) {
+        const typeId = typeof data.productType === 'object' ? data.productType.id : data.productType
+        where.productType = { equals: typeId }
+      }
+
       const res = await payload.find({
         collection: 'products',
-        where: {
-          status: { equals: 'published' },
-        },
-        sort: '-createdAt',
+        where,
         limit,
         depth: 1,
       })
@@ -75,34 +53,33 @@ export async function ProductShowcase({ data }: ProductShowcaseProps) {
     console.error('Failed to query products for showcase block:', error)
   }
 
-  // Strict No-Fallback: If no products found, do not render an empty section
   if (!products || products.length === 0) return null
 
   return (
-    <section className="py-12 md:py-20 bg-[var(--color-canvas-bg)]">
-      <div className="max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header (Reference Design: Centered, Tracked, Uppercase) */}
-        <div className="text-center mb-10 md:mb-14">
+    <section className="editorial-section">
+      <div className="editorial-container">
+        {/* Section Header (Sentence Case) */}
+        <div className="section-header">
           {data.subtitle && (
-            <span className="text-xs uppercase font-sans font-semibold tracking-[0.25em] text-[var(--color-accent-tan)] block mb-2">
+            <span className="section-subtitle">
               {data.subtitle}
             </span>
           )}
-          <h2 className="font-sans text-lg sm:text-xl md:text-2xl uppercase tracking-[0.2em] font-semibold text-[var(--color-text-primary)]">
-            {data.title || 'MOST POPULAR PRODUCTS'}
+          <h2 className="section-title">
+            {data.title || 'Most popular products'}
           </h2>
-          <div className="w-12 h-[1.5px] bg-[var(--color-accent-tan)] mx-auto mt-4" />
+          <div className="section-divider" />
         </div>
 
-        {/* 4-Column Product Grid (Reference Asset: 4 columns x 2 rows = 8 items) */}
+        {/* 4-Column Product Grid */}
         <ProductGrid products={products} columns={4} />
 
-        {/* Bottom Centered "DISCOVER ALL" Action Button (Reference Design) */}
+        {/* Bottom Centered Action Button */}
         {data.actionButtonLabel && data.actionButtonUrl && (
           <div className="text-center mt-12 md:mt-16">
             <Link
               href={data.actionButtonUrl}
-              className="px-10 py-3.5 bg-[var(--color-accent-charcoal)] hover:bg-[var(--color-accent-charcoal-hover)] text-white text-xs uppercase font-sans font-medium tracking-[0.2em] transition-all duration-300 hover:scale-102 inline-block shadow-sm"
+              className="btn-primary"
             >
               {data.actionButtonLabel}
             </Link>

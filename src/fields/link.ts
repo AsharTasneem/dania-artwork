@@ -1,10 +1,10 @@
 import type { Field } from 'payload'
 
-export const linkFields: Field[] = [
+export const createLinkFields = (options?: { enumName?: string; defaultLabel?: string }): Field[] => [
   {
     name: 'label',
     type: 'text',
-    required: true,
+    defaultValue: options?.defaultLabel ?? '',
     admin: {
       description: 'Display label for the link or CTA button.',
     },
@@ -13,6 +13,7 @@ export const linkFields: Field[] = [
     name: 'linkType',
     type: 'radio',
     defaultValue: 'internal',
+    ...(options?.enumName ? { enumName: options.enumName } : {}),
     options: [
       { label: 'Internal Page / Catalog (Select from CMS)', value: 'internal' },
       { label: 'Custom / External URL (Complete URL)', value: 'custom' },
@@ -48,3 +49,5 @@ export const linkFields: Field[] = [
     },
   },
 ]
+
+export const linkFields: Field[] = createLinkFields()

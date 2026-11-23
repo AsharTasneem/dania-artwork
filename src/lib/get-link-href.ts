@@ -5,7 +5,11 @@ export function getLinkHref(item: {
     value?: string | number | { slug?: string; id?: string | number }
   } | null
   url?: string | null
-}): string {
+  buttonUrl?: string | null
+  linkUrl?: string | null
+} | null | undefined): string {
+  if (!item) return '#'
+
   if (item?.linkType === 'internal' && item?.internalDoc) {
     const rel = item.internalDoc.relationTo
     const val = item.internalDoc.value
@@ -29,6 +33,6 @@ export function getLinkHref(item: {
     }
   }
 
-  // Fallback to url if custom or if internalDoc has not been populated
-  return item?.url || '#'
+  // Fallback to url, buttonUrl, linkUrl, or '#'
+  return item?.url || item?.buttonUrl || item?.linkUrl || '#'
 }

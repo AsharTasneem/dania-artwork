@@ -992,11 +992,11 @@ export interface Page {
     | (
         | {
             /**
-             * Full-width editorial hero slides matching reference design.
+             * Full-width editorial hero slides.
              */
             slides: {
               /**
-               * Serif uppercase display title (e.g. "IN TUNE WITH THE ARTS").
+               * Editorial display title (e.g. "In tune with the arts").
                */
               headline: string;
               /**
@@ -1008,12 +1008,46 @@ export interface Page {
                */
               image?: (number | null) | Media;
               /**
-               * Call to action button text.
+               * Display label for the link or CTA button.
                */
-              buttonLabel?: string | null;
+              label?: string | null;
               /**
-               * Target route for button click.
+               * Choose whether this links to an internal store item or an external web address.
                */
+              linkType?: ('internal' | 'custom') | null;
+              /**
+               * Select any internal page, category, collection, product type, or product.
+               */
+              internalDoc?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'categories';
+                    value: number | Category;
+                  } | null)
+                | ({
+                    relationTo: 'collections';
+                    value: number | Collection;
+                  } | null)
+                | ({
+                    relationTo: 'product-types';
+                    value: number | ProductType;
+                  } | null)
+                | ({
+                    relationTo: 'products';
+                    value: number | Product;
+                  } | null);
+              /**
+               * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+               */
+              url?: string | null;
+              /**
+               * Open link in a new browser tab
+               */
+              newTab?: boolean | null;
+              buttonLabel?: string | null;
               buttonUrl?: string | null;
               id?: string | null;
             }[];
@@ -1024,29 +1058,109 @@ export interface Page {
         | {
             bannerLeft: {
               /**
-               * e.g. "- NEW ARRIVALS -"
+               * e.g. "- New arrivals -"
                */
               tagline?: string | null;
               /**
-               * e.g. "SUMMER 18 COLLECTIONS"
+               * e.g. "Summer collections"
                */
               headline: string;
-              buttonLabel: string;
-              buttonUrl: string;
+              /**
+               * Display label for the link or CTA button.
+               */
+              label?: string | null;
+              /**
+               * Choose whether this links to an internal store item or an external web address.
+               */
+              linkType?: ('internal' | 'custom') | null;
+              /**
+               * Select any internal page, category, collection, product type, or product.
+               */
+              internalDoc?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'categories';
+                    value: number | Category;
+                  } | null)
+                | ({
+                    relationTo: 'collections';
+                    value: number | Collection;
+                  } | null)
+                | ({
+                    relationTo: 'product-types';
+                    value: number | ProductType;
+                  } | null)
+                | ({
+                    relationTo: 'products';
+                    value: number | Product;
+                  } | null);
+              /**
+               * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+               */
+              url?: string | null;
+              /**
+               * Open link in a new browser tab
+               */
+              newTab?: boolean | null;
+              buttonLabel?: string | null;
+              buttonUrl?: string | null;
               image?: (number | null) | Media;
               accentColor?: ('olive' | 'neutral' | 'tan') | null;
             };
             bannerRight: {
               /**
-               * e.g. "- SALE -"
+               * e.g. "- Special drops -"
                */
               tagline?: string | null;
               /**
-               * e.g. "UP TO 70% OFF"
+               * e.g. "Handcrafted specials"
                */
               headline: string;
-              buttonLabel: string;
-              buttonUrl: string;
+              /**
+               * Display label for the link or CTA button.
+               */
+              label?: string | null;
+              /**
+               * Choose whether this links to an internal store item or an external web address.
+               */
+              linkType?: ('internal' | 'custom') | null;
+              /**
+               * Select any internal page, category, collection, product type, or product.
+               */
+              internalDoc?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'categories';
+                    value: number | Category;
+                  } | null)
+                | ({
+                    relationTo: 'collections';
+                    value: number | Collection;
+                  } | null)
+                | ({
+                    relationTo: 'product-types';
+                    value: number | ProductType;
+                  } | null)
+                | ({
+                    relationTo: 'products';
+                    value: number | Product;
+                  } | null);
+              /**
+               * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+               */
+              url?: string | null;
+              /**
+               * Open link in a new browser tab
+               */
+              newTab?: boolean | null;
+              buttonLabel?: string | null;
+              buttonUrl?: string | null;
               image?: (number | null) | Media;
               accentColor?: ('olive' | 'neutral' | 'tan') | null;
             };
@@ -1158,7 +1272,7 @@ export interface Page {
           }
         | {
             /**
-             * Serif editorial heading.
+             * Editorial heading in sentence case.
              */
             headline: string;
             /**
@@ -1188,6 +1302,46 @@ export interface Page {
              */
             image?: (number | null) | Media;
             imagePosition?: ('left' | 'right') | null;
+            /**
+             * Display label for the link or CTA button.
+             */
+            label?: string | null;
+            /**
+             * Choose whether this links to an internal store item or an external web address.
+             */
+            linkType?: ('internal' | 'custom') | null;
+            /**
+             * Select any internal page, category, collection, product type, or product.
+             */
+            internalDoc?:
+              | ({
+                  relationTo: 'pages';
+                  value: number | Page;
+                } | null)
+              | ({
+                  relationTo: 'categories';
+                  value: number | Category;
+                } | null)
+              | ({
+                  relationTo: 'collections';
+                  value: number | Collection;
+                } | null)
+              | ({
+                  relationTo: 'product-types';
+                  value: number | ProductType;
+                } | null)
+              | ({
+                  relationTo: 'products';
+                  value: number | Product;
+                } | null);
+            /**
+             * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+             */
+            url?: string | null;
+            /**
+             * Open link in a new browser tab
+             */
+            newTab?: boolean | null;
             buttonLabel?: string | null;
             buttonUrl?: string | null;
             id?: string | null;
@@ -1956,6 +2110,11 @@ export interface PagesSelect<T extends boolean = true> {
                     headline?: T;
                     subhead?: T;
                     image?: T;
+                    label?: T;
+                    linkType?: T;
+                    internalDoc?: T;
+                    url?: T;
+                    newTab?: T;
                     buttonLabel?: T;
                     buttonUrl?: T;
                     id?: T;
@@ -1971,6 +2130,11 @@ export interface PagesSelect<T extends boolean = true> {
                 | {
                     tagline?: T;
                     headline?: T;
+                    label?: T;
+                    linkType?: T;
+                    internalDoc?: T;
+                    url?: T;
+                    newTab?: T;
                     buttonLabel?: T;
                     buttonUrl?: T;
                     image?: T;
@@ -1981,6 +2145,11 @@ export interface PagesSelect<T extends boolean = true> {
                 | {
                     tagline?: T;
                     headline?: T;
+                    label?: T;
+                    linkType?: T;
+                    internalDoc?: T;
+                    url?: T;
+                    newTab?: T;
                     buttonLabel?: T;
                     buttonUrl?: T;
                     image?: T;
@@ -2061,6 +2230,11 @@ export interface PagesSelect<T extends boolean = true> {
               content?: T;
               image?: T;
               imagePosition?: T;
+              label?: T;
+              linkType?: T;
+              internalDoc?: T;
+              url?: T;
+              newTab?: T;
               buttonLabel?: T;
               buttonUrl?: T;
               id?: T;
@@ -2194,11 +2368,11 @@ export interface HomepageLayout {
   sections: (
     | {
         /**
-         * Full-width editorial hero slides matching reference design.
+         * Full-width editorial hero slides.
          */
         slides: {
           /**
-           * Serif uppercase display title (e.g. "IN TUNE WITH THE ARTS").
+           * Editorial display title (e.g. "In tune with the arts").
            */
           headline: string;
           /**
@@ -2210,12 +2384,46 @@ export interface HomepageLayout {
            */
           image?: (number | null) | Media;
           /**
-           * Call to action button text.
+           * Display label for the link or CTA button.
            */
-          buttonLabel?: string | null;
+          label?: string | null;
           /**
-           * Target route for button click.
+           * Choose whether this links to an internal store item or an external web address.
            */
+          linkType?: ('internal' | 'custom') | null;
+          /**
+           * Select any internal page, category, collection, product type, or product.
+           */
+          internalDoc?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'categories';
+                value: number | Category;
+              } | null)
+            | ({
+                relationTo: 'collections';
+                value: number | Collection;
+              } | null)
+            | ({
+                relationTo: 'product-types';
+                value: number | ProductType;
+              } | null)
+            | ({
+                relationTo: 'products';
+                value: number | Product;
+              } | null);
+          /**
+           * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+           */
+          url?: string | null;
+          /**
+           * Open link in a new browser tab
+           */
+          newTab?: boolean | null;
+          buttonLabel?: string | null;
           buttonUrl?: string | null;
           id?: string | null;
         }[];
@@ -2226,29 +2434,109 @@ export interface HomepageLayout {
     | {
         bannerLeft: {
           /**
-           * e.g. "- NEW ARRIVALS -"
+           * e.g. "- New arrivals -"
            */
           tagline?: string | null;
           /**
-           * e.g. "SUMMER 18 COLLECTIONS"
+           * e.g. "Summer collections"
            */
           headline: string;
-          buttonLabel: string;
-          buttonUrl: string;
+          /**
+           * Display label for the link or CTA button.
+           */
+          label?: string | null;
+          /**
+           * Choose whether this links to an internal store item or an external web address.
+           */
+          linkType?: ('internal' | 'custom') | null;
+          /**
+           * Select any internal page, category, collection, product type, or product.
+           */
+          internalDoc?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'categories';
+                value: number | Category;
+              } | null)
+            | ({
+                relationTo: 'collections';
+                value: number | Collection;
+              } | null)
+            | ({
+                relationTo: 'product-types';
+                value: number | ProductType;
+              } | null)
+            | ({
+                relationTo: 'products';
+                value: number | Product;
+              } | null);
+          /**
+           * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+           */
+          url?: string | null;
+          /**
+           * Open link in a new browser tab
+           */
+          newTab?: boolean | null;
+          buttonLabel?: string | null;
+          buttonUrl?: string | null;
           image?: (number | null) | Media;
           accentColor?: ('olive' | 'neutral' | 'tan') | null;
         };
         bannerRight: {
           /**
-           * e.g. "- SALE -"
+           * e.g. "- Special drops -"
            */
           tagline?: string | null;
           /**
-           * e.g. "UP TO 70% OFF"
+           * e.g. "Handcrafted specials"
            */
           headline: string;
-          buttonLabel: string;
-          buttonUrl: string;
+          /**
+           * Display label for the link or CTA button.
+           */
+          label?: string | null;
+          /**
+           * Choose whether this links to an internal store item or an external web address.
+           */
+          linkType?: ('internal' | 'custom') | null;
+          /**
+           * Select any internal page, category, collection, product type, or product.
+           */
+          internalDoc?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'categories';
+                value: number | Category;
+              } | null)
+            | ({
+                relationTo: 'collections';
+                value: number | Collection;
+              } | null)
+            | ({
+                relationTo: 'product-types';
+                value: number | ProductType;
+              } | null)
+            | ({
+                relationTo: 'products';
+                value: number | Product;
+              } | null);
+          /**
+           * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+           */
+          url?: string | null;
+          /**
+           * Open link in a new browser tab
+           */
+          newTab?: boolean | null;
+          buttonLabel?: string | null;
+          buttonUrl?: string | null;
           image?: (number | null) | Media;
           accentColor?: ('olive' | 'neutral' | 'tan') | null;
         };
@@ -2360,7 +2648,7 @@ export interface HomepageLayout {
       }
     | {
         /**
-         * Serif editorial heading.
+         * Editorial heading in sentence case.
          */
         headline: string;
         /**
@@ -2390,6 +2678,46 @@ export interface HomepageLayout {
          */
         image?: (number | null) | Media;
         imagePosition?: ('left' | 'right') | null;
+        /**
+         * Display label for the link or CTA button.
+         */
+        label?: string | null;
+        /**
+         * Choose whether this links to an internal store item or an external web address.
+         */
+        linkType?: ('internal' | 'custom') | null;
+        /**
+         * Select any internal page, category, collection, product type, or product.
+         */
+        internalDoc?:
+          | ({
+              relationTo: 'pages';
+              value: number | Page;
+            } | null)
+          | ({
+              relationTo: 'categories';
+              value: number | Category;
+            } | null)
+          | ({
+              relationTo: 'collections';
+              value: number | Collection;
+            } | null)
+          | ({
+              relationTo: 'product-types';
+              value: number | ProductType;
+            } | null)
+          | ({
+              relationTo: 'products';
+              value: number | Product;
+            } | null);
+        /**
+         * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+         */
+        url?: string | null;
+        /**
+         * Open link in a new browser tab
+         */
+        newTab?: boolean | null;
         buttonLabel?: string | null;
         buttonUrl?: string | null;
         id?: string | null;
@@ -2481,7 +2809,7 @@ export interface Footer {
           /**
            * Display label for the link or CTA button.
            */
-          label: string;
+          label?: string | null;
           /**
            * Choose whether this links to an internal store item or an external web address.
            */
@@ -2529,7 +2857,7 @@ export interface Footer {
           /**
            * Display label for the link or CTA button.
            */
-          label: string;
+          label?: string | null;
           /**
            * Choose whether this links to an internal store item or an external web address.
            */
@@ -2594,7 +2922,7 @@ export interface Navigation {
     /**
      * Display label for the link or CTA button.
      */
-    label: string;
+    label?: string | null;
     /**
      * Choose whether this links to an internal store item or an external web address.
      */
@@ -2643,7 +2971,7 @@ export interface Navigation {
           /**
            * Display label for the link or CTA button.
            */
-          label: string;
+          label?: string | null;
           /**
            * Choose whether this links to an internal store item or an external web address.
            */
@@ -2731,11 +3059,48 @@ export interface AnnouncementBar {
   id: number;
   messageText: string;
   /**
-   * Optional click destination (e.g. /collections/sale).
+   * Display label for the link or CTA button.
    */
+  label?: string | null;
+  /**
+   * Choose whether this links to an internal store item or an external web address.
+   */
+  linkType?: ('internal' | 'custom') | null;
+  /**
+   * Select any internal page, category, collection, product type, or product.
+   */
+  internalDoc?:
+    | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'collections';
+        value: number | Collection;
+      } | null)
+    | ({
+        relationTo: 'product-types';
+        value: number | ProductType;
+      } | null)
+    | ({
+        relationTo: 'products';
+        value: number | Product;
+      } | null);
+  /**
+   * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+   */
+  url?: string | null;
+  /**
+   * Open link in a new browser tab
+   */
+  newTab?: boolean | null;
   linkUrl?: string | null;
   /**
-   * Hex background color (default is warm ochre gold #B89658).
+   * CSS color or variable (e.g. var(--color-primary) or #164E74).
    */
   backgroundColor?: string | null;
   textColor?: string | null;
@@ -2762,6 +3127,11 @@ export interface HomepageLayoutSelect<T extends boolean = true> {
                     headline?: T;
                     subhead?: T;
                     image?: T;
+                    label?: T;
+                    linkType?: T;
+                    internalDoc?: T;
+                    url?: T;
+                    newTab?: T;
                     buttonLabel?: T;
                     buttonUrl?: T;
                     id?: T;
@@ -2777,6 +3147,11 @@ export interface HomepageLayoutSelect<T extends boolean = true> {
                 | {
                     tagline?: T;
                     headline?: T;
+                    label?: T;
+                    linkType?: T;
+                    internalDoc?: T;
+                    url?: T;
+                    newTab?: T;
                     buttonLabel?: T;
                     buttonUrl?: T;
                     image?: T;
@@ -2787,6 +3162,11 @@ export interface HomepageLayoutSelect<T extends boolean = true> {
                 | {
                     tagline?: T;
                     headline?: T;
+                    label?: T;
+                    linkType?: T;
+                    internalDoc?: T;
+                    url?: T;
+                    newTab?: T;
                     buttonLabel?: T;
                     buttonUrl?: T;
                     image?: T;
@@ -2867,6 +3247,11 @@ export interface HomepageLayoutSelect<T extends boolean = true> {
               content?: T;
               image?: T;
               imagePosition?: T;
+              label?: T;
+              linkType?: T;
+              internalDoc?: T;
+              url?: T;
+              newTab?: T;
               buttonLabel?: T;
               buttonUrl?: T;
               id?: T;
@@ -3028,6 +3413,11 @@ export interface SeoSettingsSelect<T extends boolean = true> {
  */
 export interface AnnouncementBarSelect<T extends boolean = true> {
   messageText?: T;
+  label?: T;
+  linkType?: T;
+  internalDoc?: T;
+  url?: T;
+  newTab?: T;
   linkUrl?: T;
   backgroundColor?: T;
   textColor?: T;

@@ -1,33 +1,47 @@
 :root {
-  /* Canvas & Neutral Backgrounds */
-  --color-canvas-bg: #FBF9F5;          /* Warm alabaster canvas */
-  --color-surface-white: #FFFFFF;      /* Clean card surface */
-  --color-surface-subtle: #F3EFE6;     /* Cream background for promo boxes */
-  --color-surface-overlay: #EBE6DA;    /* Divider & input field background */
+  /* ==========================================================================
+     Dania's Paint Brush - Artisanal Color Theme
+     ========================================================================== */
+
+  /* Canvas & Warm Surfaces (No harsh cold white) */
+  --color-canvas-bg: #FAF6F0;          /* Warm linen canvas (gentle & sophisticated) */
+  --color-surface-card: #FFFFFF;       /* Crisp card surface */
+  --color-surface-subtle: #F3ECE1;     /* Cream background for promo & hero boxes */
+  --color-surface-overlay: #EAE1D2;    /* Divider & input field background */
+
+  /* Eye-Catching Primary & Secondary Artisanal Colors */
+  --color-primary: #164E74;            /* Deep Mediterranean Cerulean (matches watercolor logo) */
+  --color-primary-hover: #0E3652;      /* Deep ocean navy on interaction */
+  
+  --color-secondary: #D45D36;          /* Warm Terracotta / Sunset Coral (eye-catching handmade warmth) */
+  --color-secondary-hover: #B84722;    /* Rich burnt coral on interaction */
+
+  --color-accent: #C48B28;             /* Warm Honey Amber / Artisan Ochre */
+  --color-accent-hover: #A7741C;
+
+  /* Backward Compatibility Tokens */
+  --color-accent-tan: var(--color-accent);
+  --color-accent-tan-hover: var(--color-accent-hover);
+  --color-accent-coral: var(--color-secondary);
+  --color-accent-olive: #687A52;       /* Sage/Olive green for botanical highlights */
+  --color-accent-charcoal: var(--color-primary);
+  --color-accent-charcoal-hover: var(--color-primary-hover);
 
   /* Text & Typographic Hierarchy */
-  --color-text-primary: #2B2A27;       /* Soft charcoal (never harsh #000) */
-  --color-text-secondary: #767267;     /* Warm muted grey for subtext */
-  --color-text-muted: #A39E93;         /* Placeholder text & inactive dots */
-
-  /* Artisanal Brand Accents */
-  --color-accent-tan: #B89658;         /* Warm ochre gold (Hero CTA, Newsletter button) */
-  --color-accent-tan-hover: #A08249;   /* Darker ochre on interaction */
-  --color-accent-olive: #7B8A64;       /* Sage/Olive green ("New" badge, promo box) */
-  --color-accent-coral: #C96A53;       /* Terracotta/Coral ("Sale" badge, alert banner) */
-  --color-accent-charcoal: #2D2D2D;    /* Deep slate (Primary buttons, footer links) */
-  --color-accent-charcoal-hover: #1A1A1A;
+  --color-text-primary: #212529;       /* Deep charcoal navy (soft on eyes, high contrast) */
+  --color-text-secondary: #5A626A;     /* Muted slate for descriptions */
+  --color-text-muted: #8E959E;         /* Placeholder text & subtle captions */
 
   /* Borders & Dividers */
-  --color-border-subtle: #E8E3D7;      /* Clean 1px divider lines */
-  --color-border-strong: #D1C9B8;      /* Active input border */
+  --color-border-subtle: #E4DBD0;      /* Soft warm divider */
+  --color-border-strong: #CFC3B2;      /* Active input & hover border */
 
   /* Typography Families */
   --font-serif-display: "Cormorant Garamond", "Playfair Display", Georgia, serif;
   --font-sans-body: "Plus Jakarta Sans", "Inter", -apple-system, sans-serif;
 
   /* Spatial Scale */
-  --spacing-section-desktop: 96px;     /* Vertical breathing room */
+  --spacing-section-desktop: 96px;
   --spacing-section-mobile: 56px;
   --max-content-width: 1320px;
 }
