@@ -9,10 +9,15 @@ interface AnnouncementBarProps {
   data?: {
     messageText?: string | null
     linkUrl?: string | null
+    linkType?: 'internal' | 'custom' | null
+    internalDoc?: any
+    url?: string | null
+    newTab?: boolean | null
     cta?: any
     backgroundColor?: string | null
     textColor?: string | null
     isActive?: boolean | null
+    [key: string]: any
   } | null
 }
 
@@ -36,9 +41,11 @@ export function AnnouncementBar({ data }: AnnouncementBarProps) {
     sessionStorage.setItem('dania_announcement_dismissed', 'true')
   }
 
-  const href = data.cta ? getLinkHref(data.cta) : data.linkUrl
-  const target = data.cta?.newTab ? '_blank' : undefined
-  const rel = data.cta?.newTab ? 'noopener noreferrer' : undefined
+  const linkObj = data.cta || data
+  const href = getLinkHref(linkObj)
+  const isNewTab = Boolean(data.newTab || data.cta?.newTab)
+  const target = isNewTab ? '_blank' : undefined
+  const rel = isNewTab ? 'noopener noreferrer' : undefined
 
   return (
     <div

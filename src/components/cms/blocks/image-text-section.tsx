@@ -11,6 +11,11 @@ interface ImageTextSectionProps {
     content?: any
     image?: { url: string; alt?: string | null } | null
     imagePosition?: 'left' | 'right' | null
+    label?: string | null
+    linkType?: 'internal' | 'custom' | null
+    internalDoc?: any
+    url?: string | null
+    newTab?: boolean | null
     cta?: any
     buttonLabel?: string | null
     buttonUrl?: string | null
@@ -24,10 +29,12 @@ export function ImageTextSection({ data }: ImageTextSectionProps) {
   const imageUrl = data.image?.url
   const contentChildren = data.content?.root?.children
 
-  const href = data.cta ? getLinkHref(data.cta) : data.buttonUrl
-  const label = data.cta?.label || data.buttonLabel
-  const target = data.cta?.newTab ? '_blank' : undefined
-  const rel = data.cta?.newTab ? 'noopener noreferrer' : undefined
+  const linkObj = data.cta || data
+  const label = data.label?.trim() || data.cta?.label?.trim() || data.buttonLabel?.trim() || ''
+  const href = getLinkHref(linkObj)
+  const isNewTab = Boolean(data.newTab || data.cta?.newTab)
+  const target = isNewTab ? '_blank' : undefined
+  const rel = isNewTab ? 'noopener noreferrer' : undefined
 
   // Centered editorial layout when no image is provided
   if (!imageUrl) {

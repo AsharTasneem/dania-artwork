@@ -10,6 +10,11 @@ interface SlideItem {
   headline: string
   subhead?: string | null
   image?: { url: string; alt?: string | null } | null
+  label?: string | null
+  linkType?: 'internal' | 'custom' | null
+  internalDoc?: any
+  url?: string | null
+  newTab?: boolean | null
   cta?: any
   buttonLabel?: string | null
   buttonUrl?: string | null
@@ -40,10 +45,12 @@ export function HeroSlider({ data }: HeroSliderProps) {
   const activeSlide = slides[current]
   const imageUrl = activeSlide?.image?.url
 
-  const href = activeSlide?.cta ? getLinkHref(activeSlide.cta) : activeSlide?.buttonUrl || '#'
-  const label = activeSlide?.cta?.label || activeSlide?.buttonLabel || 'Explore collection'
-  const target = activeSlide?.cta?.newTab ? '_blank' : undefined
-  const rel = activeSlide?.cta?.newTab ? 'noopener noreferrer' : undefined
+  const linkObj = activeSlide?.cta || activeSlide
+  const label = activeSlide?.label?.trim() || activeSlide?.cta?.label?.trim() || activeSlide?.buttonLabel?.trim() || ''
+  const href = getLinkHref(linkObj)
+  const isNewTab = Boolean(activeSlide?.newTab || activeSlide?.cta?.newTab)
+  const target = isNewTab ? '_blank' : undefined
+  const rel = isNewTab ? 'noopener noreferrer' : undefined
 
   return (
     <section className="relative w-full bg-[var(--color-surface-subtle)] overflow-hidden">

@@ -6,6 +6,11 @@ import { getLinkHref } from '@/lib/get-link-href'
 interface BannerItem {
   tagline?: string | null
   headline: string
+  label?: string | null
+  linkType?: 'internal' | 'custom' | null
+  internalDoc?: any
+  url?: string | null
+  newTab?: boolean | null
   cta?: any
   buttonLabel?: string | null
   buttonUrl?: string | null
@@ -41,10 +46,12 @@ export function PromoSplitBanners({ data }: PromoSplitBannersProps) {
                 : 'bg-[var(--color-primary)] text-white'
 
             const imageUrl = banner.image?.url
-            const href = banner.cta ? getLinkHref(banner.cta) : banner.buttonUrl || '#'
-            const label = banner.cta?.label || banner.buttonLabel || 'Shop now'
-            const target = banner.cta?.newTab ? '_blank' : undefined
-            const rel = banner.cta?.newTab ? 'noopener noreferrer' : undefined
+            const linkObj = banner.cta || banner
+            const label = banner.label?.trim() || banner.cta?.label?.trim() || banner.buttonLabel?.trim() || ''
+            const href = getLinkHref(linkObj)
+            const isNewTab = Boolean(banner.newTab || banner.cta?.newTab)
+            const target = isNewTab ? '_blank' : undefined
+            const rel = isNewTab ? 'noopener noreferrer' : undefined
 
             return (
               <div
@@ -77,16 +84,18 @@ export function PromoSplitBanners({ data }: PromoSplitBannersProps) {
                   </h3>
                 </div>
 
-                <div className="relative z-10 pt-6">
-                  <Link
-                    href={href}
-                    target={target}
-                    rel={rel}
-                    className="inline-flex items-center justify-center px-6 py-2.5 bg-white text-[var(--color-text-primary)] hover:bg-stone-50 text-xs font-sans font-semibold rounded-full shadow-sm transition-all duration-300 hover:scale-102"
-                  >
-                    {label}
-                  </Link>
-                </div>
+                {label && href && (
+                  <div className="relative z-10 pt-6">
+                    <Link
+                      href={href}
+                      target={target}
+                      rel={rel}
+                      className="inline-flex items-center justify-center px-6 py-2.5 bg-white text-[var(--color-text-primary)] hover:bg-stone-50 text-xs font-sans font-semibold rounded-full shadow-sm transition-all duration-300 hover:scale-102"
+                    >
+                      {label}
+                    </Link>
+                  </div>
+                )}
               </div>
             )
           })}

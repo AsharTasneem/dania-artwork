@@ -16,6 +16,9 @@ export function getLinkHref(item: {
     const slug = typeof val === 'object' && val !== null ? val?.slug : ''
 
     if (slug) {
+      if (slug === 'home' || slug === 'index') {
+        return '/'
+      }
       switch (rel) {
         case 'pages':
           return `/${slug}`
