@@ -23,6 +23,7 @@ interface ProductPurchaseFormProps {
     title: string
     price: number
     salePrice?: number | null
+    shortDescription?: string | null
     inventoryType?: 'ready_to_ship' | 'made_to_order' | null
     stockQuantity?: number | null
     prepTimeMinDays?: number | null
@@ -59,10 +60,18 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
   const labelUnitsAvailable = settings?.labelStockUnitsAvailable || 'available in studio stock'
   const labelMadeToOrder = settings?.labelStockMadeToOrder || 'Made to order'
   const labelSelectOption = (settings as any)?.labelSelectOption || 'Select option'
+  const labelSale = settings?.labelBadgeSale || 'Sale'
 
   const isMadeToOrder = product.inventoryType === 'made_to_order'
 
   // Variant effective values
+  const isSelectedVariantOverridden = typeof selectedVariant?.priceOverride === 'number' && selectedVariant.priceOverride > 0
+  const activePrice = isSelectedVariantOverridden
+    ? (selectedVariant!.priceOverride as number)
+    : (product.salePrice || product.price)
+
+  const hasDiscount = !isSelectedVariantOverridden && typeof product.salePrice === 'number' && product.salePrice > 0 && typeof product.price === 'number' && product.salePrice < product.price
+
   const activeStock = selectedVariant && typeof selectedVariant.stockQuantity === 'number'
     ? selectedVariant.stockQuantity
     : (product.stockQuantity || 0)
@@ -72,12 +81,6 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
 
   const primaryImage = product.images?.[0]?.image
   const productImageUrl = typeof primaryImage === 'object' ? primaryImage?.url : null
-
-  const activePrice = selectedVariant
-    ? (typeof selectedVariant.priceOverride === 'number' && selectedVariant.priceOverride > 0
-        ? selectedVariant.priceOverride
-        : (product.salePrice || product.price))
-    : (product.salePrice || product.price)
 
   const handleAddToCart = (e: React.FormEvent) => {
     e.preventDefault()
@@ -107,7 +110,36 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
   }
 
   return (
-    <form onSubmit={handleAddToCart} className="space-y-6 pt-2">
+    <div className="space-y-6">
+      {/* Prominent Reactive Price Display */}
+      <div className="flex items-baseline gap-3 py-3 border-y border-[var(--color-border-subtle)]">
+        {hasDiscount ? (
+          <>
+            <span className="font-serif text-3xl font-medium text-[var(--color-secondary)]">
+              Rs. {activePrice.toLocaleString()}
+            </span>
+            <span className="text-base line-through text-stone-400 font-sans">
+              Rs. {(product.price || 0).toLocaleString()}
+            </span>
+            <span className="px-2.5 py-0.5 text-xs font-sans font-medium bg-[var(--color-secondary)] text-white rounded-full">
+              {labelSale}
+            </span>
+          </>
+        ) : (
+          <span className="font-serif text-3xl font-medium text-[var(--color-primary)]">
+            Rs. {activePrice.toLocaleString()}
+          </span>
+        )}
+      </div>
+
+      {/* Short Description */}
+      {product.shortDescription && (
+        <p className="text-sm font-sans text-[var(--color-text-secondary)] leading-relaxed">
+          {product.shortDescription}
+        </p>
+      )}
+
+      <form onSubmit={handleAddToCart} className="space-y-6 pt-2">
       {/* Artisanal Preparation / Stock Status Badge (Sentence Case & CMS Dynamic) */}
       <div className="p-4 bg-[#FAF6F0] border border-[var(--color-border-subtle)] rounded-xl">
         {isMadeToOrder ? (
@@ -244,5 +276,6 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
         </button>
       </div>
     </form>
+    </div>
   )
 }

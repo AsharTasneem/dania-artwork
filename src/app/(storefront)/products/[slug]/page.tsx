@@ -57,7 +57,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const product = res.docs[0]
   if (!product) notFound()
 
-  const labelSale = storeSettings?.labelBadgeSale || 'Sale'
   const labelStoryHeading = storeSettings?.labelProductStoryHeading || 'The story behind this piece'
   const labelSpecsHeading = storeSettings?.labelArtisanalSpecsHeading || 'Artisanal specifications'
   const labelTrust1 = storeSettings?.labelTrustHandmade || '100% handmade artisanal craft'
@@ -70,15 +69,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const primaryImageUrl = images[0]?.image?.url
   const productType = typeof product.productType === 'object' ? product.productType : null
   const dynamicAttributes = Array.isArray(product.dynamicAttributes) ? product.dynamicAttributes : []
-
-  const rawVariants = Array.isArray(product.variants) ? (product.variants as any[]) : []
-  const validVariants = rawVariants.filter((v) => v && typeof v === 'object' && v.title)
-  const hasVariants = Boolean(product.hasVariants) && validVariants.length > 0
-  const variantPrices = validVariants.map((v) =>
-    typeof v.priceOverride === 'number' && v.priceOverride > 0 ? v.priceOverride : (product.salePrice || product.price || 0)
-  )
-  const minVariantPrice = variantPrices.length > 0 ? Math.min(...variantPrices) : (product.salePrice || product.price || 0)
-  const maxVariantPrice = variantPrices.length > 0 ? Math.max(...variantPrices) : (product.salePrice || product.price || 0)
 
   // Schema.org Structured Data
   const jsonLd = {
@@ -156,45 +146,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               )}
             </div>
 
-            {/* Price Display */}
-            <div className="flex items-baseline gap-3 py-3 border-y border-[var(--color-border-subtle)]">
-              {hasDiscount && !hasVariants ? (
-                <>
-                  <span className="font-serif text-3xl font-medium text-[var(--color-secondary)]">
-                    Rs. {product.salePrice?.toLocaleString()}
-                  </span>
-                  <span className="text-base line-through text-stone-400 font-sans">
-                    Rs. {(product.price || 0).toLocaleString()}
-                  </span>
-                  <span className="px-2.5 py-0.5 text-xs font-sans font-medium bg-[var(--color-secondary)] text-white rounded-full">
-                    {labelSale}
-                  </span>
-                </>
-              ) : hasVariants && minVariantPrice !== maxVariantPrice ? (
-                <div className="flex items-baseline gap-2">
-                  <span className="font-sans text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">From</span>
-                  <span className="font-serif text-3xl font-medium text-[var(--color-primary)]">
-                    Rs. {minVariantPrice.toLocaleString()}
-                  </span>
-                  <span className="text-xs text-stone-400 font-sans">
-                    — Rs. {maxVariantPrice.toLocaleString()}
-                  </span>
-                </div>
-              ) : (
-                <span className="font-serif text-3xl font-medium text-[var(--color-primary)]">
-                  Rs. {((hasVariants ? minVariantPrice : product.price) || 0).toLocaleString()}
-                </span>
-              )}
-            </div>
-
-            {/* Short Description */}
-            {product.shortDescription && (
-              <p className="text-sm font-sans text-[var(--color-text-secondary)] leading-relaxed">
-                {product.shortDescription}
-              </p>
-            )}
-
-            {/* Interactive Purchase & Inscription Form */}
+            {/* Interactive Purchase & Inscription Form (Contains Dynamic Price & Options) */}
             <ProductPurchaseForm product={product as any} />
 
             {/* Studio Trust & Quality Guarantee Banner */}
