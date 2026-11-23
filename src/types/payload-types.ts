@@ -74,7 +74,6 @@ export interface Config {
     'attribute-groups': AttributeGroup;
     'product-attributes': ProductAttribute;
     categories: Category;
-    collections: Collection;
     'product-variants': ProductVariant;
     makers: Maker;
     tags: Tag;
@@ -100,7 +99,6 @@ export interface Config {
     'attribute-groups': AttributeGroupsSelect<false> | AttributeGroupsSelect<true>;
     'product-attributes': ProductAttributesSelect<false> | ProductAttributesSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
-    collections: CollectionsSelect<false> | CollectionsSelect<true>;
     'product-variants': ProductVariantsSelect<false> | ProductVariantsSelect<true>;
     makers: MakersSelect<false> | MakersSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
@@ -439,80 +437,86 @@ export interface ProductAttribute {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "collections".
+ * via the `definition` "product-variants".
  */
-export interface Collection {
+export interface ProductVariant {
   id: number;
   /**
-   * Collection name (e.g. Hot Offers, Best Sellers, Summer Collection, Under PKR 2,000).
+   * Variant descriptor (e.g. "Lavender / Large Canvas", "Pastel Pink / Small Bouquet").
    */
   title: string;
+  sku?: string | null;
   /**
-   * Auto-generated from title if left empty (like WordPress). URL segment (/collections/[slug]).
+   * Optional price override if this variant has a different price than the parent product.
+   */
+  priceOverride?: number | null;
+  /**
+   * Physical stock count for this specific variation.
+   */
+  stockQuantity?: number | null;
+  /**
+   * Array of option key-value pairs e.g. [{"attribute": "color", "value": "Lavender"}].
+   */
+  options?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Image displayed when customer selects this variant.
+   */
+  image?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "makers".
+ */
+export interface Maker {
+  id: number;
+  /**
+   * Artisan name (e.g. Dania or collaborating artist).
+   */
+  name: string;
+  /**
+   * Auto-generated from name if left empty (like WordPress).
    */
   slug?: string | null;
   /**
-   * Curatorial statement or campaign description.
+   * Optional portrait photo of the artisan in the studio.
    */
-  description?: string | null;
+  avatar?: (number | null) | Media;
   /**
-   * Square image for homepage promotional tiles.
+   * Artisan philosophy, craft history, and background.
    */
-  thumbnail?: (number | null) | Media;
-  /**
-   * Wide banner for the collection landing page.
-   */
-  banner?: (number | null) | Media;
-  /**
-   * Governs how products are grouped into this collection.
-   */
-  collectionMode: 'manual' | 'rule_based';
-  /**
-   * Manually select and drag products to define exact display order.
-   */
-  manualProducts?: (number | Product)[] | null;
-  /**
-   * Automated rules for dynamic collection execution.
-   */
-  ruleConfig?: {
-    matchType?: ('all' | 'any') | null;
-    rules?:
-      | {
-          field: 'salePrice' | 'isFeatured' | 'isNewArrival' | 'totalSales' | 'price';
-          operator: 'equals' | 'greater_than' | 'less_than';
-          /**
-           * Operand value (e.g. 0 for salePrice, 2000 for price, 1 for totalSales).
-           */
-          value?: string | null;
-          id?: string | null;
-        }[]
-      | null;
-    sortBy?: ('totalSales_desc' | 'price_asc' | 'price_desc' | 'createdAt_desc') | null;
-    /**
-     * Maximum number of products displayed in this dynamic collection.
-     */
-    limit?: number | null;
+  bio?: string | null;
+  socialLinks?: {
+    instagram?: string | null;
+    pinterest?: string | null;
+    youtube?: string | null;
   };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags".
+ */
+export interface Tag {
+  id: number;
   /**
-   * Optional scheduled release date and time.
+   * Tag keyword (e.g. Pastel, Floral, Gift for Mom, Miniature).
    */
-  startsAt?: string | null;
+  name: string;
   /**
-   * Optional expiration timestamp for limited-time flash sales.
+   * Auto-generated from name if left empty (like WordPress).
    */
-  expiresAt?: string | null;
-  /**
-   * Instant visibility toggle for this collection.
-   */
-  isActive?: boolean | null;
-  /**
-   * Sort order on the /collections directory.
-   */
-  displayOrder?: number | null;
-  seo?: {
-    metaTitle?: string | null;
-    metaDescription?: string | null;
-  };
+  slug?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -543,10 +547,6 @@ export interface Product {
    * Assigned categories for catalog browsing and navigation.
    */
   categories?: (number | Category)[] | null;
-  /**
-   * Optional promotional collections this item belongs to.
-   */
-  collections?: (number | Collection)[] | null;
   /**
    * Keywords for search discovery.
    */
@@ -663,91 +663,6 @@ export interface Product {
     metaTitle?: string | null;
     metaDescription?: string | null;
   };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "tags".
- */
-export interface Tag {
-  id: number;
-  /**
-   * Tag keyword (e.g. Pastel, Floral, Gift for Mom, Miniature).
-   */
-  name: string;
-  /**
-   * Auto-generated from name if left empty (like WordPress).
-   */
-  slug?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "makers".
- */
-export interface Maker {
-  id: number;
-  /**
-   * Artisan name (e.g. Dania or collaborating artist).
-   */
-  name: string;
-  /**
-   * Auto-generated from name if left empty (like WordPress).
-   */
-  slug?: string | null;
-  /**
-   * Optional portrait photo of the artisan in the studio.
-   */
-  avatar?: (number | null) | Media;
-  /**
-   * Artisan philosophy, craft history, and background.
-   */
-  bio?: string | null;
-  socialLinks?: {
-    instagram?: string | null;
-    pinterest?: string | null;
-    youtube?: string | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "product-variants".
- */
-export interface ProductVariant {
-  id: number;
-  /**
-   * Variant descriptor (e.g. "Lavender / Large Canvas", "Pastel Pink / Small Bouquet").
-   */
-  title: string;
-  sku?: string | null;
-  /**
-   * Optional price override if this variant has a different price than the parent product.
-   */
-  priceOverride?: number | null;
-  /**
-   * Physical stock count for this specific variation.
-   */
-  stockQuantity?: number | null;
-  /**
-   * Array of option key-value pairs e.g. [{"attribute": "color", "value": "Lavender"}].
-   */
-  options?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * Image displayed when customer selects this variant.
-   */
-  image?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
 }
@@ -1016,7 +931,7 @@ export interface Page {
                */
               linkType?: ('internal' | 'custom') | null;
               /**
-               * Select any internal page, category, collection, product type, or product.
+               * Select any internal page, category, product type, or product.
                */
               internalDoc?:
                 | ({
@@ -1026,10 +941,6 @@ export interface Page {
                 | ({
                     relationTo: 'categories';
                     value: number | Category;
-                  } | null)
-                | ({
-                    relationTo: 'collections';
-                    value: number | Collection;
                   } | null)
                 | ({
                     relationTo: 'product-types';
@@ -1072,7 +983,7 @@ export interface Page {
                */
               linkType?: ('internal' | 'custom') | null;
               /**
-               * Select any internal page, category, collection, product type, or product.
+               * Select any internal page, category, product type, or product.
                */
               internalDoc?:
                 | ({
@@ -1082,10 +993,6 @@ export interface Page {
                 | ({
                     relationTo: 'categories';
                     value: number | Category;
-                  } | null)
-                | ({
-                    relationTo: 'collections';
-                    value: number | Collection;
                   } | null)
                 | ({
                     relationTo: 'product-types';
@@ -1124,7 +1031,7 @@ export interface Page {
                */
               linkType?: ('internal' | 'custom') | null;
               /**
-               * Select any internal page, category, collection, product type, or product.
+               * Select any internal page, category, product type, or product.
                */
               internalDoc?:
                 | ({
@@ -1134,10 +1041,6 @@ export interface Page {
                 | ({
                     relationTo: 'categories';
                     value: number | Category;
-                  } | null)
-                | ({
-                    relationTo: 'collections';
-                    value: number | Collection;
                   } | null)
                 | ({
                     relationTo: 'product-types';
@@ -1190,7 +1093,7 @@ export interface Page {
                    */
                   linkType?: ('internal' | 'custom') | null;
                   /**
-                   * Select any internal page, category, collection, product type, or product.
+                   * Select any internal page, category, product type, or product.
                    */
                   internalDoc?:
                     | ({
@@ -1200,10 +1103,6 @@ export interface Page {
                     | ({
                         relationTo: 'categories';
                         value: number | Category;
-                      } | null)
-                    | ({
-                        relationTo: 'collections';
-                        value: number | Collection;
                       } | null)
                     | ({
                         relationTo: 'product-types';
@@ -1257,7 +1156,7 @@ export interface Page {
              */
             linkType?: ('internal' | 'custom') | null;
             /**
-             * Select any internal page, category, collection, product type, or product.
+             * Select any internal page, category, product type, or product.
              */
             internalDoc?:
               | ({
@@ -1267,10 +1166,6 @@ export interface Page {
               | ({
                   relationTo: 'categories';
                   value: number | Category;
-                } | null)
-              | ({
-                  relationTo: 'collections';
-                  value: number | Collection;
                 } | null)
               | ({
                   relationTo: 'product-types';
@@ -1291,67 +1186,6 @@ export interface Page {
             id?: string | null;
             blockName?: string | null;
             blockType: 'productShowcase';
-          }
-        | {
-            /**
-             * The dynamic or manual collection to showcase (e.g. Hot Offers, Best Sellers).
-             */
-            collection: number | Collection;
-            /**
-             * Optional custom section title (defaults to collection title).
-             */
-            titleOverride?: string | null;
-            /**
-             * Optional campaign narrative or discount callout.
-             */
-            subtitle?: string | null;
-            /**
-             * Maximum items to display in this showcase.
-             */
-            limit?: number | null;
-            /**
-             * Display label for the link or CTA button.
-             */
-            label?: string | null;
-            /**
-             * Choose whether this links to an internal store item or an external web address.
-             */
-            linkType?: ('internal' | 'custom') | null;
-            /**
-             * Select any internal page, category, collection, product type, or product.
-             */
-            internalDoc?:
-              | ({
-                  relationTo: 'pages';
-                  value: number | Page;
-                } | null)
-              | ({
-                  relationTo: 'categories';
-                  value: number | Category;
-                } | null)
-              | ({
-                  relationTo: 'collections';
-                  value: number | Collection;
-                } | null)
-              | ({
-                  relationTo: 'product-types';
-                  value: number | ProductType;
-                } | null)
-              | ({
-                  relationTo: 'products';
-                  value: number | Product;
-                } | null);
-            /**
-             * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
-             */
-            url?: string | null;
-            /**
-             * Open link in a new browser tab
-             */
-            newTab?: boolean | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'collectionShowcase';
           }
         | {
             /**
@@ -1436,7 +1270,7 @@ export interface Page {
              */
             linkType?: ('internal' | 'custom') | null;
             /**
-             * Select any internal page, category, collection, product type, or product.
+             * Select any internal page, category, product type, or product.
              */
             internalDoc?:
               | ({
@@ -1446,10 +1280,6 @@ export interface Page {
               | ({
                   relationTo: 'categories';
                   value: number | Category;
-                } | null)
-              | ({
-                  relationTo: 'collections';
-                  value: number | Collection;
                 } | null)
               | ({
                   relationTo: 'product-types';
@@ -1679,10 +1509,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'categories';
         value: number | Category;
-      } | null)
-    | ({
-        relationTo: 'collections';
-        value: number | Collection;
       } | null)
     | ({
         relationTo: 'product-variants';
@@ -1945,46 +1771,6 @@ export interface CategoriesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "collections_select".
- */
-export interface CollectionsSelect<T extends boolean = true> {
-  title?: T;
-  slug?: T;
-  description?: T;
-  thumbnail?: T;
-  banner?: T;
-  collectionMode?: T;
-  manualProducts?: T;
-  ruleConfig?:
-    | T
-    | {
-        matchType?: T;
-        rules?:
-          | T
-          | {
-              field?: T;
-              operator?: T;
-              value?: T;
-              id?: T;
-            };
-        sortBy?: T;
-        limit?: T;
-      };
-  startsAt?: T;
-  expiresAt?: T;
-  isActive?: T;
-  displayOrder?: T;
-  seo?:
-    | T
-    | {
-        metaTitle?: T;
-        metaDescription?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "product-variants_select".
  */
 export interface ProductVariantsSelect<T extends boolean = true> {
@@ -2037,7 +1823,6 @@ export interface ProductsSelect<T extends boolean = true> {
   status?: T;
   productType?: T;
   categories?: T;
-  collections?: T;
   tags?: T;
   maker?: T;
   price?: T;
@@ -2313,21 +2098,6 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
-        collectionShowcase?:
-          | T
-          | {
-              collection?: T;
-              titleOverride?: T;
-              subtitle?: T;
-              limit?: T;
-              label?: T;
-              linkType?: T;
-              internalDoc?: T;
-              url?: T;
-              newTab?: T;
-              id?: T;
-              blockName?: T;
-            };
         instagramCommunity?:
           | T
           | {
@@ -2521,7 +2291,7 @@ export interface HomepageLayout {
            */
           linkType?: ('internal' | 'custom') | null;
           /**
-           * Select any internal page, category, collection, product type, or product.
+           * Select any internal page, category, product type, or product.
            */
           internalDoc?:
             | ({
@@ -2531,10 +2301,6 @@ export interface HomepageLayout {
             | ({
                 relationTo: 'categories';
                 value: number | Category;
-              } | null)
-            | ({
-                relationTo: 'collections';
-                value: number | Collection;
               } | null)
             | ({
                 relationTo: 'product-types';
@@ -2577,7 +2343,7 @@ export interface HomepageLayout {
            */
           linkType?: ('internal' | 'custom') | null;
           /**
-           * Select any internal page, category, collection, product type, or product.
+           * Select any internal page, category, product type, or product.
            */
           internalDoc?:
             | ({
@@ -2587,10 +2353,6 @@ export interface HomepageLayout {
             | ({
                 relationTo: 'categories';
                 value: number | Category;
-              } | null)
-            | ({
-                relationTo: 'collections';
-                value: number | Collection;
               } | null)
             | ({
                 relationTo: 'product-types';
@@ -2629,7 +2391,7 @@ export interface HomepageLayout {
            */
           linkType?: ('internal' | 'custom') | null;
           /**
-           * Select any internal page, category, collection, product type, or product.
+           * Select any internal page, category, product type, or product.
            */
           internalDoc?:
             | ({
@@ -2639,10 +2401,6 @@ export interface HomepageLayout {
             | ({
                 relationTo: 'categories';
                 value: number | Category;
-              } | null)
-            | ({
-                relationTo: 'collections';
-                value: number | Collection;
               } | null)
             | ({
                 relationTo: 'product-types';
@@ -2695,7 +2453,7 @@ export interface HomepageLayout {
                */
               linkType?: ('internal' | 'custom') | null;
               /**
-               * Select any internal page, category, collection, product type, or product.
+               * Select any internal page, category, product type, or product.
                */
               internalDoc?:
                 | ({
@@ -2705,10 +2463,6 @@ export interface HomepageLayout {
                 | ({
                     relationTo: 'categories';
                     value: number | Category;
-                  } | null)
-                | ({
-                    relationTo: 'collections';
-                    value: number | Collection;
                   } | null)
                 | ({
                     relationTo: 'product-types';
@@ -2762,7 +2516,7 @@ export interface HomepageLayout {
          */
         linkType?: ('internal' | 'custom') | null;
         /**
-         * Select any internal page, category, collection, product type, or product.
+         * Select any internal page, category, product type, or product.
          */
         internalDoc?:
           | ({
@@ -2772,10 +2526,6 @@ export interface HomepageLayout {
           | ({
               relationTo: 'categories';
               value: number | Category;
-            } | null)
-          | ({
-              relationTo: 'collections';
-              value: number | Collection;
             } | null)
           | ({
               relationTo: 'product-types';
@@ -2796,67 +2546,6 @@ export interface HomepageLayout {
         id?: string | null;
         blockName?: string | null;
         blockType: 'productShowcase';
-      }
-    | {
-        /**
-         * The dynamic or manual collection to showcase (e.g. Hot Offers, Best Sellers).
-         */
-        collection: number | Collection;
-        /**
-         * Optional custom section title (defaults to collection title).
-         */
-        titleOverride?: string | null;
-        /**
-         * Optional campaign narrative or discount callout.
-         */
-        subtitle?: string | null;
-        /**
-         * Maximum items to display in this showcase.
-         */
-        limit?: number | null;
-        /**
-         * Display label for the link or CTA button.
-         */
-        label?: string | null;
-        /**
-         * Choose whether this links to an internal store item or an external web address.
-         */
-        linkType?: ('internal' | 'custom') | null;
-        /**
-         * Select any internal page, category, collection, product type, or product.
-         */
-        internalDoc?:
-          | ({
-              relationTo: 'pages';
-              value: number | Page;
-            } | null)
-          | ({
-              relationTo: 'categories';
-              value: number | Category;
-            } | null)
-          | ({
-              relationTo: 'collections';
-              value: number | Collection;
-            } | null)
-          | ({
-              relationTo: 'product-types';
-              value: number | ProductType;
-            } | null)
-          | ({
-              relationTo: 'products';
-              value: number | Product;
-            } | null);
-        /**
-         * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
-         */
-        url?: string | null;
-        /**
-         * Open link in a new browser tab
-         */
-        newTab?: boolean | null;
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'collectionShowcase';
       }
     | {
         /**
@@ -2941,7 +2630,7 @@ export interface HomepageLayout {
          */
         linkType?: ('internal' | 'custom') | null;
         /**
-         * Select any internal page, category, collection, product type, or product.
+         * Select any internal page, category, product type, or product.
          */
         internalDoc?:
           | ({
@@ -2951,10 +2640,6 @@ export interface HomepageLayout {
           | ({
               relationTo: 'categories';
               value: number | Category;
-            } | null)
-          | ({
-              relationTo: 'collections';
-              value: number | Collection;
             } | null)
           | ({
               relationTo: 'product-types';
@@ -3067,7 +2752,7 @@ export interface Footer {
            */
           linkType?: ('internal' | 'custom') | null;
           /**
-           * Select any internal page, category, collection, product type, or product.
+           * Select any internal page, category, product type, or product.
            */
           internalDoc?:
             | ({
@@ -3077,10 +2762,6 @@ export interface Footer {
             | ({
                 relationTo: 'categories';
                 value: number | Category;
-              } | null)
-            | ({
-                relationTo: 'collections';
-                value: number | Collection;
               } | null)
             | ({
                 relationTo: 'product-types';
@@ -3115,7 +2796,7 @@ export interface Footer {
            */
           linkType?: ('internal' | 'custom') | null;
           /**
-           * Select any internal page, category, collection, product type, or product.
+           * Select any internal page, category, product type, or product.
            */
           internalDoc?:
             | ({
@@ -3125,10 +2806,6 @@ export interface Footer {
             | ({
                 relationTo: 'categories';
                 value: number | Category;
-              } | null)
-            | ({
-                relationTo: 'collections';
-                value: number | Collection;
               } | null)
             | ({
                 relationTo: 'product-types';
@@ -3180,7 +2857,7 @@ export interface Navigation {
      */
     linkType?: ('internal' | 'custom') | null;
     /**
-     * Select any internal page, category, collection, product type, or product.
+     * Select any internal page, category, product type, or product.
      */
     internalDoc?:
       | ({
@@ -3190,10 +2867,6 @@ export interface Navigation {
       | ({
           relationTo: 'categories';
           value: number | Category;
-        } | null)
-      | ({
-          relationTo: 'collections';
-          value: number | Collection;
         } | null)
       | ({
           relationTo: 'product-types';
@@ -3229,7 +2902,7 @@ export interface Navigation {
            */
           linkType?: ('internal' | 'custom') | null;
           /**
-           * Select any internal page, category, collection, product type, or product.
+           * Select any internal page, category, product type, or product.
            */
           internalDoc?:
             | ({
@@ -3239,10 +2912,6 @@ export interface Navigation {
             | ({
                 relationTo: 'categories';
                 value: number | Category;
-              } | null)
-            | ({
-                relationTo: 'collections';
-                value: number | Collection;
               } | null)
             | ({
                 relationTo: 'product-types';
@@ -3348,7 +3017,7 @@ export interface AnnouncementBar {
    */
   linkType?: ('internal' | 'custom') | null;
   /**
-   * Select any internal page, category, collection, product type, or product.
+   * Select any internal page, category, product type, or product.
    */
   internalDoc?:
     | ({
@@ -3358,10 +3027,6 @@ export interface AnnouncementBar {
     | ({
         relationTo: 'categories';
         value: number | Category;
-      } | null)
-    | ({
-        relationTo: 'collections';
-        value: number | Collection;
       } | null)
     | ({
         relationTo: 'product-types';
@@ -3478,21 +3143,6 @@ export interface HomepageLayoutSelect<T extends boolean = true> {
               queryMode?: T;
               selectedCategory?: T;
               manualProducts?: T;
-              limit?: T;
-              label?: T;
-              linkType?: T;
-              internalDoc?: T;
-              url?: T;
-              newTab?: T;
-              id?: T;
-              blockName?: T;
-            };
-        collectionShowcase?:
-          | T
-          | {
-              collection?: T;
-              titleOverride?: T;
-              subtitle?: T;
               limit?: T;
               label?: T;
               linkType?: T;

@@ -12,7 +12,6 @@ import { ProductTypes } from './collections/ProductTypes'
 import { AttributeGroups } from './collections/AttributeGroups'
 import { ProductAttributes } from './collections/ProductAttributes'
 import { Categories } from './collections/Categories'
-import { Collections } from './collections/Collections'
 import { ProductVariants } from './collections/ProductVariants'
 import { Makers } from './collections/Makers'
 import { Tags } from './collections/Tags'
@@ -52,7 +51,6 @@ export default buildConfig({
     AttributeGroups,
     ProductAttributes,
     Categories,
-    Collections,
     ProductVariants,
     Makers,
     Tags,

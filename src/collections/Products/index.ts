@@ -76,15 +76,6 @@ export const Products: CollectionConfig = {
       },
     },
     {
-      name: 'collections',
-      type: 'relationship',
-      relationTo: 'collections',
-      hasMany: true,
-      admin: {
-        description: 'Optional promotional collections this item belongs to.',
-      },
-    },
-    {
       name: 'tags',
       type: 'relationship',
       relationTo: 'tags',

@@ -3,7 +3,6 @@ import { HeroSlider } from '@/components/cms/blocks/hero-slider'
 import { PromoSplitBanners } from '@/components/cms/blocks/promo-split-banner'
 import { CategoryQuadGrid, CategoryGrid } from '@/components/cms/blocks/category-grid'
 import { ProductShowcase } from '@/components/cms/blocks/product-showcase'
-import { CollectionShowcase } from '@/components/cms/blocks/collection-showcase'
 import { InstagramCommunity } from '@/components/cms/blocks/instagram-section'
 import { NewsletterBar } from '@/components/cms/blocks/newsletter-section'
 import { ImageTextSection } from '@/components/cms/blocks/image-text-section'
@@ -18,7 +17,6 @@ export const COMPONENT_REGISTRY: Record<string, React.ComponentType<any>> = {
   promoSplitBanners: PromoSplitBanners,
   categoryQuadGrid: CategoryQuadGrid,
   productShowcase: ProductShowcase,
-  collectionShowcase: CollectionShowcase,
   instagramCommunity: InstagramCommunity,
   newsletterBar: NewsletterBar,
   imageTextSection: ImageTextSection,

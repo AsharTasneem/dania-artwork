@@ -3,7 +3,6 @@ import { HeroSliderBlock } from '../blocks/HeroSlider/config'
 import { PromoSplitBannersBlock } from '../blocks/PromoSplitBanners/config'
 import { CategoryQuadGridBlock } from '../blocks/CategoryQuadGrid/config'
 import { ProductShowcaseBlock } from '../blocks/ProductShowcase/config'
-import { CollectionShowcaseBlock } from '../blocks/CollectionShowcase/config'
 import { InstagramCommunityBlock } from '../blocks/InstagramCommunity/config'
 import { NewsletterBarBlock } from '../blocks/NewsletterBar/config'
 import { ImageTextSectionBlock } from '../blocks/ImageTextSection/config'
@@ -34,7 +33,6 @@ export const HomepageLayout: GlobalConfig = {
         PromoSplitBannersBlock,
         CategoryQuadGridBlock,
         ProductShowcaseBlock,
-        CollectionShowcaseBlock,
         InstagramCommunityBlock,
         NewsletterBarBlock,
         ImageTextSectionBlock,

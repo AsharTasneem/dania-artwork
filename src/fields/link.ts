@@ -26,10 +26,10 @@ export const createLinkFields = (options?: { enumName?: string; defaultLabel?: s
   {
     name: 'internalDoc',
     type: 'relationship',
-    relationTo: ['pages', 'categories', 'collections', 'product-types', 'products'],
+    relationTo: ['pages', 'categories', 'product-types', 'products'],
     admin: {
       condition: (data, siblingData) => siblingData?.linkType === 'internal',
-      description: 'Select any internal page, category, collection, product type, or product.',
+      description: 'Select any internal page, category, product type, or product.',
     },
   },
   {
