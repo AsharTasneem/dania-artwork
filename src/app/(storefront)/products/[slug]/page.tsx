@@ -71,6 +71,15 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const productType = typeof product.productType === 'object' ? product.productType : null
   const dynamicAttributes = Array.isArray(product.dynamicAttributes) ? product.dynamicAttributes : []
 
+  const rawVariants = Array.isArray(product.variants) ? (product.variants as any[]) : []
+  const validVariants = rawVariants.filter((v) => v && typeof v === 'object' && v.title)
+  const hasVariants = Boolean(product.hasVariants) && validVariants.length > 0
+  const variantPrices = validVariants.map((v) =>
+    typeof v.priceOverride === 'number' && v.priceOverride > 0 ? v.priceOverride : (product.salePrice || product.price || 0)
+  )
+  const minVariantPrice = variantPrices.length > 0 ? Math.min(...variantPrices) : (product.salePrice || product.price || 0)
+  const maxVariantPrice = variantPrices.length > 0 ? Math.max(...variantPrices) : (product.salePrice || product.price || 0)
+
   // Schema.org Structured Data
   const jsonLd = {
     '@context': 'https://schema.org/',
@@ -149,7 +158,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
             {/* Price Display */}
             <div className="flex items-baseline gap-3 py-3 border-y border-[var(--color-border-subtle)]">
-              {hasDiscount ? (
+              {hasDiscount && !hasVariants ? (
                 <>
                   <span className="font-serif text-3xl font-medium text-[var(--color-secondary)]">
                     Rs. {product.salePrice?.toLocaleString()}
@@ -161,9 +170,19 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                     {labelSale}
                   </span>
                 </>
+              ) : hasVariants && minVariantPrice !== maxVariantPrice ? (
+                <div className="flex items-baseline gap-2">
+                  <span className="font-sans text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">From</span>
+                  <span className="font-serif text-3xl font-medium text-[var(--color-primary)]">
+                    Rs. {minVariantPrice.toLocaleString()}
+                  </span>
+                  <span className="text-xs text-stone-400 font-sans">
+                    — Rs. {maxVariantPrice.toLocaleString()}
+                  </span>
+                </div>
               ) : (
                 <span className="font-serif text-3xl font-medium text-[var(--color-primary)]">
-                  Rs. {(product.price || 0).toLocaleString()}
+                  Rs. {((hasVariants ? minVariantPrice : product.price) || 0).toLocaleString()}
                 </span>
               )}
             </div>

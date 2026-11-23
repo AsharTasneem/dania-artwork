@@ -2906,6 +2906,7 @@ export interface StoreSetting {
   labelTrustGuarantee?: string | null;
   labelTrustInquiries?: string | null;
   labelAddToCart?: string | null;
+  labelSelectOption?: string | null;
   labelSoldOut?: string | null;
   labelBadgeNew?: string | null;
   labelBadgeFeatured?: string | null;
@@ -3278,6 +3279,7 @@ export interface StoreSettingsSelect<T extends boolean = true> {
   labelTrustGuarantee?: T;
   labelTrustInquiries?: T;
   labelAddToCart?: T;
+  labelSelectOption?: T;
   labelSoldOut?: T;
   labelBadgeNew?: T;
   labelBadgeFeatured?: T;

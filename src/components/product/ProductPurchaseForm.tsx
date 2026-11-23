@@ -5,6 +5,18 @@ import { Plus, Minus, ShoppingBag, Clock, Sparkles } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
 import { useStoreSettings } from '@/providers/StoreSettingsProvider'
 
+interface ProductVariantItem {
+  id: string | number
+  title: string
+  sku?: string | null
+  priceOverride?: number | null
+  stockQuantity?: number | null
+  options?: any
+  image?: {
+    url?: string | null
+  } | string | null
+}
+
 interface ProductPurchaseFormProps {
   product: {
     id: string
@@ -18,6 +30,8 @@ interface ProductPurchaseFormProps {
     allowCustomNotes?: boolean | null
     customNotesPrompt?: string | null
     maxCustomChars?: number | null
+    hasVariants?: boolean | null
+    variants?: ProductVariantItem[] | null
     images?: Array<{
       image?: {
         url?: string | null
@@ -27,6 +41,13 @@ interface ProductPurchaseFormProps {
 }
 
 export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
+  const rawVariants = Array.isArray(product.variants) ? (product.variants as ProductVariantItem[]) : []
+  const validVariants = rawVariants.filter((v) => v && typeof v === 'object' && v.title)
+  const hasVariants = Boolean(product.hasVariants) && validVariants.length > 0
+
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariantItem | null>(
+    hasVariants ? validVariants[0] : null
+  )
   const [quantity, setQuantity] = useState(1)
   const [customNotes, setCustomNotes] = useState('')
   const addItem = useCartStore((state) => state.addItem)
@@ -37,25 +58,46 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
   const labelReadyToShip = settings?.labelStockReadyToShip || 'Ready to ship'
   const labelUnitsAvailable = settings?.labelStockUnitsAvailable || 'available in studio stock'
   const labelMadeToOrder = settings?.labelStockMadeToOrder || 'Made to order'
+  const labelSelectOption = (settings as any)?.labelSelectOption || 'Select option'
 
   const isMadeToOrder = product.inventoryType === 'made_to_order'
-  const isOutOfStock = product.inventoryType === 'ready_to_ship' && (product.stockQuantity || 0) <= 0
+
+  // Variant effective values
+  const activeStock = selectedVariant && typeof selectedVariant.stockQuantity === 'number'
+    ? selectedVariant.stockQuantity
+    : (product.stockQuantity || 0)
+
+  const isOutOfStock = product.inventoryType === 'ready_to_ship' && activeStock <= 0
   const maxChars = product.maxCustomChars || 150
 
   const primaryImage = product.images?.[0]?.image
-  const imageUrl = typeof primaryImage === 'object' ? primaryImage?.url : null
+  const productImageUrl = typeof primaryImage === 'object' ? primaryImage?.url : null
+
+  const activePrice = selectedVariant
+    ? (typeof selectedVariant.priceOverride === 'number' && selectedVariant.priceOverride > 0
+        ? selectedVariant.priceOverride
+        : (product.salePrice || product.price))
+    : (product.salePrice || product.price)
 
   const handleAddToCart = (e: React.FormEvent) => {
     e.preventDefault()
     if (isOutOfStock) return
 
+    const variantImageUrl = selectedVariant?.image && typeof selectedVariant.image === 'object'
+      ? selectedVariant.image.url
+      : null
+
+    const finalImage = variantImageUrl || productImageUrl
+    const itemUniqueId = selectedVariant ? `${product.id}-${selectedVariant.id}` : product.id
+
     addItem({
-      id: product.id,
+      id: itemUniqueId,
       productId: product.id,
       title: product.title,
-      price: product.price,
-      salePrice: product.salePrice,
-      image: imageUrl,
+      variantTitle: selectedVariant?.title || null,
+      price: activePrice,
+      salePrice: selectedVariant ? null : product.salePrice,
+      image: finalImage,
       quantity,
       customNotes: customNotes.trim() || null,
       inventoryType: product.inventoryType || 'ready_to_ship',
@@ -88,11 +130,60 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
           <div className="flex items-center space-x-2 text-xs text-stone-700">
             <Sparkles className="w-4 h-4 text-[#687A52]" />
             <span className="font-medium">
-              {labelReadyToShip} &bull; {product.stockQuantity || 1} {labelUnitsAvailable}
+              {labelReadyToShip} &bull; {activeStock} {labelUnitsAvailable}
             </span>
           </div>
         )}
       </div>
+
+      {/* Variant Selection (If Enabled) */}
+      {hasVariants && (
+        <div className="space-y-3 pt-1">
+          <div className="flex items-center justify-between text-xs font-sans">
+            <span className="font-semibold text-[var(--color-text-primary)]">
+              {labelSelectOption}
+            </span>
+            {selectedVariant && (
+              <span className="text-[var(--color-text-secondary)] font-medium">
+                {selectedVariant.title}
+              </span>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            {validVariants.map((v) => {
+              const isSelected = selectedVariant?.id === v.id
+              const vPrice = typeof v.priceOverride === 'number' && v.priceOverride > 0
+                ? v.priceOverride
+                : (product.salePrice || product.price)
+              const isVariantOutOfStock = product.inventoryType === 'ready_to_ship' && typeof v.stockQuantity === 'number' && v.stockQuantity <= 0
+
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  disabled={isVariantOutOfStock}
+                  onClick={() => setSelectedVariant(v)}
+                  className={`px-4 py-2.5 rounded-xl text-xs font-sans border transition-all cursor-pointer flex items-center gap-2 ${
+                    isSelected
+                      ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/5 text-[var(--color-primary)] font-semibold shadow-xs ring-1 ring-[var(--color-primary)]/30'
+                      : isVariantOutOfStock
+                      ? 'border-stone-200 bg-stone-50 text-stone-400 cursor-not-allowed line-through'
+                      : 'border-[var(--color-border-subtle)] bg-white text-[var(--color-text-primary)] hover:border-stone-400 hover:bg-stone-50'
+                  }`}
+                >
+                  <span>{v.title}</span>
+                  <span className={`text-[11px] ${isSelected ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]'}`}>
+                    &bull; Rs. {vPrice.toLocaleString()}
+                  </span>
+                  {isVariantOutOfStock && (
+                    <span className="text-[10px] text-rose-500 font-normal">({labelSoldOut})</span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Customization Notes Form (If Enabled) */}
       {product.allowCustomNotes && (

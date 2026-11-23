@@ -127,6 +127,12 @@ export const StoreSettings: GlobalConfig = {
                   defaultValue: 'Add to cart',
                 },
                 {
+                  name: 'labelSelectOption',
+                  type: 'text',
+                  label: 'Select Option / Variation Label',
+                  defaultValue: 'Select option',
+                },
+                {
                   name: 'labelSoldOut',
                   type: 'text',
                   label: 'Sold Out Status Label',
