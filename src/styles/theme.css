@@ -37,8 +37,8 @@
   --color-border-strong: #CFC3B2;      /* Active input & hover border */
 
   /* Typography Families */
-  --font-serif-display: "Cormorant Garamond", "Playfair Display", Georgia, serif;
-  --font-sans-body: "Plus Jakarta Sans", "Inter", -apple-system, sans-serif;
+  --font-serif-display: var(--font-playfair), "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  --font-sans-body: var(--font-jakarta), "Plus Jakarta Sans", "Inter", -apple-system, sans-serif;
 
   /* Spatial Scale */
   --spacing-section-desktop: 96px;

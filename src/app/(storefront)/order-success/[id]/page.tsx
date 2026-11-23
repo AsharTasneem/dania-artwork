@@ -54,7 +54,7 @@ export default async function OrderSuccessPage({ params }: OrderSuccessPageProps
         <span className="text-xs uppercase font-sans font-semibold tracking-[0.25em] text-[var(--color-accent-tan)] block mb-2">
           Order Successfully Received
         </span>
-        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl uppercase tracking-wider font-light text-[var(--color-text-primary)]">
+        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)]">
           Thank You For Supporting Handcrafted Art
         </h1>
         <div className="w-12 h-[1.5px] bg-[var(--color-accent-tan)] mx-auto mt-4 mb-3" />

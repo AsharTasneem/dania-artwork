@@ -59,7 +59,7 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <div className="py-24 max-w-[var(--max-content-width)] mx-auto px-4 text-center">
-        <h1 className="font-serif text-3xl uppercase tracking-wider font-light text-[var(--color-text-primary)] mb-3">
+        <h1 className="font-serif text-3xl font-normal text-[var(--color-text-primary)] mb-3">
           Your Cart is Empty
         </h1>
         <p className="text-xs text-[var(--color-text-secondary)] mb-8">
@@ -185,7 +185,7 @@ export default function CheckoutPage() {
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Cart</span>
         </Link>
-        <h1 className="font-serif text-3xl sm:text-4xl uppercase tracking-wider font-light text-[var(--color-text-primary)]">
+        <h1 className="font-serif text-3xl sm:text-4xl font-normal text-[var(--color-text-primary)]">
           Secure Checkout
         </h1>
         <p className="text-xs text-[var(--color-text-secondary)] mt-1">

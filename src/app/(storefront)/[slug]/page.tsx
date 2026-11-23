@@ -68,7 +68,7 @@ export default async function CMSPage({ params }: CMSPageProps) {
         <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
           {/* Page Header */}
           <div className="text-center mb-12">
-            <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl uppercase tracking-wider font-light text-[var(--color-text-primary)]">
+            <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)]">
               {page.title}
             </h1>
             <div className="w-12 h-[1.5px] bg-[var(--color-accent-tan)] mx-auto mt-4" />

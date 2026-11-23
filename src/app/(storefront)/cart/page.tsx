@@ -17,7 +17,7 @@ export default function CartPage() {
     return (
       <div className="py-24 max-w-[var(--max-content-width)] mx-auto px-4 text-center">
         <ShoppingBag className="w-16 h-16 text-stone-300 mx-auto mb-4" />
-        <h1 className="font-serif text-3xl sm:text-4xl uppercase tracking-wider font-light text-[var(--color-text-primary)] mb-3">
+        <h1 className="font-serif text-3xl sm:text-4xl font-normal text-[var(--color-text-primary)] mb-3">
           Your Cart is Empty
         </h1>
         <p className="text-xs text-[var(--color-text-secondary)] mb-8 max-w-md mx-auto leading-relaxed">
@@ -39,7 +39,7 @@ export default function CartPage() {
         <span className="text-xs uppercase font-sans font-semibold tracking-[0.25em] text-[var(--color-accent-tan)] block mb-2">
           Your Selection
         </span>
-        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl uppercase tracking-wider font-light text-[var(--color-text-primary)]">
+        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)]">
           Shopping Cart ({totalCount})
         </h1>
         <div className="w-12 h-[1.5px] bg-[var(--color-accent-tan)] mx-auto mt-4" />

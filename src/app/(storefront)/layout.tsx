@@ -1,5 +1,6 @@
 import React from 'react'
 import type { Metadata } from 'next'
+import { Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import '@/styles/globals.css'
@@ -9,6 +10,20 @@ import { AnnouncementBar } from '@/components/layout/AnnouncementBar'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { CartDrawer } from '@/components/layout/CartDrawer'
+
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-playfair',
+  weight: ['400', '500', '600', '700'],
+})
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-jakarta',
+  weight: ['300', '400', '500', '600', '700'],
+})
 
 export const dynamic = 'force-dynamic'
 
@@ -63,8 +78,8 @@ export default async function StorefrontLayout({
   }
 
   return (
-    <html lang="en">
-      <body className="antialiased min-h-screen bg-[var(--color-canvas-bg)] text-[var(--color-text-primary)]">
+    <html lang="en" className={`${playfair.variable} ${jakarta.variable}`}>
+      <body className="antialiased min-h-screen bg-[var(--color-canvas-bg)] text-[var(--color-text-primary)] font-sans">
         <LenisProvider>
           <StoreSettingsProvider settings={storeSettings}>
             {/* Top Announcement Bar */}

@@ -11,7 +11,7 @@ export default function NotFound() {
       <span className="text-xs uppercase font-sans font-semibold tracking-[0.25em] text-[var(--color-accent-tan)] block mb-2">
         404 — Page Not Found
       </span>
-      <h1 className="font-serif text-3xl sm:text-4xl uppercase tracking-wider font-light text-[var(--color-text-primary)] mb-4">
+      <h1 className="font-serif text-3xl sm:text-4xl font-normal text-[var(--color-text-primary)] mb-4">
         Creation Not Located
       </h1>
       <div className="w-12 h-[1.5px] bg-[var(--color-accent-tan)] mx-auto mb-6" />
