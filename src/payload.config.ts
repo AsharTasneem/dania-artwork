@@ -13,7 +13,6 @@ import { AttributeGroups } from './collections/AttributeGroups'
 import { ProductAttributes } from './collections/ProductAttributes'
 import { Categories } from './collections/Categories'
 import { ProductVariants } from './collections/ProductVariants'
-import { Makers } from './collections/Makers'
 import { Tags } from './collections/Tags'
 import { Products } from './collections/Products'
 import { Customers } from './collections/Customers'
@@ -52,7 +51,6 @@ export default buildConfig({
     ProductAttributes,
     Categories,
     ProductVariants,
-    Makers,
     Tags,
     Products,
     Customers,

@@ -5,32 +5,7 @@ async function seedDaniaBrandAndCatalog() {
   console.log("=== Initializing Dania's Paint Brush Catalog Seed ===")
   const payload = await getPayload({ config: configPromise })
 
-  // 1. Create or Update Artisan Maker
-  console.log("Setting up artisan maker: Dania's Paint Brush...")
-  const existingMakers = await payload.find({
-    collection: 'makers',
-    where: { slug: { equals: 'danias-paint-brush' } },
-  })
-
-  let makerId: string | number
-  if (existingMakers.docs.length > 0) {
-    makerId = existingMakers.docs[0].id
-  } else {
-    const newMaker = await payload.create({
-      collection: 'makers',
-      data: {
-        name: "Dania's Paint Brush",
-        slug: 'danias-paint-brush',
-        bio: "Artisan studio specializing in hand-painted acrylic canvases, handcrafted chenille pipe cleaner floral bouquets, and delicate crochet creations.",
-        socialLinks: {
-          instagram: 'https://www.instagram.com/daniaspaintbrush',
-        },
-      },
-    })
-    makerId = newMaker.id
-  }
-
-  // 2. Define Product Types
+  // 1. Define Product Types
   console.log('Setting up Product Types...')
   const productTypesData = [
     {
@@ -348,7 +323,6 @@ async function seedDaniaBrandAndCatalog() {
       isFeatured: item.isFeatured,
       isNewArrival: item.isNewArrival,
       shortDescription: item.shortDescription,
-      maker: makerId,
       seo: {
         metaTitle: item.seoTitle,
         metaDescription: item.seoDesc,

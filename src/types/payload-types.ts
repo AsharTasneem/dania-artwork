@@ -75,7 +75,6 @@ export interface Config {
     'product-attributes': ProductAttribute;
     categories: Category;
     'product-variants': ProductVariant;
-    makers: Maker;
     tags: Tag;
     products: Product;
     customers: Customer;
@@ -100,7 +99,6 @@ export interface Config {
     'product-attributes': ProductAttributesSelect<false> | ProductAttributesSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     'product-variants': ProductVariantsSelect<false> | ProductVariantsSelect<true>;
-    makers: MakersSelect<false> | MakersSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
@@ -475,36 +473,6 @@ export interface ProductVariant {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "makers".
- */
-export interface Maker {
-  id: number;
-  /**
-   * Artisan name (e.g. Dania or collaborating artist).
-   */
-  name: string;
-  /**
-   * Auto-generated from name if left empty (like WordPress).
-   */
-  slug?: string | null;
-  /**
-   * Optional portrait photo of the artisan in the studio.
-   */
-  avatar?: (number | null) | Media;
-  /**
-   * Artisan philosophy, craft history, and background.
-   */
-  bio?: string | null;
-  socialLinks?: {
-    instagram?: string | null;
-    pinterest?: string | null;
-    youtube?: string | null;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tags".
  */
 export interface Tag {
@@ -551,10 +519,6 @@ export interface Product {
    * Keywords for search discovery.
    */
   tags?: (number | Tag)[] | null;
-  /**
-   * The artisan who crafted or designed this piece.
-   */
-  maker?: (number | null) | Maker;
   /**
    * Regular selling price in store currency.
    */
@@ -1515,10 +1479,6 @@ export interface PayloadLockedDocument {
         value: number | ProductVariant;
       } | null)
     | ({
-        relationTo: 'makers';
-        value: number | Maker;
-      } | null)
-    | ({
         relationTo: 'tags';
         value: number | Tag;
       } | null)
@@ -1785,25 +1745,6 @@ export interface ProductVariantsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "makers_select".
- */
-export interface MakersSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  avatar?: T;
-  bio?: T;
-  socialLinks?:
-    | T
-    | {
-        instagram?: T;
-        pinterest?: T;
-        youtube?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tags_select".
  */
 export interface TagsSelect<T extends boolean = true> {
@@ -1824,7 +1765,6 @@ export interface ProductsSelect<T extends boolean = true> {
   productType?: T;
   categories?: T;
   tags?: T;
-  maker?: T;
   price?: T;
   salePrice?: T;
   costPrice?: T;

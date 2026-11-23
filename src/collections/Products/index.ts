@@ -85,14 +85,6 @@ export const Products: CollectionConfig = {
       },
     },
     {
-      name: 'maker',
-      type: 'relationship',
-      relationTo: 'makers',
-      admin: {
-        description: 'The artisan who crafted or designed this piece.',
-      },
-    },
-    {
       name: 'price',
       type: 'number',
       defaultValue: 0,
