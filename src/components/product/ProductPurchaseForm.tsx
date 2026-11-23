@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { Plus, Minus, ShoppingBag, Clock, Sparkles } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
+import { useStoreSettings } from '@/providers/StoreSettingsProvider'
 
 interface ProductPurchaseFormProps {
   product: {
@@ -29,6 +30,13 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
   const [quantity, setQuantity] = useState(1)
   const [customNotes, setCustomNotes] = useState('')
   const addItem = useCartStore((state) => state.addItem)
+  const settings = useStoreSettings()
+
+  const labelAddToCart = settings?.labelAddToCart || 'Add to cart'
+  const labelSoldOut = settings?.labelSoldOut || 'Sold out'
+  const labelReadyToShip = settings?.labelStockReadyToShip || 'Ready to ship'
+  const labelUnitsAvailable = settings?.labelStockUnitsAvailable || 'available in studio stock'
+  const labelMadeToOrder = settings?.labelStockMadeToOrder || 'Made to order'
 
   const isMadeToOrder = product.inventoryType === 'made_to_order'
   const isOutOfStock = product.inventoryType === 'ready_to_ship' && (product.stockQuantity || 0) <= 0
@@ -58,14 +66,14 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
 
   return (
     <form onSubmit={handleAddToCart} className="space-y-6 pt-2">
-      {/* Artisanal Preparation / Stock Status Badge (Sentence Case) */}
+      {/* Artisanal Preparation / Stock Status Badge (Sentence Case & CMS Dynamic) */}
       <div className="p-4 bg-[#FAF6F0] border border-[var(--color-border-subtle)] rounded-xl">
         {isMadeToOrder ? (
           <div className="flex items-start space-x-3 text-xs text-[var(--color-text-secondary)]">
             <Clock className="w-4 h-4 text-[var(--color-secondary)] shrink-0 mt-0.5" />
             <div>
               <span className="font-semibold text-[var(--color-text-primary)] block">
-                Handmade to order
+                {labelMadeToOrder}
               </span>
               <p className="mt-0.5 leading-relaxed">
                 Crafted individually for you. Estimated studio preparation: <strong>{product.prepTimeMinDays || 3}–{product.prepTimeMaxDays || 7} business days</strong> before dispatch.
@@ -74,13 +82,13 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
           </div>
         ) : isOutOfStock ? (
           <div className="flex items-center space-x-2 text-xs text-rose-700 font-semibold">
-            <span>Sold out (Original artisanal piece)</span>
+            <span>{labelSoldOut} (Original artisanal piece)</span>
           </div>
         ) : (
           <div className="flex items-center space-x-2 text-xs text-stone-700">
             <Sparkles className="w-4 h-4 text-[#687A52]" />
             <span className="font-medium">
-              Ready to ship &bull; {product.stockQuantity || 1} available in studio stock
+              {labelReadyToShip} &bull; {product.stockQuantity || 1} {labelUnitsAvailable}
             </span>
           </div>
         )}
@@ -114,7 +122,7 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
           <button
             type="button"
             onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
-            className="w-9 h-9 rounded-lg flex items-center justify-center text-stone-600 hover:bg-stone-100 transition-colors"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-stone-600 hover:bg-stone-100 transition-colors cursor-pointer"
             aria-label="Decrease quantity"
           >
             <Minus className="w-3.5 h-3.5" />
@@ -123,7 +131,7 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
           <button
             type="button"
             onClick={() => setQuantity((prev) => prev + 1)}
-            className="w-9 h-9 rounded-lg flex items-center justify-center text-stone-600 hover:bg-stone-100 transition-colors"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-stone-600 hover:bg-stone-100 transition-colors cursor-pointer"
             aria-label="Increase quantity"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -134,14 +142,14 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
         <button
           type="submit"
           disabled={isOutOfStock}
-          className={`flex-1 h-12 px-8 rounded-xl flex items-center justify-center space-x-2.5 text-sm font-sans font-medium shadow-sm transition-all duration-300 ${
+          className={`flex-1 h-12 px-8 rounded-xl flex items-center justify-center space-x-2.5 text-sm font-sans font-medium shadow-sm transition-all duration-300 cursor-pointer ${
             isOutOfStock
               ? 'bg-stone-200 text-stone-500 cursor-not-allowed'
               : 'bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white hover:shadow-md hover:-translate-y-0.5'
           }`}
         >
           <ShoppingBag className="w-4 h-4" />
-          <span>{isOutOfStock ? 'Sold out' : 'Add to cart'}</span>
+          <span>{isOutOfStock ? labelSoldOut : labelAddToCart}</span>
         </button>
       </div>
     </form>

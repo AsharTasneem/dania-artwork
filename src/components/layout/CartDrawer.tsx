@@ -5,9 +5,19 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
+import { useStoreSettings } from '@/providers/StoreSettingsProvider'
 
 export function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, getSubtotal, getTotalCount } = useCartStore()
+  const settings = useStoreSettings()
+
+  const cartHeading = settings?.labelCartHeading || 'Shopping Cart'
+  const cartEmptyHeading = settings?.labelCartEmptyHeading || 'Your Cart is Empty'
+  const cartEmptySubtext =
+    settings?.labelCartEmptySubtext ||
+    'Discover our handmade collections of paintings, crochet plushies, and bouquets.'
+  const cartSubtotal = settings?.labelCartSubtotal || 'Subtotal'
+  const cartCheckout = settings?.labelCartCheckout || 'Proceed to Checkout'
 
   // Prevent body scroll when drawer is open
   useEffect(() => {
@@ -45,15 +55,15 @@ export function CartDrawer() {
           {/* Header */}
           <div className="p-6 border-b border-[var(--color-border-subtle)] flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <ShoppingBag className="w-5 h-5 text-[var(--color-accent-tan)]" />
-              <h3 className="font-serif text-xl uppercase tracking-wider font-medium text-[var(--color-text-primary)]">
-                Shopping Cart ({totalCount})
+              <ShoppingBag className="w-5 h-5 text-[var(--color-primary)]" />
+              <h3 className="font-serif text-lg sm:text-xl font-normal text-[var(--color-text-primary)]">
+                {cartHeading} ({totalCount})
               </h3>
             </div>
             <button
               onClick={closeCart}
               aria-label="Close Shopping Cart"
-              className="p-1.5 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors"
+              className="p-1.5 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -64,15 +74,15 @@ export function CartDrawer() {
             {items.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center py-12">
                 <ShoppingBag className="w-12 h-12 text-[var(--color-border-strong)] mb-4" />
-                <p className="font-serif text-lg uppercase tracking-wider text-[var(--color-text-primary)] mb-2">
-                  Your Cart is Empty
+                <p className="font-serif text-lg font-normal text-[var(--color-text-primary)] mb-2">
+                  {cartEmptyHeading}
                 </p>
-                <p className="text-xs text-[var(--color-text-secondary)] mb-6 max-w-xs">
-                  Discover our handmade collections of paintings, crochet plushies, and bouquets.
+                <p className="text-xs text-[var(--color-text-secondary)] mb-6 max-w-xs leading-relaxed">
+                  {cartEmptySubtext}
                 </p>
                 <button
                   onClick={closeCart}
-                  className="px-6 py-2.5 bg-[var(--color-accent-charcoal)] hover:bg-[var(--color-accent-charcoal-hover)] text-white text-xs uppercase font-medium tracking-widest transition-colors"
+                  className="px-6 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-sans font-medium rounded-xl shadow-sm transition-colors cursor-pointer"
                 >
                   Explore Catalog
                 </button>
@@ -167,7 +177,7 @@ export function CartDrawer() {
               )}
 
               <div className="flex items-center justify-between text-xs font-sans">
-                <span className="uppercase tracking-widest text-[var(--color-text-secondary)]">Subtotal</span>
+                <span className="text-[var(--color-text-secondary)]">{cartSubtotal}</span>
                 <span className="font-serif text-lg font-bold text-[var(--color-text-primary)]">
                   Rs. {subtotal.toLocaleString()}
                 </span>
@@ -177,9 +187,9 @@ export function CartDrawer() {
                 <Link
                   href="/checkout"
                   onClick={closeCart}
-                  className="w-full py-3.5 bg-[var(--color-accent-tan)] hover:bg-[var(--color-accent-tan-hover)] text-white text-xs uppercase font-sans font-semibold tracking-widest text-center flex items-center justify-center gap-2 shadow-sm transition-colors"
+                  className="w-full py-3.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-sans font-medium rounded-xl text-center flex items-center justify-center gap-2 shadow-sm transition-colors"
                 >
-                  <span>Proceed to Checkout</span>
+                  <span>{cartCheckout}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 

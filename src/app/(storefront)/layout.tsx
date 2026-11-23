@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import '@/styles/globals.css'
 import { LenisProvider } from '@/providers/LenisProvider'
+import { StoreSettingsProvider } from '@/providers/StoreSettingsProvider'
 import { AnnouncementBar } from '@/components/layout/AnnouncementBar'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
@@ -39,21 +40,24 @@ export default async function StorefrontLayout({
   let navigationData = null
   let announcementData = null
   let footerData = null
+  let storeSettings = null
 
   try {
     const payload = await getPayload({ config: configPromise })
 
-    const [headerRes, navRes, announceRes, footerRes] = await Promise.all([
+    const [headerRes, navRes, announceRes, footerRes, settingsRes] = await Promise.all([
       payload.findGlobal({ slug: 'header', depth: 2 }).catch(() => null),
       payload.findGlobal({ slug: 'navigation', depth: 2 }).catch(() => null),
       payload.findGlobal({ slug: 'announcement-bar', depth: 1 }).catch(() => null),
       payload.findGlobal({ slug: 'footer', depth: 2 }).catch(() => null),
+      payload.findGlobal({ slug: 'store-settings', depth: 1 }).catch(() => null),
     ])
 
     headerData = headerRes
     navigationData = navRes
     announcementData = announceRes
     footerData = footerRes
+    storeSettings = settingsRes
   } catch (error) {
     console.warn('Storefront layout using default global state:', error)
   }
@@ -62,22 +66,24 @@ export default async function StorefrontLayout({
     <html lang="en">
       <body className="antialiased min-h-screen bg-[var(--color-canvas-bg)] text-[var(--color-text-primary)]">
         <LenisProvider>
-          {/* Top Announcement Bar */}
-          <AnnouncementBar data={announcementData} />
+          <StoreSettingsProvider settings={storeSettings}>
+            {/* Top Announcement Bar */}
+            <AnnouncementBar data={announcementData} />
 
-          {/* Sticky Storefront Navigation Header */}
-          <Header headerData={headerData} navigationData={navigationData} />
+            {/* Sticky Storefront Navigation Header */}
+            <Header headerData={headerData} navigationData={navigationData} />
 
-          {/* Main Content Area */}
-          <main className="min-h-[70vh]">
-            {children}
-          </main>
+            {/* Main Content Area */}
+            <main className="min-h-[70vh]">
+              {children}
+            </main>
 
-          {/* 4-Column Editorial Footer */}
-          <Footer data={footerData} />
+            {/* 4-Column Editorial Footer */}
+            <Footer data={footerData} />
 
-          {/* Interactive Slide-Out Mini-Cart Drawer */}
-          <CartDrawer />
+            {/* Interactive Slide-Out Mini-Cart Drawer */}
+            <CartDrawer />
+          </StoreSettingsProvider>
         </LenisProvider>
       </body>
     </html>

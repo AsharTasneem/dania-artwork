@@ -1164,6 +1164,14 @@ export interface Page {
           }
         | {
             /**
+             * Main editorial heading for the section (e.g. "Handmade Collections").
+             */
+            title?: string | null;
+            /**
+             * Artisanal kicker above the heading (e.g. "Explore by craft").
+             */
+            subtitle?: string | null;
+            /**
              * Category tiles corresponding to the quad grid in the reference design.
              */
             categories?:
@@ -2270,6 +2278,8 @@ export interface PagesSelect<T extends boolean = true> {
         categoryQuadGrid?:
           | T
           | {
+              title?: T;
+              subtitle?: T;
               categories?:
                 | T
                 | {
@@ -2658,6 +2668,14 @@ export interface HomepageLayout {
         blockType: 'promoSplitBanners';
       }
     | {
+        /**
+         * Main editorial heading for the section (e.g. "Handmade Collections").
+         */
+        title?: string | null;
+        /**
+         * Artisanal kicker above the heading (e.g. "Explore by craft").
+         */
+        subtitle?: string | null;
         /**
          * Category tiles corresponding to the quad grid in the reference design.
          */
@@ -3266,6 +3284,35 @@ export interface StoreSetting {
    */
   enableWhatsAppSupport?: boolean | null;
   whatsAppNumber?: string | null;
+  /**
+   * Heading displayed above the long story description on product detail pages.
+   */
+  labelProductStoryHeading?: string | null;
+  /**
+   * Heading displayed above the dimensions/material table on product pages.
+   */
+  labelArtisanalSpecsHeading?: string | null;
+  labelTrustHandmade?: string | null;
+  labelTrustDelivery?: string | null;
+  labelTrustGuarantee?: string | null;
+  labelTrustInquiries?: string | null;
+  labelAddToCart?: string | null;
+  labelSoldOut?: string | null;
+  labelBadgeNew?: string | null;
+  labelBadgeFeatured?: string | null;
+  labelBadgeSale?: string | null;
+  labelStockReadyToShip?: string | null;
+  labelStockMadeToOrder?: string | null;
+  labelStockUnitsAvailable?: string | null;
+  labelSearchPlaceholder?: string | null;
+  labelSearchResultsCount?: string | null;
+  labelSearchViewAll?: string | null;
+  labelCartButton?: string | null;
+  labelCartHeading?: string | null;
+  labelCartEmptyHeading?: string | null;
+  labelCartEmptySubtext?: string | null;
+  labelCartSubtotal?: string | null;
+  labelCartCheckout?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -3405,6 +3452,8 @@ export interface HomepageLayoutSelect<T extends boolean = true> {
         categoryQuadGrid?:
           | T
           | {
+              title?: T;
+              subtitle?: T;
               categories?:
                 | T
                 | {
@@ -3627,6 +3676,29 @@ export interface StoreSettingsSelect<T extends boolean = true> {
   supportPhone?: T;
   enableWhatsAppSupport?: T;
   whatsAppNumber?: T;
+  labelProductStoryHeading?: T;
+  labelArtisanalSpecsHeading?: T;
+  labelTrustHandmade?: T;
+  labelTrustDelivery?: T;
+  labelTrustGuarantee?: T;
+  labelTrustInquiries?: T;
+  labelAddToCart?: T;
+  labelSoldOut?: T;
+  labelBadgeNew?: T;
+  labelBadgeFeatured?: T;
+  labelBadgeSale?: T;
+  labelStockReadyToShip?: T;
+  labelStockMadeToOrder?: T;
+  labelStockUnitsAvailable?: T;
+  labelSearchPlaceholder?: T;
+  labelSearchResultsCount?: T;
+  labelSearchViewAll?: T;
+  labelCartButton?: T;
+  labelCartHeading?: T;
+  labelCartEmptyHeading?: T;
+  labelCartEmptySubtext?: T;
+  labelCartSubtotal?: T;
+  labelCartCheckout?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

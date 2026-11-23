@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { ShoppingBag, Menu, X } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
 import { getLinkHref } from '@/lib/get-link-href'
+import { useStoreSettings } from '@/providers/StoreSettingsProvider'
 import { HeaderSearch } from './HeaderSearch'
 
 interface HeaderProps {
@@ -21,6 +22,8 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
 
   const cartCount = useCartStore((state) => state.getTotalCount())
   const toggleCart = useCartStore((state) => state.toggleCart)
+  const settings = useStoreSettings()
+  const cartButtonLabel = settings?.labelCartButton || 'My Cart'
 
   // Smart Header Scroll Effect: Disappear on scroll down, reappear on scroll up
   useEffect(() => {
@@ -154,7 +157,7 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
           <div className="flex items-center space-x-2 sm:space-x-4 shrink-0">
             {/* Live Filter Search Input (Desktop & Tablet) */}
             <div className="hidden sm:block">
-              <HeaderSearch className="w-48 md:w-56 lg:w-64 xl:w-72" />
+              <HeaderSearch className="w-52 md:w-60 lg:w-68 xl:w-76" />
             </div>
 
             {/* Mini-Cart Drawer Trigger Button */}
@@ -164,7 +167,7 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
               className="flex items-center space-x-2 py-2 px-2.5 sm:px-3 text-[var(--color-text-primary)] hover:text-[var(--color-primary)] hover:bg-stone-100/70 rounded-full transition-colors relative cursor-pointer"
             >
               <span className="hidden xl:inline-block text-xs font-sans font-semibold tracking-wide">
-                My Cart
+                {cartButtonLabel}
               </span>
               <div className="relative">
                 <ShoppingBag className="w-5 h-5 text-[var(--color-primary)]" />

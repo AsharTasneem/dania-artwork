@@ -4,6 +4,11 @@ import React, { useEffect, useRef } from 'react'
 import Lenis from 'lenis'
 import { usePathname } from 'next/navigation'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger)
+}
 
 export function LenisProvider({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null)
@@ -28,12 +33,14 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
     })
     lenisRef.current = lenis
 
-    // 3. Synchronize Lenis with GSAP Ticker for smooth animations
+    // 3. Synchronize Lenis with GSAP Ticker and ScrollTrigger for smooth animations
     function update(time: number) {
       lenis.raf(time * 1000)
     }
     gsap.ticker.add(update)
     gsap.ticker.lagSmoothing(0)
+
+    lenis.on('scroll', ScrollTrigger.update)
 
     // 4. Cleanup on Unmount
     return () => {
@@ -43,11 +50,12 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  // 5. Route Change Management: Reset scroll position to top
+  // 5. Route Change Management: Reset scroll position to top and refresh ScrollTrigger
   useEffect(() => {
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, { immediate: true })
     }
+    ScrollTrigger.refresh()
   }, [pathname])
 
   return <>{children}</>

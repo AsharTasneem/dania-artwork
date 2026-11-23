@@ -39,20 +39,31 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { slug } = await params
   const payload = await getPayload({ config: configPromise })
 
-  const res = await payload.find({
-    collection: 'products',
-    where: {
-      and: [
-        { slug: { equals: slug } },
-        { status: { equals: 'published' } },
-      ],
-    },
-    depth: 2,
-    limit: 1,
-  })
+  const [res, storeSettings] = await Promise.all([
+    payload.find({
+      collection: 'products',
+      where: {
+        and: [
+          { slug: { equals: slug } },
+          { status: { equals: 'published' } },
+        ],
+      },
+      depth: 2,
+      limit: 1,
+    }),
+    payload.findGlobal({ slug: 'store-settings', depth: 1 }).catch(() => null),
+  ])
 
   const product = res.docs[0]
   if (!product) notFound()
+
+  const labelSale = storeSettings?.labelBadgeSale || 'Sale'
+  const labelStoryHeading = storeSettings?.labelProductStoryHeading || 'The story behind this piece'
+  const labelSpecsHeading = storeSettings?.labelArtisanalSpecsHeading || 'Artisanal specifications'
+  const labelTrust1 = storeSettings?.labelTrustHandmade || '100% handmade artisanal craft'
+  const labelTrust2 = storeSettings?.labelTrustDelivery || 'Safe nationwide tracked delivery'
+  const labelTrust3 = storeSettings?.labelTrustGuarantee || 'Quality satisfaction guarantee'
+  const labelTrust4 = storeSettings?.labelTrustInquiries || 'Custom bridal & gift inquiries'
 
   const hasDiscount = typeof product.salePrice === 'number' && product.salePrice > 0 && typeof product.price === 'number' && product.salePrice < product.price
   const images = (product.images || []) as Array<{ image: { url: string; alt?: string } }>
@@ -147,7 +158,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                     Rs. {(product.price || 0).toLocaleString()}
                   </span>
                   <span className="px-2.5 py-0.5 text-xs font-sans font-medium bg-[var(--color-secondary)] text-white rounded-full">
-                    Sale
+                    {labelSale}
                   </span>
                 </>
               ) : (
@@ -171,19 +182,19 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-[var(--color-border-subtle)] text-xs text-[var(--color-text-secondary)]">
               <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
                 <Sparkles className="w-4 h-4 text-[var(--color-accent)] shrink-0" />
-                <span>100% handmade artisanal craft</span>
+                <span>{labelTrust1}</span>
               </div>
               <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
                 <Truck className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
-                <span>Safe nationwide tracked delivery</span>
+                <span>{labelTrust2}</span>
               </div>
               <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
                 <ShieldCheck className="w-4 h-4 text-[#687A52] shrink-0" />
-                <span>Quality satisfaction guarantee</span>
+                <span>{labelTrust3}</span>
               </div>
               <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
                 <MessageCircle className="w-4 h-4 text-[var(--color-secondary)] shrink-0" />
-                <span>Custom bridal & gift inquiries</span>
+                <span>{labelTrust4}</span>
               </div>
             </div>
 
@@ -191,7 +202,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             {dynamicAttributes.length > 0 && (
               <div className="pt-6 border-t border-[var(--color-border-subtle)] space-y-3">
                 <h3 className="font-sans text-xs font-semibold text-[var(--color-text-primary)]">
-                  Artisanal specifications
+                  {labelSpecsHeading}
                 </h3>
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-xs font-sans">
                   {dynamicAttributes.map((attr: any, idx: number) => {
@@ -213,7 +224,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             {product.description?.root?.children && (
               <div className="pt-6 border-t border-[var(--color-border-subtle)] space-y-3">
                 <h3 className="font-sans text-xs font-semibold text-[var(--color-text-primary)]">
-                  The story behind this piece
+                  {labelStoryHeading}
                 </h3>
                 <div className="prose prose-stone text-xs leading-relaxed max-w-none text-[var(--color-text-secondary)]">
                   <LexicalNodeRenderer nodes={product.description.root.children} />

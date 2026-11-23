@@ -1,10 +1,11 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { getLinkHref } from '@/lib/get-link-href'
+import gsap from 'gsap'
 
 interface SlideItem {
   headline: string
@@ -29,6 +30,8 @@ interface HeroSliderProps {
 export function HeroSlider({ data }: HeroSliderProps) {
   const slides = data?.slides || []
   const [current, setCurrent] = useState(0)
+  const leftContentRef = useRef<HTMLDivElement>(null)
+  const imageContainerRef = useRef<HTMLDivElement>(null)
 
   // Auto-play slider every 6 seconds if multiple slides exist
   useEffect(() => {
@@ -38,6 +41,45 @@ export function HeroSlider({ data }: HeroSliderProps) {
     }, 6000)
     return () => clearInterval(timer)
   }, [slides.length])
+
+  // GSAP Smooth Entrance Animation whenever slide changes or on initial load
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReducedMotion) return
+
+    if (leftContentRef.current) {
+      gsap.fromTo(
+        leftContentRef.current.children,
+        {
+          opacity: 0,
+          y: 28,
+        },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+          stagger: 0.1,
+          ease: 'power3.out',
+        }
+      )
+    }
+
+    if (imageContainerRef.current) {
+      gsap.fromTo(
+        imageContainerRef.current,
+        {
+          opacity: 0,
+          scale: 0.95,
+        },
+        {
+          opacity: 1,
+          scale: 1,
+          duration: 0.85,
+          ease: 'power3.out',
+        }
+      )
+    }
+  }, [current])
 
   // If no slides, render nothing
   if (!slides || slides.length === 0) return null
@@ -57,8 +99,8 @@ export function HeroSlider({ data }: HeroSliderProps) {
       <div className="max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20 lg:py-24">
         <div className="relative min-h-[400px] md:min-h-[500px] lg:min-h-[560px] flex flex-col lg:flex-row items-center justify-between gap-8 md:gap-12">
           
-          {/* Left / Editorial Content (Sentence Case) */}
-          <div className="w-full lg:w-1/2 flex flex-col items-start z-10 space-y-5">
+          {/* Left / Editorial Content (Sentence Case & GSAP Entrance) */}
+          <div ref={leftContentRef} className="w-full lg:w-1/2 flex flex-col items-start z-10 space-y-5">
             {activeSlide?.subhead && (
               <span className="text-xs sm:text-sm font-sans font-semibold text-[var(--color-secondary)] tracking-wide">
                 {activeSlide.subhead}
@@ -83,8 +125,8 @@ export function HeroSlider({ data }: HeroSliderProps) {
             )}
           </div>
 
-          {/* Right / Hero Imagery */}
-          <div className="w-full lg:w-1/2 relative h-[320px] sm:h-[420px] md:h-[480px] flex items-center justify-center">
+          {/* Right / Hero Imagery (GSAP Entrance) */}
+          <div ref={imageContainerRef} className="w-full lg:w-1/2 relative h-[320px] sm:h-[420px] md:h-[480px] flex items-center justify-center">
             {imageUrl ? (
               <div className="relative w-full h-full">
                 <Image
@@ -98,51 +140,43 @@ export function HeroSlider({ data }: HeroSliderProps) {
               </div>
             ) : (
               <div className="relative w-full h-full max-h-[440px] flex flex-col items-center justify-center rounded-2xl bg-white/60 border border-[var(--color-border-subtle)] p-8 text-center shadow-xs">
-                <div className="w-20 h-20 rounded-full bg-white border border-[var(--color-border-subtle)] flex items-center justify-center mb-5 shadow-xs">
-                  <span className="font-serif text-3xl">🎨</span>
-                </div>
-                <h3 className="font-serif text-2xl sm:text-3xl text-[var(--color-text-primary)] font-normal mb-2">
-                  Artisanal creations
-                </h3>
-                <div className="section-divider my-3" />
-                <p className="text-xs text-[var(--color-text-secondary)] font-sans max-w-xs leading-relaxed">
-                  Paintings • Crochet • Pipe cleaner flowers • Bespoke crafts
-                </p>
+                <span className="font-serif italic text-lg text-[var(--color-text-secondary)]">
+                  Handmade with love & care
+                </span>
               </div>
             )}
           </div>
+
         </div>
 
-        {/* Slider Controls (If multiple slides exist) */}
+        {/* Carousel Controls (If > 1 slide) */}
         {slides.length > 1 && (
           <div className="flex items-center justify-between pt-6 border-t border-[var(--color-border-subtle)] mt-8">
-            {/* Dots */}
             <div className="flex items-center space-x-2">
               {slides.map((_, idx) => (
                 <button
                   key={idx}
                   onClick={() => setCurrent(idx)}
-                  aria-label={`Go to slide ${idx + 1}`}
-                  className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
-                    idx === current ? 'w-8 bg-[var(--color-primary)]' : 'bg-stone-300 hover:bg-stone-400'
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    idx === current ? 'w-8 bg-[var(--color-primary)]' : 'w-2 bg-stone-300 hover:bg-stone-400'
                   }`}
+                  aria-label={`Go to slide ${idx + 1}`}
                 />
               ))}
             </div>
 
-            {/* Arrows */}
             <div className="flex items-center space-x-2">
               <button
-                onClick={() => setCurrent((prev) => (prev === 0 ? slides.length - 1 : prev - 1))}
-                aria-label="Previous Slide"
-                className="p-2 border border-[var(--color-border-subtle)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] rounded-full transition-colors bg-white/80"
+                onClick={() => setCurrent((prev) => (prev - 1 + slides.length) % slides.length)}
+                className="p-2 rounded-full border border-[var(--color-border-strong)] text-[var(--color-text-primary)] hover:bg-white transition-colors cursor-pointer"
+                aria-label="Previous slide"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setCurrent((prev) => (prev + 1) % slides.length)}
-                aria-label="Next Slide"
-                className="p-2 border border-[var(--color-border-subtle)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] rounded-full transition-colors bg-white/80"
+                className="p-2 rounded-full border border-[var(--color-border-strong)] text-[var(--color-text-primary)] hover:bg-white transition-colors cursor-pointer"
+                aria-label="Next slide"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>

@@ -6,6 +6,22 @@ export const CategoryQuadGridBlock: Block = {
   labels: { singular: 'Category Quad Grid (2x2)', plural: 'Category Quad Grids' },
   fields: [
     {
+      name: 'title',
+      type: 'text',
+      label: 'Section Heading',
+      admin: {
+        description: 'Main editorial heading for the section (e.g. "Handmade Collections").',
+      },
+    },
+    {
+      name: 'subtitle',
+      type: 'text',
+      label: 'Section Subtitle / Kicker',
+      admin: {
+        description: 'Artisanal kicker above the heading (e.g. "Explore by craft").',
+      },
+    },
+    {
       name: 'categories',
       type: 'array',
       admin: {

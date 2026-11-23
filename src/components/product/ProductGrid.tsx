@@ -1,5 +1,8 @@
+'use client'
+
 import React from 'react'
 import { ProductCard, type ProductCardData } from './ProductCard'
+import { GsapReveal } from '@/components/animation/GsapReveal'
 
 interface ProductGridProps {
   products: ProductCardData[]
@@ -17,10 +20,14 @@ export function ProductGrid({ products, currencySymbol = 'Rs.', columns = 4 }: P
   }[columns]
 
   return (
-    <div className={`grid ${colClasses} gap-4 sm:gap-6 lg:gap-8`}>
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} currencySymbol={currencySymbol} />
-      ))}
-    </div>
+    <GsapReveal stagger={0.08} staggerSelector=".product-card-wrap">
+      <div className={`grid ${colClasses} gap-4 sm:gap-6 lg:gap-8`}>
+        {products.map((product) => (
+          <div key={product.id} className="product-card-wrap">
+            <ProductCard product={product} currencySymbol={currencySymbol} />
+          </div>
+        ))}
+      </div>
+    </GsapReveal>
   )
 }
