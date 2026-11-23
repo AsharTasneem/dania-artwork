@@ -3,6 +3,7 @@
 import React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { ShoppingBag } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
 
 export interface ProductCardData {
@@ -60,19 +61,24 @@ export function ProductCard({ product, currencySymbol = 'Rs.' }: ProductCardProp
   }
 
   return (
-    <div className="group relative bg-white border border-[var(--color-border-subtle)] flex flex-col justify-between overflow-hidden transition-all duration-300 hover:shadow-[0_12px_30px_-8px_rgba(43,42,39,0.08)]">
+    <div className="group relative bg-white border border-[var(--color-border-subtle)] rounded-2xl flex flex-col justify-between overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_36px_-10px_rgba(22,78,116,0.14)] hover:border-[var(--color-primary)]/25">
       {/* Media Container with 1:1 Aspect Ratio */}
-      <div className="relative aspect-square w-full overflow-hidden bg-[var(--color-surface-subtle)]">
-        {/* Status Badges */}
-        <div className="absolute top-2.5 left-2.5 z-10 flex flex-col gap-1">
+      <div className="relative aspect-square w-full overflow-hidden bg-[#FAF6F0]">
+        {/* Status Badges (Sentence Case) */}
+        <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5 items-start">
           {hasDiscount && (
-            <span className="px-2 py-0.5 text-[10px] uppercase font-semibold tracking-wider text-white bg-[var(--color-accent-coral)] rounded-xs">
+            <span className="px-2.5 py-0.5 text-[11px] font-sans font-medium text-white bg-[var(--color-secondary)] rounded-full shadow-xs">
               Sale
             </span>
           )}
           {!hasDiscount && product.isNewArrival && (
-            <span className="px-2 py-0.5 text-[10px] uppercase font-semibold tracking-wider text-white bg-[var(--color-accent-olive)] rounded-xs">
+            <span className="px-2.5 py-0.5 text-[11px] font-sans font-medium text-white bg-[#687A52] rounded-full shadow-xs">
               New
+            </span>
+          )}
+          {product.inventoryType === 'made_to_order' && (
+            <span className="px-2 py-0.5 text-[10px] font-sans font-medium text-stone-700 bg-white/90 backdrop-blur-xs rounded-full shadow-xs border border-stone-200/60">
+              Made to order
             </span>
           )}
         </div>
@@ -85,48 +91,51 @@ export function ProductCard({ product, currencySymbol = 'Rs.' }: ProductCardProp
               alt={imageAlt || product.title}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+              className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-106"
             />
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center text-[var(--color-text-muted)] text-xs p-4 bg-stone-100/70 group-hover:bg-stone-200/60 transition-colors">
-              <svg className="w-8 h-8 mb-2 text-stone-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className="w-full h-full flex flex-col items-center justify-center text-[var(--color-text-muted)] text-xs p-4 bg-[#F5EFE6]">
+              <svg className="w-8 h-8 mb-2 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              <span className="font-serif italic text-stone-500">Handmade Artwork</span>
+              <span className="font-serif italic text-stone-500">Handmade artwork</span>
             </div>
           )}
         </Link>
 
-        {/* Hover Slide-Up "ADD TO CART" Action Button (Reference Design) */}
-        <div className="absolute bottom-0 inset-x-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out z-20">
+        {/* Quick Add to Cart Button (Sentence Case & Clean Icon) */}
+        <div className="absolute bottom-3 inset-x-3 translate-y-12 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 ease-out z-20">
           <button
             onClick={handleQuickAdd}
-            className="w-full py-3 bg-[var(--color-accent-charcoal)] hover:bg-[var(--color-accent-charcoal-hover)] text-white text-[11px] font-sans font-medium uppercase tracking-[0.15em] transition-colors shadow-md"
+            className="w-full py-2.5 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-sans font-medium rounded-xl shadow-lg flex items-center justify-center gap-2 transition-colors"
           >
-            Add to Cart
+            <ShoppingBag className="w-3.5 h-3.5" />
+            <span>Add to cart</span>
           </button>
         </div>
       </div>
 
-      {/* Product Details Section */}
-      <Link href={`/products/${product.slug}`} className="p-4 flex flex-col items-center text-center">
-        <h3 className="font-sans text-xs uppercase font-medium tracking-[0.1em] text-[var(--color-text-primary)] group-hover:text-[var(--color-accent-tan)] transition-colors line-clamp-1 mb-2">
-          {product.title}
-        </h3>
+      {/* Product Details Section (Sentence Case) */}
+      <Link href={`/products/${product.slug}`} className="p-4 sm:p-5 flex flex-col flex-1 justify-between text-left">
+        <div>
+          <h3 className="font-serif text-sm sm:text-base font-normal text-[var(--color-text-primary)] group-hover:text-[var(--color-primary)] transition-colors line-clamp-2 leading-snug mb-2">
+            {product.title}
+          </h3>
+        </div>
 
         {/* Price Display */}
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex items-baseline gap-2 pt-2 border-t border-stone-100 mt-2">
           {hasDiscount ? (
             <>
-              <span className="line-through text-stone-400">
-                {currencySymbol} {product.price.toLocaleString()}
-              </span>
-              <span className="font-semibold text-stone-900">
+              <span className="font-serif text-base sm:text-lg font-semibold text-[var(--color-secondary)]">
                 {currencySymbol} {product.salePrice?.toLocaleString()}
+              </span>
+              <span className="text-xs text-stone-400 font-sans line-through">
+                {currencySymbol} {product.price.toLocaleString()}
               </span>
             </>
           ) : (
-            <span className="font-normal text-stone-800">
+            <span className="font-serif text-base sm:text-lg font-medium text-[var(--color-primary)]">
               {currencySymbol} {product.price.toLocaleString()}
             </span>
           )}

@@ -57,30 +57,30 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
   }
 
   return (
-    <form onSubmit={handleAddToCart} className="space-y-6 pt-4">
-      {/* Artisanal Preparation / Stock Status Badge */}
-      <div className="p-4 bg-[var(--color-surface-subtle)] border border-[var(--color-border-subtle)] rounded-xs">
+    <form onSubmit={handleAddToCart} className="space-y-6 pt-2">
+      {/* Artisanal Preparation / Stock Status Badge (Sentence Case) */}
+      <div className="p-4 bg-[#FAF6F0] border border-[var(--color-border-subtle)] rounded-xl">
         {isMadeToOrder ? (
           <div className="flex items-start space-x-3 text-xs text-[var(--color-text-secondary)]">
-            <Clock className="w-4 h-4 text-[var(--color-accent-tan)] shrink-0 mt-0.5" />
+            <Clock className="w-4 h-4 text-[var(--color-secondary)] shrink-0 mt-0.5" />
             <div>
-              <span className="font-semibold text-[var(--color-text-primary)] uppercase tracking-wider block">
-                Handmade to Order
+              <span className="font-semibold text-[var(--color-text-primary)] block">
+                Handmade to order
               </span>
               <p className="mt-0.5 leading-relaxed">
-                Crafted specifically for you. Estimated preparation time: <strong>{product.prepTimeMinDays || 3}–{product.prepTimeMaxDays || 7} business days</strong> before dispatch.
+                Crafted individually for you. Estimated studio preparation: <strong>{product.prepTimeMinDays || 3}–{product.prepTimeMaxDays || 7} business days</strong> before dispatch.
               </p>
             </div>
           </div>
         ) : isOutOfStock ? (
-          <div className="flex items-center space-x-2 text-xs text-red-700 font-semibold uppercase tracking-wider">
-            <span>Sold Out (1-of-1 Original Piece)</span>
+          <div className="flex items-center space-x-2 text-xs text-rose-700 font-semibold">
+            <span>Sold out (Original artisanal piece)</span>
           </div>
         ) : (
           <div className="flex items-center space-x-2 text-xs text-stone-700">
-            <Sparkles className="w-4 h-4 text-[var(--color-accent-olive)]" />
+            <Sparkles className="w-4 h-4 text-[#687A52]" />
             <span className="font-medium">
-              Ready to Ship &bull; {product.stockQuantity || 1} available in studio stock
+              Ready to ship &bull; {product.stockQuantity || 1} available in studio stock
             </span>
           </div>
         )}
@@ -89,18 +89,18 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
       {/* Customization Notes Form (If Enabled) */}
       {product.allowCustomNotes && (
         <div className="space-y-2">
-          <label className="block text-xs uppercase font-sans font-semibold tracking-wider text-[var(--color-text-primary)]">
-            {product.customNotesPrompt || 'Personalization / Custom Notes'}
+          <label className="block text-xs font-sans font-semibold text-[var(--color-text-primary)]">
+            {product.customNotesPrompt || 'Personalization / custom notes'}
           </label>
           <div className="relative">
             <textarea
               value={customNotes}
               onChange={(e) => setCustomNotes(e.target.value.slice(0, maxChars))}
-              placeholder="e.g. Inscribe 'For Sarah, Happy Birthday' in gold calligraphy on the frame border."
+              placeholder="e.g. Inscribe 'With love, Dania' or specify custom bouquet wrap color."
               rows={3}
-              className="w-full p-3 bg-[var(--color-surface-overlay)] border border-[var(--color-border-subtle)] text-xs text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)] focus:outline-hidden focus:ring-1 focus:ring-[var(--color-accent-tan)] leading-relaxed"
+              className="w-full p-3.5 bg-white border border-[var(--color-border-subtle)] rounded-xl text-xs text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)] focus:outline-hidden focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] leading-relaxed transition-all"
             />
-            <span className="absolute bottom-2 right-2 text-[10px] text-[var(--color-text-muted)]">
+            <span className="absolute bottom-2.5 right-3 text-[10px] text-[var(--color-text-muted)]">
               {customNotes.length}/{maxChars}
             </span>
           </div>
@@ -108,38 +108,40 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
       )}
 
       {/* Quantity & Add to Cart Actions */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-1">
         {/* Quantity Controls */}
-        <div className="flex items-center justify-between border border-[var(--color-border-strong)] rounded-xs w-32 shrink-0 h-12 bg-white">
+        <div className="flex items-center justify-between border border-[var(--color-border-strong)] rounded-xl w-32 shrink-0 h-12 bg-white px-1">
           <button
             type="button"
             onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
-            className="w-10 h-full flex items-center justify-center text-stone-600 hover:bg-stone-50 transition-colors"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-stone-600 hover:bg-stone-100 transition-colors"
+            aria-label="Decrease quantity"
           >
             <Minus className="w-3.5 h-3.5" />
           </button>
-          <span className="text-xs font-semibold text-stone-900">{quantity}</span>
+          <span className="text-sm font-semibold text-stone-900">{quantity}</span>
           <button
             type="button"
             onClick={() => setQuantity((prev) => prev + 1)}
-            className="w-10 h-full flex items-center justify-center text-stone-600 hover:bg-stone-50 transition-colors"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-stone-600 hover:bg-stone-100 transition-colors"
+            aria-label="Increase quantity"
           >
             <Plus className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        {/* Add to Cart Submit Button */}
+        {/* Add to Cart Submit Button (Sentence Case & Clean Boutique Style) */}
         <button
           type="submit"
           disabled={isOutOfStock}
-          className={`flex-1 h-12 px-8 flex items-center justify-center space-x-2 text-xs uppercase font-sans font-semibold tracking-[0.2em] shadow-sm transition-all duration-300 ${
+          className={`flex-1 h-12 px-8 rounded-xl flex items-center justify-center space-x-2.5 text-sm font-sans font-medium shadow-sm transition-all duration-300 ${
             isOutOfStock
-              ? 'bg-stone-300 text-stone-500 cursor-not-allowed'
-              : 'bg-[var(--color-accent-charcoal)] hover:bg-[var(--color-accent-charcoal-hover)] text-white hover:scale-101'
+              ? 'bg-stone-200 text-stone-500 cursor-not-allowed'
+              : 'bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white hover:shadow-md hover:-translate-y-0.5'
           }`}
         >
           <ShoppingBag className="w-4 h-4" />
-          <span>{isOutOfStock ? 'Sold Out' : 'Add to Cart'}</span>
+          <span>{isOutOfStock ? 'Sold out' : 'Add to cart'}</span>
         </button>
       </div>
     </form>

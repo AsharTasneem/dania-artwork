@@ -56,13 +56,13 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     <div className="py-12 md:py-16 max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
       {/* Page Header */}
       <div className="text-center mb-12">
-        <span className="text-xs uppercase font-sans font-semibold tracking-[0.25em] text-[var(--color-accent-tan)] block mb-2">
-          Studio Catalog
+        <span className="text-xs font-sans font-medium text-[var(--color-secondary)] block mb-2">
+          Studio catalog
         </span>
-        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl uppercase tracking-wider font-light text-[var(--color-text-primary)]">
-          All Handmade Creations
+        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)]">
+          All handmade creations
         </h1>
-        <div className="w-12 h-[1.5px] bg-[var(--color-accent-tan)] mx-auto mt-4" />
+        <div className="w-12 h-[2px] bg-[var(--color-accent)] mx-auto mt-4 rounded-full" />
       </div>
 
       <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
@@ -70,23 +70,23 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         <aside className="w-full lg:w-64 shrink-0 space-y-8 border-b lg:border-b-0 lg:border-r border-[var(--color-border-subtle)] pb-8 lg:pb-0 lg:pr-8">
           {/* Craft Types Filter */}
           <div>
-            <h3 className="font-sans text-xs uppercase font-semibold tracking-[0.15em] text-[var(--color-text-primary)] mb-4">
-              Craft Disciplines
+            <h3 className="font-sans text-xs font-semibold text-[var(--color-text-primary)] mb-4">
+              Craft disciplines
             </h3>
             <ul className="space-y-2 text-xs font-sans text-[var(--color-text-secondary)]">
               <li>
                 <Link
                   href="/shop"
-                  className={`hover:text-[var(--color-accent-tan)] transition-colors ${!resolvedParams.type ? 'font-semibold text-[var(--color-text-primary)]' : ''}`}
+                  className={`hover:text-[var(--color-primary)] transition-colors ${!resolvedParams.type ? 'font-semibold text-[var(--color-primary)]' : ''}`}
                 >
-                  All Craft Types
+                  All craft types
                 </Link>
               </li>
               {productTypes.map((type) => (
                 <li key={type.id}>
                   <Link
                     href={`/types/${type.slug}`}
-                    className="hover:text-[var(--color-accent-tan)] transition-colors"
+                    className="hover:text-[var(--color-primary)] transition-colors"
                   >
                     {type.name}
                   </Link>
@@ -97,7 +97,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
 
           {/* Categories Filter */}
           <div>
-            <h3 className="font-sans text-xs uppercase font-semibold tracking-[0.15em] text-[var(--color-text-primary)] mb-4">
+            <h3 className="font-sans text-xs font-semibold text-[var(--color-text-primary)] mb-4">
               Categories
             </h3>
             <ul className="space-y-2 text-xs font-sans text-[var(--color-text-secondary)]">
@@ -105,7 +105,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                 <li key={cat.id}>
                   <Link
                     href={`/category/${cat.slug}`}
-                    className="hover:text-[var(--color-accent-tan)] transition-colors"
+                    className="hover:text-[var(--color-primary)] transition-colors"
                   >
                     {cat.name}
                   </Link>
@@ -118,18 +118,18 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         {/* Right Main Grid */}
         <div className="flex-1">
           {products.length === 0 ? (
-            <div className="text-center py-20 bg-white border border-[var(--color-border-subtle)] p-8">
-              <p className="font-serif text-xl uppercase tracking-wider text-[var(--color-text-primary)] mb-2">
-                No Products Found
+            <div className="text-center py-20 bg-white border border-[var(--color-border-subtle)] rounded-2xl p-8">
+              <p className="font-serif text-xl text-[var(--color-text-primary)] mb-2">
+                No products found
               </p>
               <p className="text-xs text-[var(--color-text-secondary)] mb-6">
                 No items currently match the selected criteria.
               </p>
               <Link
                 href="/shop"
-                className="px-6 py-2.5 bg-[var(--color-accent-charcoal)] text-white text-xs uppercase font-medium tracking-widest inline-block"
+                className="btn-primary"
               >
-                Clear Filters
+                Clear filters
               </Link>
             </div>
           ) : (

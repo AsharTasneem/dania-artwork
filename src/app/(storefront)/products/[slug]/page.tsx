@@ -1,10 +1,11 @@
 import React from 'react'
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import { ShieldCheck, Truck, Sparkles, MessageCircle } from 'lucide-react'
+import { ProductGallery } from '@/components/product/ProductGallery'
 import { ProductPurchaseForm } from '@/components/product/ProductPurchaseForm'
 import { LexicalNodeRenderer } from '@/components/cms/blocks/rich-text-section'
 
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   if (!product) return { title: 'Product Not Found | Dania Artwork' }
 
   return {
-    title: product.seo?.metaTitle || `${product.title} | Dania Artwork`,
+    title: product.seo?.metaTitle || `${product.title} | Dania's Paint Brush`,
     description: product.seo?.metaDescription || product.shortDescription,
   }
 }
@@ -85,116 +86,114 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="py-10 md:py-16 max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Breadcrumb Navigation */}
-        <nav className="text-xs font-sans uppercase tracking-widest text-[var(--color-text-muted)] mb-8 flex items-center space-x-2">
-          <Link href="/" className="hover:text-[var(--color-text-primary)]">Home</Link>
-          <span>/</span>
-          <Link href="/shop" className="hover:text-[var(--color-text-primary)]">Shop</Link>
+      <div className="py-8 md:py-14 max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Breadcrumb Navigation (Sentence Case) */}
+        <nav className="text-xs font-sans text-[var(--color-text-secondary)] mb-8 flex items-center flex-wrap gap-2">
+          <Link href="/" className="hover:text-[var(--color-primary)] transition-colors">Home</Link>
+          <span className="text-stone-300">/</span>
+          <Link href="/shop" className="hover:text-[var(--color-primary)] transition-colors">Shop</Link>
           {productType && (
             <>
-              <span>/</span>
-              <Link href={`/types/${productType.slug}`} className="hover:text-[var(--color-text-primary)]">
+              <span className="text-stone-300">/</span>
+              <Link href={`/types/${productType.slug}`} className="hover:text-[var(--color-primary)] transition-colors">
                 {productType.name}
               </Link>
             </>
           )}
-          <span>/</span>
+          <span className="text-stone-300">/</span>
           <span className="text-[var(--color-text-primary)] font-medium line-clamp-1">{product.title}</span>
         </nav>
 
-        {/* Product Details Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
-          {/* Left: Product Imagery Gallery */}
-          <div className="space-y-4">
-            <div className="relative aspect-square w-full bg-[var(--color-surface-subtle)] border border-[var(--color-border-subtle)] overflow-hidden">
-              {primaryImageUrl ? (
-                <Image
-                  src={primaryImageUrl}
-                  alt={product.title}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover object-center"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-xs text-stone-400">
-                  Artwork Photo
-                </div>
-              )}
-            </div>
-
-            {/* Thumbnail Row */}
-            {images.length > 1 && (
-              <div className="flex space-x-3 overflow-x-auto pb-2">
-                {images.map((imgObj, idx) => {
-                  const url = imgObj.image?.url
-                  if (!url) return null
-                  return (
-                    <div
-                      key={idx}
-                      className="relative w-20 h-20 bg-[var(--color-surface-subtle)] border border-[var(--color-border-subtle)] shrink-0 overflow-hidden"
-                    >
-                      <Image src={url} alt={`Thumbnail ${idx + 1}`} fill className="object-cover" />
-                    </div>
-                  )
-                })}
-              </div>
-            )}
+        {/* Product Details Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-start">
+          {/* Left: Interactive Imagery Gallery */}
+          <div className="lg:sticky lg:top-28">
+            <ProductGallery
+              images={product.images as any}
+              productTitle={product.title}
+              hasDiscount={hasDiscount}
+              isNewArrival={product.isNewArrival || false}
+              inventoryType={product.inventoryType}
+            />
           </div>
 
           {/* Right: Product Story, Pricing & Actions */}
           <div className="flex flex-col space-y-6">
             <div>
               {productType && (
-                <span className="text-xs uppercase font-sans font-semibold tracking-[0.25em] text-[var(--color-accent-tan)] block mb-2">
+                <span className="inline-block px-3 py-1 rounded-full text-xs font-sans font-medium text-[var(--color-primary)] bg-[var(--color-primary)]/10 mb-3">
                   {productType.name}
                 </span>
               )}
-              <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl uppercase tracking-wider font-light text-[var(--color-text-primary)] leading-tight">
+              {/* Product Title in Sentence Case (rendered exactly as in CMS, never uppercase) */}
+              <h1 className="font-serif text-2xl sm:text-3xl md:text-4xl font-normal text-[var(--color-text-primary)] leading-snug">
                 {product.title}
               </h1>
-              <span className="text-[11px] font-sans text-[var(--color-text-muted)] tracking-widest block mt-2">
-                SKU: {product.sku}
-              </span>
+              {product.sku && (
+                <span className="text-xs font-sans text-[var(--color-text-muted)] block mt-2">
+                  SKU: {product.sku}
+                </span>
+              )}
             </div>
 
             {/* Price Display */}
-            <div className="flex items-center space-x-4 py-2 border-y border-[var(--color-border-subtle)]">
+            <div className="flex items-baseline gap-3 py-3 border-y border-[var(--color-border-subtle)]">
               {hasDiscount ? (
                 <>
-                  <span className="font-serif text-3xl font-light text-[var(--color-text-primary)]">
+                  <span className="font-serif text-3xl font-medium text-[var(--color-secondary)]">
                     Rs. {product.salePrice?.toLocaleString()}
                   </span>
                   <span className="text-base line-through text-stone-400 font-sans">
                     Rs. {(product.price || 0).toLocaleString()}
                   </span>
-                  <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-[var(--color-accent-coral)] text-white rounded-xs">
+                  <span className="px-2.5 py-0.5 text-xs font-sans font-medium bg-[var(--color-secondary)] text-white rounded-full">
                     Sale
                   </span>
                 </>
               ) : (
-                <span className="font-serif text-3xl font-light text-[var(--color-text-primary)]">
+                <span className="font-serif text-3xl font-medium text-[var(--color-primary)]">
                   Rs. {(product.price || 0).toLocaleString()}
                 </span>
               )}
             </div>
 
             {/* Short Description */}
-            <p className="text-xs font-sans text-[var(--color-text-secondary)] leading-relaxed">
-              {product.shortDescription}
-            </p>
+            {product.shortDescription && (
+              <p className="text-sm font-sans text-[var(--color-text-secondary)] leading-relaxed">
+                {product.shortDescription}
+              </p>
+            )}
 
             {/* Interactive Purchase & Inscription Form */}
             <ProductPurchaseForm product={product as any} />
 
+            {/* Studio Trust & Quality Guarantee Banner */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-[var(--color-border-subtle)] text-xs text-[var(--color-text-secondary)]">
+              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
+                <Sparkles className="w-4 h-4 text-[var(--color-accent)] shrink-0" />
+                <span>100% handmade artisanal craft</span>
+              </div>
+              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
+                <Truck className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
+                <span>Safe nationwide tracked delivery</span>
+              </div>
+              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
+                <ShieldCheck className="w-4 h-4 text-[#687A52] shrink-0" />
+                <span>Quality satisfaction guarantee</span>
+              </div>
+              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
+                <MessageCircle className="w-4 h-4 text-[var(--color-secondary)] shrink-0" />
+                <span>Custom bridal & gift inquiries</span>
+              </div>
+            </div>
+
             {/* Dynamic Specifications Table (If Configured) */}
             {dynamicAttributes.length > 0 && (
-              <div className="pt-8 border-t border-[var(--color-border-subtle)] space-y-4">
-                <h3 className="font-sans text-xs uppercase font-semibold tracking-[0.2em] text-[var(--color-text-primary)]">
-                  Artisanal Specifications
+              <div className="pt-6 border-t border-[var(--color-border-subtle)] space-y-3">
+                <h3 className="font-sans text-xs font-semibold text-[var(--color-text-primary)]">
+                  Artisanal specifications
                 </h3>
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-xs font-sans">
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-xs font-sans">
                   {dynamicAttributes.map((attr: any, idx: number) => {
                     if (!attr.attributeName || attr.value === undefined || attr.value === null) return null
                     return (
@@ -212,11 +211,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
             {/* Full Rich Text Story */}
             {product.description?.root?.children && (
-              <div className="pt-8 border-t border-[var(--color-border-subtle)] space-y-4">
-                <h3 className="font-sans text-xs uppercase font-semibold tracking-[0.2em] text-[var(--color-text-primary)]">
-                  The Story Behind This Piece
+              <div className="pt-6 border-t border-[var(--color-border-subtle)] space-y-3">
+                <h3 className="font-sans text-xs font-semibold text-[var(--color-text-primary)]">
+                  The story behind this piece
                 </h3>
-                <div className="prose prose-stone text-xs leading-relaxed">
+                <div className="prose prose-stone text-xs leading-relaxed max-w-none text-[var(--color-text-secondary)]">
                   <LexicalNodeRenderer nodes={product.description.root.children} />
                 </div>
               </div>

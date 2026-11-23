@@ -70,33 +70,33 @@ export default async function ProductTypePage({ params }: ProductTypePageProps) 
     <div className="py-12 md:py-16 max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
       {/* Craft Type Header */}
       <div className="text-center mb-12">
-        <span className="text-xs uppercase font-sans font-semibold tracking-[0.25em] text-[var(--color-accent-tan)] block mb-2">
-          Craft Discipline
+        <span className="text-xs font-sans font-medium text-[var(--color-secondary)] block mb-2">
+          Craft discipline
         </span>
-        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl uppercase tracking-wider font-light text-[var(--color-text-primary)]">
+        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)]">
           {productType.name}
         </h1>
-        <div className="w-12 h-[1.5px] bg-[var(--color-accent-tan)] mx-auto mt-4 mb-4" />
+        <div className="w-12 h-[2px] bg-[var(--color-accent)] mx-auto mt-4 mb-4 rounded-full" />
         {productType.description && (
-          <p className="text-xs font-sans text-[var(--color-text-secondary)] max-w-xl mx-auto leading-relaxed">
+          <p className="text-sm font-sans text-[var(--color-text-secondary)] max-w-xl mx-auto leading-relaxed">
             {productType.description}
           </p>
         )}
       </div>
 
       {products.length === 0 ? (
-        <div className="text-center py-20 bg-white border border-[var(--color-border-subtle)] p-8">
-          <p className="font-serif text-xl uppercase tracking-wider text-[var(--color-text-primary)] mb-2">
-            No Items Currently Available
+        <div className="text-center py-20 bg-white border border-[var(--color-border-subtle)] rounded-2xl p-8">
+          <p className="font-serif text-xl text-[var(--color-text-primary)] mb-2">
+            No items currently available
           </p>
           <p className="text-xs text-[var(--color-text-secondary)] mb-6">
             Dania is currently crafting new pieces in this discipline. Browse our other handmade creations in the meantime.
           </p>
           <Link
             href="/shop"
-            className="px-6 py-2.5 bg-[var(--color-accent-charcoal)] text-white text-xs uppercase font-medium tracking-widest inline-block"
+            className="btn-primary"
           >
-            Explore All Products
+            Explore all products
           </Link>
         </div>
       ) : (
