@@ -41,7 +41,7 @@ export function ImageTextSection({ data }: ImageTextSectionProps) {
     return (
       <section className="py-8 md:py-14">
         <div className="max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl text-left mb-8 pb-6 border-b border-[var(--color-border-subtle)]">
+          <div className="w-full text-left mb-8 pb-6 border-b border-[var(--color-border-subtle)]">
             {data.subhead && (
               <span className="text-xs font-sans font-medium text-[var(--color-secondary)] uppercase tracking-wider block mb-2">
                 {data.subhead}
@@ -55,7 +55,7 @@ export function ImageTextSection({ data }: ImageTextSectionProps) {
           </div>
 
           {contentChildren && contentChildren.length > 0 && (
-            <div className="max-w-3xl text-stone-700 font-sans leading-relaxed space-y-6 text-sm sm:text-base text-left">
+            <div className="w-full text-stone-700 font-sans leading-relaxed space-y-6 text-sm sm:text-base text-left">
               <LexicalNodeRenderer nodes={contentChildren} />
             </div>
           )}

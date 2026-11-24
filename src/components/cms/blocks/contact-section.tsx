@@ -35,9 +35,9 @@ export function ContactSection({ data }: ContactSectionProps) {
 
   return (
     <section className="py-8 md:py-14 max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Left-Aligned Section Header */}
+      {/* Left-Aligned Full-Width Section Header */}
       {(headline || subhead || description) && (
-        <header className="max-w-3xl text-left mb-10 pb-6 border-b border-[var(--color-border-subtle)]">
+        <header className="w-full text-left mb-10 pb-6 border-b border-[var(--color-border-subtle)]">
           {subhead && (
             <span className="text-xs font-sans font-medium text-[var(--color-secondary)] uppercase tracking-wider block mb-2">
               {subhead}

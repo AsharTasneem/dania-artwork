@@ -40,9 +40,9 @@ export async function FaqAccordion({ data }: FaqAccordionProps) {
   return (
     <section className="py-8 md:py-14">
       <div className="max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Left-Aligned Editorial Header */}
+        {/* Left-Aligned Full-Width Editorial Header */}
         {(title || subtitle || description) && (
-          <header className="max-w-3xl text-left mb-10 pb-6 border-b border-[var(--color-border-subtle)]">
+          <header className="w-full text-left mb-10 pb-6 border-b border-[var(--color-border-subtle)]">
             {subtitle && (
               <span className="text-xs font-sans font-medium text-[var(--color-secondary)] uppercase tracking-wider block mb-2">
                 {subtitle}
@@ -61,13 +61,13 @@ export async function FaqAccordion({ data }: FaqAccordionProps) {
           </header>
         )}
 
-        {/* Interactive Accordion Rows (Pure editorial list with dividing lines, NO boxes) */}
-        <div className="max-w-4xl text-left">
+        {/* Interactive Accordion Rows (Full-width editorial list with dividing lines, NO boxes) */}
+        <div className="w-full text-left">
           <FaqAccordionClient faqs={faqs} />
         </div>
 
-        {/* Understated Help Prompt */}
-        <div className="mt-14 pt-8 border-t border-[var(--color-border-subtle)] max-w-4xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-sm font-sans text-[var(--color-text-secondary)]">
+        {/* Understated Help Prompt (Full-width) */}
+        <div className="mt-14 pt-8 border-t border-[var(--color-border-subtle)] w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-sm font-sans text-[var(--color-text-secondary)]">
           <p>
             Have a custom idea or question not answered here? Reach out to Dania directly on WhatsApp.
           </p>
