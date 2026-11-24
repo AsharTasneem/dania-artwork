@@ -1,8 +1,8 @@
 import React from 'react'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
-import { LexicalNodeRenderer } from '@/components/cms/blocks/rich-text-section'
-import { HelpCircle } from 'lucide-react'
+import { FaqAccordionClient } from '@/components/cms/blocks/FaqAccordionClient'
+import { MessageCircle } from 'lucide-react'
 
 interface FaqAccordionProps {
   data: {
@@ -38,72 +38,47 @@ export async function FaqAccordion({ data }: FaqAccordionProps) {
   const whatsapp = data?.supportWhatsapp?.replace(/[^0-9]/g, '') || '923001234567'
 
   return (
-    <section className="py-12 md:py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Header */}
-      {(title || subtitle || description) && (
-        <div className="section-header mb-14">
-          {subtitle && (
-            <span className="section-subtitle">
-              {subtitle}
-            </span>
-          )}
-          {title && (
-            <h2 className="section-title">
-              {title}
-            </h2>
-          )}
-          <div className="section-divider" />
-          {description && (
-            <p className="text-sm text-[var(--color-text-secondary)] font-sans max-w-md mx-auto leading-relaxed">
-              {description}
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* FAQ Items */}
-      <div className="space-y-6">
-        {faqs.map((faq, index) => (
-          <div
-            key={faq.id || index}
-            className="bg-white border border-[var(--color-border-subtle)] p-6 sm:p-8 rounded-xs shadow-xs space-y-3"
-          >
-            {faq.category && (
-              <span className="text-[10px] uppercase font-semibold font-sans tracking-widest text-[var(--color-accent-tan)]">
-                {faq.category}
+    <section className="py-8 md:py-14">
+      <div className="max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Left-Aligned Editorial Header */}
+        {(title || subtitle || description) && (
+          <header className="max-w-3xl text-left mb-10 pb-6 border-b border-[var(--color-border-subtle)]">
+            {subtitle && (
+              <span className="text-xs font-sans font-medium text-[var(--color-secondary)] uppercase tracking-wider block mb-2">
+                {subtitle}
               </span>
             )}
-            <h3 className="font-serif text-lg text-[var(--color-text-primary)] font-medium">
-              {faq.question}
-            </h3>
-            <div className="text-xs text-[var(--color-text-secondary)] leading-relaxed font-sans pt-1">
-              {faq.answer?.root?.children ? (
-                <LexicalNodeRenderer nodes={faq.answer.root.children} />
-              ) : (
-                <p>{String(faq.answer || '')}</p>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
+            {title && (
+              <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)] leading-tight mb-3">
+                {title}
+              </h2>
+            )}
+            {description && (
+              <p className="text-sm text-[var(--color-text-secondary)] font-sans leading-relaxed">
+                {description}
+              </p>
+            )}
+          </header>
+        )}
 
-      {/* Bottom Contact Prompt */}
-      <div className="mt-16 p-8 bg-[var(--color-surface-subtle)] border border-[var(--color-border-subtle)] text-center space-y-4">
-        <HelpCircle className="w-8 h-8 text-[var(--color-accent-tan)] mx-auto" />
-        <h3 className="font-serif text-xl uppercase tracking-wider text-[var(--color-text-primary)] font-light">
-          Have a unique idea or custom request?
-        </h3>
-        <p className="text-xs text-[var(--color-text-secondary)] max-w-md mx-auto">
-          We welcome custom bespoke craft ideas, canvas portraits, and bulk wedding or event gifts.
-        </p>
-        <div className="pt-2">
+        {/* Interactive Accordion Rows (Pure editorial list with dividing lines, NO boxes) */}
+        <div className="max-w-4xl text-left">
+          <FaqAccordionClient faqs={faqs} />
+        </div>
+
+        {/* Understated Help Prompt */}
+        <div className="mt-14 pt-8 border-t border-[var(--color-border-subtle)] max-w-4xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs sm:text-sm font-sans text-[var(--color-text-secondary)]">
+          <p>
+            Have a custom idea or question not answered here? Reach out to Dania directly on WhatsApp.
+          </p>
           <a
-            href={`https://wa.me/${whatsapp}`}
+            href={`https://wa.me/${whatsapp}?text=Hi%20Dania!%20I%20have%20a%20question%20about%20your%20handmade%20creations.`}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-8 py-3 bg-[var(--color-accent-tan)] hover:bg-[var(--color-accent-tan-hover)] text-white text-xs uppercase font-sans font-semibold tracking-widest inline-block shadow-sm transition-colors"
+            className="inline-flex items-center gap-1.5 text-[var(--color-primary)] font-semibold hover:underline shrink-0"
           >
-            Chat with the Artisan on WhatsApp
+            <MessageCircle className="w-4 h-4" />
+            <span>Chat on WhatsApp (+{whatsapp})</span>
           </a>
         </div>
       </div>

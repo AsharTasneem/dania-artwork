@@ -17,8 +17,8 @@ export function RichTextSection({ data }: RichTextProps) {
   }[data.containerWidth || 'standard']
 
   return (
-    <section className="py-12 md:py-20 bg-[var(--color-canvas-bg)]">
-      <div className={`${widthClass} mx-auto px-4 prose prose-stone prose-headings:font-serif prose-headings:uppercase prose-headings:tracking-wider leading-relaxed`}>
+    <section className="py-10 md:py-16 bg-[var(--color-canvas-bg)]">
+      <div className={`${widthClass} mx-auto px-4 prose prose-stone prose-headings:font-serif leading-relaxed text-left`}>
         <LexicalNodeRenderer nodes={data.content.root?.children || []} />
       </div>
     </section>
@@ -36,15 +36,15 @@ export function LexicalNodeRenderer({ nodes }: { nodes: any[] }) {
             const Tag = (node.tag || 'h2') as keyof React.JSX.IntrinsicElements
             const sizeClass =
               node.tag === 'h1'
-                ? 'text-2xl sm:text-3xl font-serif font-light'
+                ? 'text-2xl sm:text-3xl font-serif font-normal'
                 : node.tag === 'h3'
-                ? 'text-base sm:text-lg font-serif font-semibold'
-                : 'text-lg sm:text-xl font-serif font-medium'
+                ? 'text-lg sm:text-xl font-serif font-normal'
+                : 'text-xl sm:text-2xl font-serif font-normal'
 
             return (
               <Tag
                 key={index}
-                className={`mt-8 mb-3 uppercase tracking-wider text-[var(--color-text-primary)] ${sizeClass}`}
+                className={`mt-8 mb-3 text-[var(--color-text-primary)] ${sizeClass}`}
               >
                 <LexicalNodeRenderer nodes={node.children} />
               </Tag>

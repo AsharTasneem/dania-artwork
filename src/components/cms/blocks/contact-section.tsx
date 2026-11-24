@@ -34,35 +34,34 @@ export function ContactSection({ data }: ContactSectionProps) {
   const location = data?.location
 
   return (
-    <section className="py-12 md:py-20 max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Section Header */}
+    <section className="py-8 md:py-14 max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Left-Aligned Section Header */}
       {(headline || subhead || description) && (
-        <div className="section-header mb-14">
+        <header className="max-w-3xl text-left mb-10 pb-6 border-b border-[var(--color-border-subtle)]">
           {subhead && (
-            <span className="section-subtitle">
+            <span className="text-xs font-sans font-medium text-[var(--color-secondary)] uppercase tracking-wider block mb-2">
               {subhead}
             </span>
           )}
           {headline && (
-            <h2 className="section-title">
+            <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)] leading-tight mb-3">
               {headline}
-            </h2>
+            </h1>
           )}
-          <div className="section-divider" />
           {description && (
-            <p className="text-sm text-[var(--color-text-secondary)] font-sans max-w-lg mx-auto leading-relaxed">
+            <p className="text-sm text-[var(--color-text-secondary)] font-sans leading-relaxed">
               {description}
             </p>
           )}
-        </div>
+        </header>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-start">
         {/* Left Column: Direct Studio Information */}
-        <div className="space-y-8">
-          <div className="bg-white border border-[var(--color-border-subtle)] p-8 space-y-6">
-            <h3 className="font-sans text-xs uppercase font-semibold tracking-[0.2em] text-[var(--color-text-primary)] border-b border-[var(--color-border-subtle)] pb-4">
-              Direct Inquiries & WhatsApp
+        <div className="space-y-6">
+          <div className="bg-white border border-[var(--color-border-subtle)] rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xs">
+            <h3 className="font-serif text-lg text-[var(--color-text-primary)] font-normal border-b border-[var(--color-border-subtle)] pb-4">
+              Direct inquiries & WhatsApp
             </h3>
 
             <div className="space-y-6 text-xs font-sans">
@@ -156,9 +155,9 @@ export function ContactSection({ data }: ContactSectionProps) {
         </div>
 
         {/* Right Column: Send Message Form */}
-        <div className="bg-white border border-[var(--color-border-subtle)] p-8 space-y-6">
-          <h3 className="font-sans text-xs uppercase font-semibold tracking-[0.2em] text-[var(--color-text-primary)] border-b border-[var(--color-border-subtle)] pb-4">
-            Send an Inquiry
+        <div className="bg-white border border-[var(--color-border-subtle)] rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xs">
+          <h3 className="font-serif text-lg text-[var(--color-text-primary)] font-normal border-b border-[var(--color-border-subtle)] pb-4">
+            Send an inquiry
           </h3>
 
           {submitted ? (

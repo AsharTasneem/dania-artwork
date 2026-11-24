@@ -36,33 +36,32 @@ export function ImageTextSection({ data }: ImageTextSectionProps) {
   const target = isNewTab ? '_blank' : undefined
   const rel = isNewTab ? 'noopener noreferrer' : undefined
 
-  // Centered editorial layout when no image is provided
+  // Left-aligned editorial layout directly on canvas when no image is provided
   if (!imageUrl) {
     return (
-      <section className="editorial-section">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="section-header">
+      <section className="py-8 md:py-14">
+        <div className="max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl text-left mb-8 pb-6 border-b border-[var(--color-border-subtle)]">
             {data.subhead && (
-              <span className="section-subtitle">
+              <span className="text-xs font-sans font-medium text-[var(--color-secondary)] uppercase tracking-wider block mb-2">
                 {data.subhead}
               </span>
             )}
             {data.headline && (
-              <h2 className="section-title">
+              <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)] leading-tight">
                 {data.headline}
               </h2>
             )}
-            <div className="section-divider" />
           </div>
 
           {contentChildren && contentChildren.length > 0 && (
-            <div className="prose prose-stone mx-auto text-base leading-relaxed space-y-4 text-stone-700">
+            <div className="max-w-3xl text-stone-700 font-sans leading-relaxed space-y-6 text-sm sm:text-base text-left">
               <LexicalNodeRenderer nodes={contentChildren} />
             </div>
           )}
 
           {Boolean(label) && (
-            <div className="pt-8 text-center">
+            <div className="pt-8 text-left">
               <Link
                 href={href}
                 target={target}

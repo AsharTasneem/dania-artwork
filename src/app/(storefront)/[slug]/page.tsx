@@ -1,5 +1,6 @@
 import React from 'react'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
@@ -62,31 +63,55 @@ export default async function CMSPage({ params }: CMSPageProps) {
   const hasBlocks = Boolean(page.layout && Array.isArray(page.layout) && page.layout.length > 0)
 
   return (
-    <div className="py-12 md:py-20 min-h-[60vh] bg-[var(--color-canvas-bg)]">
-      {/* 1. Main Page Rich Text Content (Clean editorial container) */}
-      {hasContent && (
-        <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
-          {/* Page Header */}
-          <div className="text-center mb-12">
-            <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)]">
-              {page.title}
-            </h1>
-            <div className="w-12 h-[1.5px] bg-[var(--color-accent-tan)] mx-auto mt-4" />
-          </div>
+    <div className="py-8 md:py-14 min-h-[70vh] bg-[var(--color-canvas-bg)]">
+      <div className="max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Breadcrumb Navigation (Left-aligned, consistent with Shop & PDP) */}
+        <nav className="text-xs font-sans text-[var(--color-text-secondary)] mb-6 flex items-center gap-2">
+          <Link href="/" className="hover:text-[var(--color-primary)] transition-colors">Home</Link>
+          <span className="text-stone-300">/</span>
+          <span className="text-[var(--color-text-primary)] font-medium line-clamp-1">{page.title}</span>
+        </nav>
 
-          {/* Lexical Rich Text Body */}
-          <div className="bg-white border border-[var(--color-border-subtle)] p-8 sm:p-12 shadow-xs rounded-xs">
-            <div className="prose prose-stone max-w-none text-xs sm:text-sm text-stone-700 font-sans leading-relaxed space-y-4">
+        {/* 1. Main Page Rich Text Content (Left-aligned editorial layout directly on canvas, NO floating box) */}
+        {hasContent && (
+          <article className="max-w-3xl text-left mb-16">
+            {/* Page Header (Left-aligned) */}
+            <header className="mb-10 pb-6 border-b border-[var(--color-border-subtle)]">
+              <span className="text-xs font-sans font-medium text-[var(--color-secondary)] uppercase tracking-wider block mb-2">
+                Studio Policies & Information
+              </span>
+              <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)] leading-tight">
+                {page.title}
+              </h1>
+            </header>
+
+            {/* Content sitting cleanly directly on the warm canvas */}
+            <div className="text-stone-700 font-sans leading-relaxed space-y-6 text-sm sm:text-base">
               <LexicalNodeRenderer nodes={page.content.root.children} />
             </div>
-          </div>
-        </article>
-      )}
 
-      {/* 2. Optional Supplementary Layout Blocks */}
-      {hasBlocks && (
-        <ComponentGenerator blocks={page.layout as any} />
-      )}
+            {/* Direct Studio Support Note */}
+            <div className="mt-14 pt-8 border-t border-[var(--color-border-subtle)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-sans text-[var(--color-text-secondary)]">
+              <p>
+                Have a specific question about an order, return, or delivery? Reach out to Dania directly.
+              </p>
+              <a
+                href="https://wa.me/923001234567"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--color-primary)] font-semibold hover:underline shrink-0"
+              >
+                WhatsApp Us (+92 300 1234567) &rarr;
+              </a>
+            </div>
+          </article>
+        )}
+
+        {/* 2. Optional Supplementary Layout Blocks */}
+        {hasBlocks && (
+          <ComponentGenerator blocks={page.layout as any} />
+        )}
+      </div>
     </div>
   )
 }
