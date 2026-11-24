@@ -51,7 +51,10 @@ export function AnnouncementBar({ data }: AnnouncementBarProps) {
     <div
       style={{
         backgroundColor: data.backgroundColor || 'var(--color-primary)',
-        color: data.textColor || '#FFFFFF',
+        color:
+          data.textColor && data.textColor !== '#FFFFFF'
+            ? data.textColor
+            : 'var(--color-primary-text, #2D2037)',
       }}
       className="relative z-50 text-xs font-sans font-medium py-2.5 px-4 text-center transition-all"
     >

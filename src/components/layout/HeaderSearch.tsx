@@ -49,17 +49,19 @@ export function HeaderSearch({
   const inputRef = useRef<HTMLInputElement>(null)
   const router = useRouter()
 
-  // Handle clicking outside to close results dropdown
+  // Handle clicking outside to close results dropdown ONLY when open
   useEffect(() => {
+    if (!isOpen) return
+
     function handleClickOutside(event: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false)
       }
     }
 
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
+    document.addEventListener('click', handleClickOutside)
+    return () => document.removeEventListener('click', handleClickOutside)
+  }, [isOpen])
 
   // Live filter / fetch products as soon as words are typed
   useEffect(() => {

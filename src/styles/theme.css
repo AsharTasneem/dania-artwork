@@ -1,40 +1,46 @@
 :root {
   /* ==========================================================================
-     Dania's Paint Brush - Artisanal Color Theme
+     Dania's Paint Brush - Pastel Blush & Lavender Theme
+     Palette Reference:
+     - #FBEFEF (Pale Whisper Blush Canvas)
+     - #FFE2E2 (Soft Petal Pink Surface)
+     - #F5CBCB (Dusty Rose Blush Accent & Borders)
+     - #C5B3D3 (Pastel Lilac Lavender Primary Action)
      ========================================================================== */
 
-  /* Canvas & Warm Surfaces (No harsh cold white) */
-  --color-canvas-bg: #FAF6F0;          /* Warm linen canvas (gentle & sophisticated) */
+  /* Canvas & Pastel Surfaces */
+  --color-canvas-bg: #FBEFEF;          /* Palette #1: Pale whisper blush canvas */
   --color-surface-card: #FFFFFF;       /* Crisp card surface */
-  --color-surface-subtle: #F3ECE1;     /* Cream background for promo & hero boxes */
-  --color-surface-overlay: #EAE1D2;    /* Divider & input field background */
+  --color-surface-subtle: #FFE2E2;     /* Palette #2: Soft petal pink surface */
+  --color-surface-overlay: #F5CBCB;    /* Palette #3: Dusty rose blush overlay */
 
-  /* Eye-Catching Primary & Secondary Artisanal Colors */
-  --color-primary: #164E74;            /* Deep Mediterranean Cerulean (matches watercolor logo) */
-  --color-primary-hover: #0E3652;      /* Deep ocean navy on interaction */
+  /* Primary Brand & Interactive Action Colors */
+  --color-primary: #C5B3D3;            /* Palette #4: Soft pastel lilac lavender */
+  --color-primary-hover: #B49FC4;      /* Richer lilac on interaction */
+  --color-primary-text: #2D2037;       /* Deep midnight plum text for high contrast */
   
-  --color-secondary: #D45D36;          /* Warm Terracotta / Sunset Coral (eye-catching handmade warmth) */
-  --color-secondary-hover: #B84722;    /* Rich burnt coral on interaction */
+  --color-secondary: #F5CBCB;          /* Palette #3: Dusty rose blush */
+  --color-secondary-hover: #E8B4B4;    /* Deeper rose on interaction */
 
-  --color-accent: #C48B28;             /* Warm Honey Amber / Artisan Ochre */
-  --color-accent-hover: #A7741C;
+  --color-accent: #C5B3D3;             /* Palette #4: Lilac accent */
+  --color-accent-hover: #B49FC4;
 
   /* Backward Compatibility Tokens */
   --color-accent-tan: var(--color-accent);
   --color-accent-tan-hover: var(--color-accent-hover);
   --color-accent-coral: var(--color-secondary);
-  --color-accent-olive: #687A52;       /* Sage/Olive green for botanical highlights */
-  --color-accent-charcoal: var(--color-primary);
-  --color-accent-charcoal-hover: var(--color-primary-hover);
+  --color-accent-olive: #9E8BAE;       /* Soft heather slate */
+  --color-accent-charcoal: #2D2037;
+  --color-accent-charcoal-hover: #1E1525;
 
   /* Text & Typographic Hierarchy */
-  --color-text-primary: #212529;       /* Deep charcoal navy (soft on eyes, high contrast) */
-  --color-text-secondary: #5A626A;     /* Muted slate for descriptions */
-  --color-text-muted: #8E959E;         /* Placeholder text & subtle captions */
+  --color-text-primary: #2D2037;       /* Deep midnight plum (soft on eyes, ultra-high contrast) */
+  --color-text-secondary: #6B5878;     /* Muted heather slate for descriptions */
+  --color-text-muted: #9E8BAE;         /* Soft lilac-gray for placeholders & captions */
 
   /* Borders & Dividers */
-  --color-border-subtle: #E4DBD0;      /* Soft warm divider */
-  --color-border-strong: #CFC3B2;      /* Active input & hover border */
+  --color-border-subtle: #F0D5D5;      /* Gentle blush border (soft tint of #F5CBCB) */
+  --color-border-strong: #C5B3D3;      /* Defined lilac border for active inputs & tabs */
 
   /* Typography Families */
   --font-serif-display: var(--font-playfair), "Playfair Display", "Cormorant Garamond", Georgia, serif;

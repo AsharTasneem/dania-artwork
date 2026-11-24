@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ShoppingBag, Menu, X } from 'lucide-react'
@@ -18,14 +18,14 @@ interface HeaderProps {
 export function Header({ headerData, navigationData, navigationItems }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isVisible, setIsVisible] = useState(true)
-  const [lastScrollY, setLastScrollY] = useState(0)
+  const lastScrollYRef = useRef(0)
 
   const cartCount = useCartStore((state) => state.getTotalCount())
   const toggleCart = useCartStore((state) => state.toggleCart)
   const settings = useStoreSettings()
   const cartButtonLabel = settings?.labelCartButton
 
-  // Smart Header Scroll Effect: Disappear on scroll down, reappear on scroll up
+  // Smart Header Scroll Effect: Disappear on scroll down, reappear on scroll up without re-rendering Header
   useEffect(() => {
     let ticking = false
 
@@ -33,11 +33,12 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
       if (!ticking) {
         window.requestAnimationFrame(() => {
           const currentScrollY = window.scrollY
+          const prevScrollY = lastScrollYRef.current
 
           // Always visible at the very top of page
           if (currentScrollY < 20) {
             setIsVisible(true)
-            setLastScrollY(currentScrollY)
+            lastScrollYRef.current = currentScrollY
             ticking = false
             return
           }
@@ -45,20 +46,21 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
           // Keep visible when mobile drawer is open
           if (mobileMenuOpen) {
             setIsVisible(true)
+            lastScrollYRef.current = currentScrollY
             ticking = false
             return
           }
 
           // Scrolling down past header -> hide smoothly
-          if (currentScrollY > lastScrollY + 6 && currentScrollY > 70) {
+          if (currentScrollY > prevScrollY + 8 && currentScrollY > 70) {
             setIsVisible(false)
           } 
-          // Scrolling up even a little bit -> reappear smoothly
-          else if (lastScrollY - currentScrollY > 4) {
+          // Scrolling up -> reappear smoothly
+          else if (prevScrollY - currentScrollY > 6) {
             setIsVisible(true)
           }
 
-          setLastScrollY(currentScrollY)
+          lastScrollYRef.current = currentScrollY
           ticking = false
         })
         ticking = true
@@ -67,7 +69,7 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
 
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
-  }, [lastScrollY, mobileMenuOpen])
+  }, [mobileMenuOpen])
 
   // 1. Dynamic Logo configuration from CMS
   const rawLogoUrl = typeof headerData?.logo === 'object' ? headerData?.logo?.url : null

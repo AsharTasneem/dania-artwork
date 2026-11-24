@@ -44,10 +44,10 @@ export function PromoSplitBanners({ data }: PromoSplitBannersProps) {
             {banners.map((banner, index) => {
               const bgClass =
                 banner.accentColor === 'olive'
-                  ? 'bg-[#687A52] text-white'
+                  ? 'bg-[#C5B3D3] text-[#2D2037]'
                   : banner.accentColor === 'tan'
-                  ? 'bg-[var(--color-secondary)] text-white'
-                  : 'bg-[var(--color-primary)] text-white'
+                  ? 'bg-[#F5CBCB] text-[#2D2037]'
+                  : 'bg-[#FFE2E2] text-[#2D2037]'
 
               const imageUrl = banner.image?.url
               const linkObj = banner.cta || banner
