@@ -1329,10 +1329,6 @@ export interface Page {
              */
             title?: string | null;
             /**
-             * Section subtitle (e.g. Studio Knowledge Base).
-             */
-            subtitle?: string | null;
-            /**
              * Short intro text explaining the FAQ.
              */
             description?: string | null;
@@ -2088,7 +2084,6 @@ export interface PagesSelect<T extends boolean = true> {
           | T
           | {
               title?: T;
-              subtitle?: T;
               description?: T;
               supportWhatsapp?: T;
               id?: T;

@@ -38,13 +38,8 @@ export async function FaqAccordion({ data }: FaqAccordionProps) {
   return (
     <div className="w-full text-left mb-16">
       {/* Left-Aligned Full-Width Editorial Header (Spacing matches shipping policy exactly) */}
-      {(title || subtitle || description) && (
+      {(title || description) && (
         <header className="w-full text-left pb-6 border-b border-[var(--color-border-subtle)]">
-          {subtitle && (
-            <span className="text-xs font-sans font-medium text-[var(--color-secondary)] uppercase tracking-wider block mb-2">
-              {subtitle}
-            </span>
-          )}
           {title && (
             <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)] leading-tight mb-3">
               {title}

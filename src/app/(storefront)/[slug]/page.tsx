@@ -77,9 +77,6 @@ export default async function CMSPage({ params }: CMSPageProps) {
           <article className="w-full text-left mb-16">
             {/* Page Header (Full-width Left-aligned) */}
             <header className="w-full mb-10 pb-6 border-b border-[var(--color-border-subtle)]">
-              <span className="text-xs font-sans font-medium text-[var(--color-secondary)] uppercase tracking-wider block mb-2">
-                Studio Policies & Information
-              </span>
               <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)] leading-tight">
                 {page.title}
               </h1>

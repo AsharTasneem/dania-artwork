@@ -12,13 +12,6 @@ export const FaqAccordionBlock: Block = {
       },
     },
     {
-      name: 'subtitle',
-      type: 'text',
-      admin: {
-        description: 'Section subtitle (e.g. Studio Knowledge Base).',
-      },
-    },
-    {
       name: 'description',
       type: 'textarea',
       admin: {
