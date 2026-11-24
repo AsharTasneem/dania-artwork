@@ -6,8 +6,9 @@ import { LexicalNodeRenderer } from '@/components/cms/blocks/rich-text-section'
 
 export interface FaqItem {
   id?: string | number
-  question: string
-  category?: string | null
+  title?: string | null
+  question?: string | null
+  description?: string | null
   answer?: any
 }
 
@@ -90,7 +91,7 @@ function FaqRow({ faq, isOpen, onToggle }: FaqRowProps) {
         className="w-full py-5 sm:py-6 flex items-center justify-between text-left gap-6 group cursor-pointer focus:outline-hidden select-none"
       >
         <span className="font-sans font-bold text-xs sm:text-sm uppercase tracking-wider text-[var(--color-text-primary)] group-hover:text-[var(--color-primary)] transition-colors leading-relaxed">
-          {faq.question}
+          {faq.title || faq.question}
         </span>
 
         {/* Minimalist SVG Plus/Minus Icon matching screenshot exactly (no background circle) */}
@@ -137,7 +138,9 @@ function FaqRow({ faq, isOpen, onToggle }: FaqRowProps) {
           ref={innerRef}
           className="pb-6 sm:pb-8 pt-1 pr-6 sm:pr-12 text-sm sm:text-base text-stone-700 font-sans leading-relaxed space-y-4"
         >
-          {faq.answer?.root?.children ? (
+          {faq.description ? (
+            <p className="whitespace-pre-line">{faq.description}</p>
+          ) : faq.answer?.root?.children ? (
             <LexicalNodeRenderer nodes={faq.answer.root.children} />
           ) : (
             <p>{String(faq.answer || '')}</p>

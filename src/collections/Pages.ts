@@ -49,14 +49,49 @@ export const Pages: CollectionConfig = {
       name: 'content',
       type: 'richText',
       admin: {
+        condition: (data) => data?.slug !== 'faq',
         description: 'Main page content (WordPress-style rich text editor with headings, paragraphs, bullet lists, links, etc.).',
       },
+    },
+    {
+      name: 'faqs',
+      type: 'array',
+      label: 'Frequently Asked Questions',
+      labels: {
+        singular: 'FAQ',
+        plural: 'FAQs',
+      },
+      admin: {
+        condition: (data) => data?.slug === 'faq',
+        description: 'Add and manage FAQs directly on this page with Title and Description.',
+      },
+      fields: [
+        {
+          name: 'title',
+          type: 'text',
+          required: true,
+          label: 'Title',
+          admin: {
+            description: 'FAQ question or title.',
+          },
+        },
+        {
+          name: 'description',
+          type: 'textarea',
+          required: true,
+          label: 'Description',
+          admin: {
+            description: 'FAQ answer or description.',
+          },
+        },
+      ],
     },
     {
       name: 'layout',
       type: 'blocks',
       admin: {
-        description: 'Optional supplementary page blocks (such as newsletter signup, hero sliders, or product showcases).',
+        condition: (data) => data?.slug !== 'faq',
+        description: 'Optional supplementary page blocks (such as hero sliders or product showcases).',
       },
       blocks: [
         HeroSliderBlock,

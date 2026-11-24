@@ -6,6 +6,7 @@ import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { ComponentGenerator } from '@/components/cms/component-generation'
 import { LexicalNodeRenderer } from '@/components/cms/blocks/rich-text-section'
+import { FaqAccordionClient } from '@/components/cms/blocks/FaqAccordionClient'
 
 export const dynamic = 'force-dynamic'
 
@@ -59,8 +60,11 @@ export default async function CMSPage({ params }: CMSPageProps) {
 
   if (!page) notFound()
 
-  const hasContent = Boolean(page.content?.root?.children && page.content.root.children.length > 0)
-  const hasBlocks = Boolean(page.layout && Array.isArray(page.layout) && page.layout.length > 0)
+  const isFaqPage = page.slug === 'faq'
+  const pageFaqs = (page as any).faqs
+  const hasPageFaqs = Boolean(pageFaqs && Array.isArray(pageFaqs) && pageFaqs.length > 0)
+  const hasContent = Boolean(!isFaqPage && page.content?.root?.children && page.content.root.children.length > 0)
+  const hasBlocks = Boolean(!isFaqPage && page.layout && Array.isArray(page.layout) && page.layout.length > 0)
 
   return (
     <div className="py-8 md:py-14 min-h-[70vh] bg-[var(--color-canvas-bg)]">
@@ -72,7 +76,21 @@ export default async function CMSPage({ params }: CMSPageProps) {
           <span className="text-[var(--color-text-primary)] font-medium line-clamp-1">{page.title}</span>
         </nav>
 
-        {/* 1. Main Page Rich Text Content (Full-width editorial layout directly on canvas, NO floating box) */}
+        {/* 1. Direct FAQ Repeater Section (Cleanly renders when FAQs repeater has items) */}
+        {hasPageFaqs && (
+          <div className="w-full text-left mb-16">
+            <header className="w-full text-left pb-6 border-b border-[var(--color-border-subtle)]">
+              <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)] leading-tight mb-3">
+                {page.title}
+              </h1>
+            </header>
+            <div className="w-full text-left">
+              <FaqAccordionClient faqs={pageFaqs} />
+            </div>
+          </div>
+        )}
+
+        {/* 2. Main Page Rich Text Content (Full-width editorial layout directly on canvas, NO floating box) */}
         {hasContent && (
           <article className="w-full text-left mb-16">
             {/* Page Header (Full-width Left-aligned) */}
@@ -89,7 +107,7 @@ export default async function CMSPage({ params }: CMSPageProps) {
           </article>
         )}
 
-        {/* 2. Optional Supplementary Layout Blocks */}
+        {/* 3. Optional Supplementary Layout Blocks */}
         {hasBlocks && (
           <ComponentGenerator blocks={page.layout as any} />
         )}

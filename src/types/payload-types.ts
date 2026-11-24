@@ -83,7 +83,6 @@ export interface Config {
     reviews: Review;
     'shipping-methods': ShippingMethod;
     pages: Page;
-    faqs: Faq;
     testimonials: Testimonial;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -107,7 +106,6 @@ export interface Config {
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     'shipping-methods': ShippingMethodsSelect<false> | ShippingMethodsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
-    faqs: FaqsSelect<false> | FaqsSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -865,7 +863,23 @@ export interface Page {
     [k: string]: unknown;
   } | null;
   /**
-   * Optional supplementary page blocks (such as newsletter signup, hero sliders, or product showcases).
+   * Add and manage FAQs directly on this page with Title and Description.
+   */
+  faqs?:
+    | {
+        /**
+         * FAQ question or title.
+         */
+        title: string;
+        /**
+         * FAQ answer or description.
+         */
+        description: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional supplementary page blocks (such as hero sliders or product showcases).
    */
   layout?:
     | (
@@ -1374,39 +1388,6 @@ export interface Testimonial {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "faqs".
- */
-export interface Faq {
-  id: number;
-  /**
-   * Customer inquiry question.
-   */
-  question: string;
-  /**
-   * Detailed answer, including care tips or shipping instructions.
-   */
-  answer: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  category?: ('General' | 'Custom Orders' | 'Shipping' | 'Care') | null;
-  displayOrder?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1488,10 +1469,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'pages';
         value: number | Page;
-      } | null)
-    | ({
-        relationTo: 'faqs';
-        value: number | Faq;
       } | null)
     | ({
         relationTo: 'testimonials';
@@ -1925,6 +1902,13 @@ export interface PagesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   content?: T;
+  faqs?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        id?: T;
+      };
   layout?:
     | T
     | {
@@ -2096,18 +2080,6 @@ export interface PagesSelect<T extends boolean = true> {
         metaTitle?: T;
         metaDescription?: T;
       };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "faqs_select".
- */
-export interface FaqsSelect<T extends boolean = true> {
-  question?: T;
-  answer?: T;
-  category?: T;
-  displayOrder?: T;
   updatedAt?: T;
   createdAt?: T;
 }

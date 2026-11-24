@@ -21,7 +21,6 @@ import { Discounts } from './collections/Discounts'
 import { Reviews } from './collections/Reviews'
 import { ShippingMethods } from './collections/ShippingMethods'
 import { Pages } from './collections/Pages'
-import { FAQs } from './collections/FAQs'
 import { Testimonials } from './collections/Testimonials'
 
 // Globals
@@ -59,7 +58,6 @@ export default buildConfig({
     Reviews,
     ShippingMethods,
     Pages,
-    FAQs,
     Testimonials,
   ],
   globals: [
