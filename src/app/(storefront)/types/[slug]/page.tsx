@@ -87,12 +87,11 @@ export default async function ProductTypePage({ params }: ProductTypePageProps) 
     <div className="py-10 md:py-16 max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
       {/* Craft Type Header */}
       <div className="text-center mb-10 md:mb-12">
-        <span className="text-xs font-sans font-medium text-[var(--color-secondary)] block mb-2 uppercase tracking-wider">
-          Craft discipline
-        </span>
-        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)]">
-          {productType.name}
-        </h1>
+        {productType.name && (
+          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)]">
+            {productType.name}
+          </h1>
+        )}
         <div className="w-12 h-[2px] bg-[var(--color-primary)]/40 mx-auto mt-4 mb-4 rounded-full" />
         {productType.description && (
           <p className="text-sm font-sans text-[var(--color-text-secondary)] max-w-xl mx-auto leading-relaxed">
@@ -108,22 +107,28 @@ export default async function ProductTypePage({ params }: ProductTypePageProps) 
           productTypes={productTypes}
           categories={categories}
           activeTypeSlug={slug}
-          labels={storeSettings}
+          labels={storeSettings || undefined}
         />
 
         {/* Right Main Grid */}
         <div className="flex-1">
           {products.length === 0 ? (
             <div className="text-center py-20 bg-white border border-[var(--color-border-subtle)] rounded-2xl p-8">
-              <p className="font-serif text-xl text-[var(--color-text-primary)] mb-2">
-                No items currently available
-              </p>
-              <p className="text-xs text-[var(--color-text-secondary)] mb-6">
-                Dania is currently crafting new pieces in this discipline. Browse our other creations in the meantime.
-              </p>
-              <Link href="/shop" className="btn-primary">
-                Explore all creations
-              </Link>
+              {storeSettings?.labelCatalogNoProducts && (
+                <p className="font-serif text-xl text-[var(--color-text-primary)] mb-2">
+                  {storeSettings.labelCatalogNoProducts}
+                </p>
+              )}
+              {storeSettings?.labelCatalogNoCreationsDescription && (
+                <p className="text-xs text-[var(--color-text-secondary)] mb-6">
+                  {storeSettings.labelCatalogNoCreationsDescription}
+                </p>
+              )}
+              {storeSettings?.labelCatalogClearFilters && (
+                <Link href="/shop" className="btn-primary">
+                  {storeSettings.labelCatalogClearFilters}
+                </Link>
+              )}
             </div>
           ) : (
             <ProductGrid products={products} columns={3} />

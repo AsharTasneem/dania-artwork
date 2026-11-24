@@ -11,13 +11,14 @@ export function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, getSubtotal, getTotalCount } = useCartStore()
   const settings = useStoreSettings()
 
-  const cartHeading = settings?.labelCartHeading || 'Shopping Cart'
-  const cartEmptyHeading = settings?.labelCartEmptyHeading || 'Your Cart is Empty'
-  const cartEmptySubtext =
-    settings?.labelCartEmptySubtext ||
-    'Discover our handmade collections of paintings, crochet plushies, and bouquets.'
-  const cartSubtotal = settings?.labelCartSubtotal || 'Subtotal'
-  const cartCheckout = settings?.labelCartCheckout || 'Proceed to Checkout'
+  const cartHeading = settings?.labelCartHeading
+  const cartEmptyHeading = settings?.labelCartEmptyHeading
+  const cartEmptySubtext = settings?.labelCartEmptySubtext
+  const cartSubtotal = settings?.labelCartSubtotal
+  const cartCheckout = settings?.labelCartCheckout
+  const labelExploreCatalog = settings?.labelExploreProducts
+  const labelViewFullCart = settings?.labelViewFullCart
+  const currency = settings?.currencySymbol || ''
 
   // Prevent body scroll when drawer is open
   useEffect(() => {
@@ -56,9 +57,11 @@ export function CartDrawer() {
           <div className="p-6 border-b border-[var(--color-border-subtle)] flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <ShoppingBag className="w-5 h-5 text-[var(--color-primary)]" />
-              <h3 className="font-serif text-lg sm:text-xl font-normal text-[var(--color-text-primary)]">
-                {cartHeading} ({totalCount})
-              </h3>
+              {cartHeading && (
+                <h3 className="font-serif text-lg sm:text-xl font-normal text-[var(--color-text-primary)]">
+                  {cartHeading} ({totalCount})
+                </h3>
+              )}
             </div>
             <button
               onClick={closeCart}
@@ -74,18 +77,24 @@ export function CartDrawer() {
             {items.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center py-12">
                 <ShoppingBag className="w-12 h-12 text-[var(--color-border-strong)] mb-4" />
-                <p className="font-serif text-lg font-normal text-[var(--color-text-primary)] mb-2">
-                  {cartEmptyHeading}
-                </p>
-                <p className="text-xs text-[var(--color-text-secondary)] mb-6 max-w-xs leading-relaxed">
-                  {cartEmptySubtext}
-                </p>
-                <button
-                  onClick={closeCart}
-                  className="px-6 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-sans font-medium rounded-xl shadow-sm transition-colors cursor-pointer"
-                >
-                  Explore Catalog
-                </button>
+                {cartEmptyHeading && (
+                  <p className="font-serif text-lg font-normal text-[var(--color-text-primary)] mb-2">
+                    {cartEmptyHeading}
+                  </p>
+                )}
+                {cartEmptySubtext && (
+                  <p className="text-xs text-[var(--color-text-secondary)] mb-6 max-w-xs leading-relaxed">
+                    {cartEmptySubtext}
+                  </p>
+                )}
+                {labelExploreCatalog && (
+                  <button
+                    onClick={closeCart}
+                    className="px-6 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-sans font-medium rounded-xl shadow-sm transition-colors cursor-pointer"
+                  >
+                    {labelExploreCatalog}
+                  </button>
+                )}
               </div>
             ) : (
               items.map((item) => {
@@ -96,12 +105,8 @@ export function CartDrawer() {
                   <div key={item.id} className="pt-6 first:pt-0 flex space-x-4">
                     {/* Thumbnail */}
                     <div className="relative w-20 h-20 bg-[var(--color-surface-subtle)] shrink-0 overflow-hidden border border-[var(--color-border-subtle)]">
-                      {item.image ? (
+                      {item.image && (
                         <Image src={item.image} alt={item.title} fill className="object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-[10px] text-stone-400">
-                          Art
-                        </div>
                       )}
                     </div>
 
@@ -119,12 +124,12 @@ export function CartDrawer() {
                           )}
                           {item.customNotes && (
                             <p className="text-[10px] italic text-[var(--color-text-secondary)] mt-1 line-clamp-2">
-                              Note: {item.customNotes}
+                              {item.customNotes}
                             </p>
                           )}
-                          {item.inventoryType === 'made_to_order' && (
+                          {item.inventoryType === 'made_to_order' && settings?.labelStockMadeToOrder && (
                             <span className="text-[9px] uppercase font-semibold text-[var(--color-accent-tan)] tracking-wider block mt-1">
-                              Made-to-Order ({item.prepTimeMinDays || 3}–{item.prepTimeMaxDays || 7} days)
+                              {settings.labelStockMadeToOrder} ({item.prepTimeMinDays || 3}–{item.prepTimeMaxDays || 7} days)
                             </span>
                           )}
                         </div>
@@ -157,7 +162,7 @@ export function CartDrawer() {
                         </div>
 
                         <span className="text-xs font-semibold text-stone-900">
-                          Rs. {(effectivePrice * item.quantity).toLocaleString()}
+                          {currency} {(effectivePrice * item.quantity).toLocaleString()}
                         </span>
                       </div>
                     </div>
@@ -170,36 +175,40 @@ export function CartDrawer() {
           {/* Footer Actions */}
           {items.length > 0 && (
             <div className="p-6 border-t border-[var(--color-border-subtle)] bg-[var(--color-canvas-bg)] space-y-4">
-              {hasMadeToOrder && (
+              {hasMadeToOrder && settings?.labelCartMadeToOrderNotice && (
                 <div className="p-3 bg-[var(--color-surface-subtle)] border border-[var(--color-border-subtle)] rounded-xs text-[10px] text-[var(--color-text-secondary)] leading-relaxed">
-                  Your order contains handcrafted items created upon order. Entire package will ship in 4–7 business days.
+                  {settings.labelCartMadeToOrderNotice}
                 </div>
               )}
 
               <div className="flex items-center justify-between text-xs font-sans">
-                <span className="text-[var(--color-text-secondary)]">{cartSubtotal}</span>
+                {cartSubtotal && <span className="text-[var(--color-text-secondary)]">{cartSubtotal}</span>}
                 <span className="font-serif text-lg font-bold text-[var(--color-text-primary)]">
-                  Rs. {subtotal.toLocaleString()}
+                  {currency} {subtotal.toLocaleString()}
                 </span>
               </div>
 
               <div className="flex flex-col gap-2 pt-2">
-                <Link
-                  href="/checkout"
-                  onClick={closeCart}
-                  className="w-full py-3.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-sans font-medium rounded-xl text-center flex items-center justify-center gap-2 shadow-sm transition-colors"
-                >
-                  <span>{cartCheckout}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+                {cartCheckout && (
+                  <Link
+                    href="/checkout"
+                    onClick={closeCart}
+                    className="w-full py-3.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-sans font-medium rounded-xl text-center flex items-center justify-center gap-2 shadow-sm transition-colors"
+                  >
+                    <span>{cartCheckout}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                )}
 
-                <Link
-                  href="/cart"
-                  onClick={closeCart}
-                  className="w-full py-2.5 border border-[var(--color-border-strong)] hover:bg-white text-[var(--color-text-primary)] text-xs uppercase font-sans font-medium tracking-widest text-center transition-colors"
-                >
-                  View Full Cart
-                </Link>
+                {labelViewFullCart && (
+                  <Link
+                    href="/cart"
+                    onClick={closeCart}
+                    className="w-full py-2.5 border border-[var(--color-border-strong)] hover:bg-white text-[var(--color-text-primary)] text-xs uppercase font-sans font-medium tracking-widest text-center transition-colors"
+                  >
+                    {labelViewFullCart}
+                  </Link>
+                )}
               </div>
             </div>
           )}

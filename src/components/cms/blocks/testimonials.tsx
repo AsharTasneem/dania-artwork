@@ -32,9 +32,11 @@ export function TestimonialsSection({ data }: TestimonialsProps) {
               {data.subtitle}
             </span>
           )}
-          <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)]">
-            {data.title || 'WHAT OUR COLLECTORS SAY'}
-          </h2>
+          {data.title && (
+            <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)]">
+              {data.title}
+            </h2>
+          )}
           <div className="w-12 h-[1.5px] bg-[var(--color-accent-tan)] mx-auto mt-4" />
         </div>
 

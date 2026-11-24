@@ -1333,6 +1333,36 @@ export interface Page {
              * Studio workshop location (e.g. Lahore, Punjab, Pakistan).
              */
             location?: string | null;
+            directInquiriesHeading?: string | null;
+            callHeading?: string | null;
+            callSubtext?: string | null;
+            emailHeading?: string | null;
+            emailSubtext?: string | null;
+            hoursHeading?: string | null;
+            hoursSubtext?: string | null;
+            locationHeading?: string | null;
+            locationSubtext?: string | null;
+            whatsappButtonLabel?: string | null;
+            formHeading?: string | null;
+            nameLabel?: string | null;
+            namePlaceholder?: string | null;
+            emailLabel?: string | null;
+            emailPlaceholder?: string | null;
+            phoneLabel?: string | null;
+            phonePlaceholder?: string | null;
+            topicLabel?: string | null;
+            topics?:
+              | {
+                  label: string;
+                  value: string;
+                  id?: string | null;
+                }[]
+              | null;
+            messageLabel?: string | null;
+            messagePlaceholder?: string | null;
+            submitButtonLabel?: string | null;
+            successTitle?: string | null;
+            successMessage?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'contactSection';
@@ -2061,6 +2091,36 @@ export interface PagesSelect<T extends boolean = true> {
               whatsappNumber?: T;
               hours?: T;
               location?: T;
+              directInquiriesHeading?: T;
+              callHeading?: T;
+              callSubtext?: T;
+              emailHeading?: T;
+              emailSubtext?: T;
+              hoursHeading?: T;
+              hoursSubtext?: T;
+              locationHeading?: T;
+              locationSubtext?: T;
+              whatsappButtonLabel?: T;
+              formHeading?: T;
+              nameLabel?: T;
+              namePlaceholder?: T;
+              emailLabel?: T;
+              emailPlaceholder?: T;
+              phoneLabel?: T;
+              phonePlaceholder?: T;
+              topicLabel?: T;
+              topics?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              messageLabel?: T;
+              messagePlaceholder?: T;
+              submitButtonLabel?: T;
+              successTitle?: T;
+              successMessage?: T;
               id?: T;
               blockName?: T;
             };
@@ -2697,8 +2757,50 @@ export interface Footer {
     pinterestUrl?: string | null;
     facebookUrl?: string | null;
     youtubeUrl?: string | null;
+    socialDescription?: string | null;
   };
   copyrightText?: string | null;
+  legalLinks?:
+    | {
+        /**
+         * Display label for the link or CTA button.
+         */
+        label?: string | null;
+        /**
+         * Choose whether this links to an internal store item or an external web address.
+         */
+        linkType?: ('internal' | 'custom') | null;
+        /**
+         * Select any internal page, category, product type, or product.
+         */
+        internalDoc?:
+          | ({
+              relationTo: 'pages';
+              value: number | Page;
+            } | null)
+          | ({
+              relationTo: 'categories';
+              value: number | Category;
+            } | null)
+          | ({
+              relationTo: 'product-types';
+              value: number | ProductType;
+            } | null)
+          | ({
+              relationTo: 'products';
+              value: number | Product;
+            } | null);
+        /**
+         * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+         */
+        url?: string | null;
+        /**
+         * Open link in a new browser tab
+         */
+        newTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2818,12 +2920,17 @@ export interface StoreSetting {
   enableWhatsAppSupport?: boolean | null;
   whatsAppNumber?: string | null;
   /**
-   * Heading displayed above the long story description on product detail pages.
+   * Template for customer WhatsApp confirmation link ({orderNumber} will be replaced automatically).
    */
+  whatsappOrderTemplate?: string | null;
+  bankName?: string | null;
+  accountTitle?: string | null;
+  accountNumber?: string | null;
+  raastId?: string | null;
+  bankTransferInstructions?: string | null;
+  bankTransferReceiptNotice?: string | null;
+  codNotice?: string | null;
   labelProductStoryHeading?: string | null;
-  /**
-   * Heading displayed above the dimensions/material table on product pages.
-   */
   labelArtisanalSpecsHeading?: string | null;
   labelTrustHandmade?: string | null;
   labelTrustDelivery?: string | null;
@@ -2832,26 +2939,94 @@ export interface StoreSetting {
   labelAddToCart?: string | null;
   labelSelectOption?: string | null;
   labelSoldOut?: string | null;
+  labelCustomNotesPrompt?: string | null;
+  placeholderCustomNotes?: string | null;
   labelBadgeNew?: string | null;
   labelBadgeFeatured?: string | null;
   labelBadgeSale?: string | null;
   labelStockReadyToShip?: string | null;
   labelStockMadeToOrder?: string | null;
   labelStockUnitsAvailable?: string | null;
-  labelSearchPlaceholder?: string | null;
-  labelSearchResultsCount?: string | null;
-  labelSearchViewAll?: string | null;
-  labelCartButton?: string | null;
+  labelFullName?: string | null;
+  placeholderFullName?: string | null;
+  labelEmail?: string | null;
+  placeholderEmail?: string | null;
+  labelPhone?: string | null;
+  placeholderPhone?: string | null;
+  labelStreetAddress?: string | null;
+  placeholderStreetAddress?: string | null;
+  labelApartment?: string | null;
+  placeholderApartment?: string | null;
+  labelCity?: string | null;
+  placeholderCity?: string | null;
+  labelProvince?: string | null;
+  labelPostalCode?: string | null;
+  placeholderPostalCode?: string | null;
+  labelCountry?: string | null;
+  labelWhatsappUpdates?: string | null;
+  labelOrderNotes?: string | null;
+  placeholderOrderNotes?: string | null;
+  labelCouponCode?: string | null;
+  placeholderCouponCode?: string | null;
+  labelApplyCoupon?: string | null;
+  labelOrderSummary?: string | null;
+  labelItemsSubtotal?: string | null;
+  labelEstimatedShipping?: string | null;
+  labelCalculatedAtCheckout?: string | null;
+  labelCourierShipping?: string | null;
+  labelDiscount?: string | null;
+  labelTotalPayable?: string | null;
+  labelTotalEstimated?: string | null;
+  labelFreeShipping?: string | null;
+  labelProceedToCheckout?: string | null;
+  labelPlaceOrder?: string | null;
+  labelProcessingOrder?: string | null;
+  labelBackToCart?: string | null;
+  labelClearEntireCart?: string | null;
+  labelContinueBrowsing?: string | null;
+  labelExploreProducts?: string | null;
+  labelViewFullCart?: string | null;
+  labelAuthenticBadge?: string | null;
+  labelCartMadeToOrderNotice?: string | null;
+  labelCodTitle?: string | null;
+  labelCodDescription?: string | null;
+  labelBankTransferTitle?: string | null;
+  labelBankTransferDescription?: string | null;
+  labelSafepayTitle?: string | null;
+  labelSafepayDescription?: string | null;
+  labelStripeTitle?: string | null;
+  labelStripeDescription?: string | null;
+  labelStandardShippingTitle?: string | null;
+  labelStandardShippingSubtitle?: string | null;
+  labelExpressShippingTitle?: string | null;
+  labelExpressShippingSubtitle?: string | null;
+  labelOrderSuccessBadge?: string | null;
+  labelOrderSuccessTitle?: string | null;
+  labelOrderSuccessNotice?: string | null;
+  labelDeliveryDetails?: string | null;
+  labelItemsInOrder?: string | null;
+  labelWhatsAppSupport?: string | null;
+  labelContinueShopping?: string | null;
   labelCartHeading?: string | null;
   labelCartEmptyHeading?: string | null;
   labelCartEmptySubtext?: string | null;
-  labelCartSubtotal?: string | null;
-  labelCartCheckout?: string | null;
+  labelNotFoundBadge?: string | null;
+  labelNotFoundHeading?: string | null;
+  labelNotFoundDescription?: string | null;
+  labelNotFoundHomeButton?: string | null;
+  labelNotFoundShopButton?: string | null;
   labelCatalogDisciplines?: string | null;
   labelCatalogCategories?: string | null;
   labelCatalogAllCreations?: string | null;
   labelCatalogNoProducts?: string | null;
   labelCatalogClearFilters?: string | null;
+  labelCatalogNoCreationsDescription?: string | null;
+  labelSearchPlaceholder?: string | null;
+  labelSearchResultsCount?: string | null;
+  labelSearchViewAll?: string | null;
+  labelCartButton?: string | null;
+  labelBreadcrumbHome?: string | null;
+  labelBreadcrumbShop?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -3139,8 +3314,19 @@ export interface FooterSelect<T extends boolean = true> {
         pinterestUrl?: T;
         facebookUrl?: T;
         youtubeUrl?: T;
+        socialDescription?: T;
       };
   copyrightText?: T;
+  legalLinks?:
+    | T
+    | {
+        label?: T;
+        linkType?: T;
+        internalDoc?: T;
+        url?: T;
+        newTab?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -3187,6 +3373,14 @@ export interface StoreSettingsSelect<T extends boolean = true> {
   supportPhone?: T;
   enableWhatsAppSupport?: T;
   whatsAppNumber?: T;
+  whatsappOrderTemplate?: T;
+  bankName?: T;
+  accountTitle?: T;
+  accountNumber?: T;
+  raastId?: T;
+  bankTransferInstructions?: T;
+  bankTransferReceiptNotice?: T;
+  codNotice?: T;
   labelProductStoryHeading?: T;
   labelArtisanalSpecsHeading?: T;
   labelTrustHandmade?: T;
@@ -3196,26 +3390,94 @@ export interface StoreSettingsSelect<T extends boolean = true> {
   labelAddToCart?: T;
   labelSelectOption?: T;
   labelSoldOut?: T;
+  labelCustomNotesPrompt?: T;
+  placeholderCustomNotes?: T;
   labelBadgeNew?: T;
   labelBadgeFeatured?: T;
   labelBadgeSale?: T;
   labelStockReadyToShip?: T;
   labelStockMadeToOrder?: T;
   labelStockUnitsAvailable?: T;
-  labelSearchPlaceholder?: T;
-  labelSearchResultsCount?: T;
-  labelSearchViewAll?: T;
-  labelCartButton?: T;
+  labelFullName?: T;
+  placeholderFullName?: T;
+  labelEmail?: T;
+  placeholderEmail?: T;
+  labelPhone?: T;
+  placeholderPhone?: T;
+  labelStreetAddress?: T;
+  placeholderStreetAddress?: T;
+  labelApartment?: T;
+  placeholderApartment?: T;
+  labelCity?: T;
+  placeholderCity?: T;
+  labelProvince?: T;
+  labelPostalCode?: T;
+  placeholderPostalCode?: T;
+  labelCountry?: T;
+  labelWhatsappUpdates?: T;
+  labelOrderNotes?: T;
+  placeholderOrderNotes?: T;
+  labelCouponCode?: T;
+  placeholderCouponCode?: T;
+  labelApplyCoupon?: T;
+  labelOrderSummary?: T;
+  labelItemsSubtotal?: T;
+  labelEstimatedShipping?: T;
+  labelCalculatedAtCheckout?: T;
+  labelCourierShipping?: T;
+  labelDiscount?: T;
+  labelTotalPayable?: T;
+  labelTotalEstimated?: T;
+  labelFreeShipping?: T;
+  labelProceedToCheckout?: T;
+  labelPlaceOrder?: T;
+  labelProcessingOrder?: T;
+  labelBackToCart?: T;
+  labelClearEntireCart?: T;
+  labelContinueBrowsing?: T;
+  labelExploreProducts?: T;
+  labelViewFullCart?: T;
+  labelAuthenticBadge?: T;
+  labelCartMadeToOrderNotice?: T;
+  labelCodTitle?: T;
+  labelCodDescription?: T;
+  labelBankTransferTitle?: T;
+  labelBankTransferDescription?: T;
+  labelSafepayTitle?: T;
+  labelSafepayDescription?: T;
+  labelStripeTitle?: T;
+  labelStripeDescription?: T;
+  labelStandardShippingTitle?: T;
+  labelStandardShippingSubtitle?: T;
+  labelExpressShippingTitle?: T;
+  labelExpressShippingSubtitle?: T;
+  labelOrderSuccessBadge?: T;
+  labelOrderSuccessTitle?: T;
+  labelOrderSuccessNotice?: T;
+  labelDeliveryDetails?: T;
+  labelItemsInOrder?: T;
+  labelWhatsAppSupport?: T;
+  labelContinueShopping?: T;
   labelCartHeading?: T;
   labelCartEmptyHeading?: T;
   labelCartEmptySubtext?: T;
-  labelCartSubtotal?: T;
-  labelCartCheckout?: T;
+  labelNotFoundBadge?: T;
+  labelNotFoundHeading?: T;
+  labelNotFoundDescription?: T;
+  labelNotFoundHomeButton?: T;
+  labelNotFoundShopButton?: T;
   labelCatalogDisciplines?: T;
   labelCatalogCategories?: T;
   labelCatalogAllCreations?: T;
   labelCatalogNoProducts?: T;
   labelCatalogClearFilters?: T;
+  labelCatalogNoCreationsDescription?: T;
+  labelSearchPlaceholder?: T;
+  labelSearchResultsCount?: T;
+  labelSearchViewAll?: T;
+  labelCartButton?: T;
+  labelBreadcrumbHome?: T;
+  labelBreadcrumbShop?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

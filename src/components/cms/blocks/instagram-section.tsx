@@ -57,14 +57,14 @@ export function InstagramCommunity({ data }: InstagramSectionProps) {
             return (
               <a
                 key={index}
-                href={item.postUrl || data.instagramUrl || 'https://instagram.com'}
+                href={item.postUrl || data.instagramUrl || '#'}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group relative aspect-square w-full overflow-hidden bg-stone-100 block"
               >
                 <Image
                   src={imageUrl}
-                  alt={item.image?.alt || 'Community lifestyle photo'}
+                  alt={item.image?.alt || ''}
                   fill
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
                   className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-108"

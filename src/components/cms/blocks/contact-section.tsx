@@ -13,6 +13,30 @@ interface ContactSectionProps {
     whatsappNumber?: string | null
     hours?: string | null
     location?: string | null
+    directInquiriesHeading?: string | null
+    callHeading?: string | null
+    callSubtext?: string | null
+    emailHeading?: string | null
+    emailSubtext?: string | null
+    hoursHeading?: string | null
+    hoursSubtext?: string | null
+    locationHeading?: string | null
+    locationSubtext?: string | null
+    whatsappButtonLabel?: string | null
+    formHeading?: string | null
+    nameLabel?: string | null
+    namePlaceholder?: string | null
+    emailLabel?: string | null
+    emailPlaceholder?: string | null
+    phoneLabel?: string | null
+    phonePlaceholder?: string | null
+    topicLabel?: string | null
+    topics?: Array<{ label: string; value: string }> | null
+    messageLabel?: string | null
+    messagePlaceholder?: string | null
+    submitButtonLabel?: string | null
+    successTitle?: string | null
+    successMessage?: string | null
   }
 }
 
@@ -32,6 +56,10 @@ export function ContactSection({ data }: ContactSectionProps) {
   const whatsappNumber = data?.whatsappNumber?.replace(/[^0-9]/g, '') || data?.phone?.replace(/[^0-9]/g, '')
   const hours = data?.hours
   const location = data?.location
+
+  const topics = data?.topics && Array.isArray(data.topics) && data.topics.length > 0
+    ? data.topics
+    : []
 
   return (
     <section className="py-8 md:py-14 max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
@@ -60,9 +88,11 @@ export function ContactSection({ data }: ContactSectionProps) {
         {/* Left Column: Direct Studio Information */}
         <div className="space-y-6">
           <div className="bg-white border border-[var(--color-border-subtle)] rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xs">
-            <h3 className="font-serif text-lg text-[var(--color-text-primary)] font-normal border-b border-[var(--color-border-subtle)] pb-4">
-              Direct inquiries & WhatsApp
-            </h3>
+            {data?.directInquiriesHeading && (
+              <h3 className="font-serif text-lg text-[var(--color-text-primary)] font-normal border-b border-[var(--color-border-subtle)] pb-4">
+                {data.directInquiriesHeading}
+              </h3>
+            )}
 
             <div className="space-y-6 text-xs font-sans">
               {phone && (
@@ -71,9 +101,11 @@ export function ContactSection({ data }: ContactSectionProps) {
                     <Phone className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-stone-900 uppercase tracking-wider text-[11px]">
-                      Direct Call & WhatsApp
-                    </h4>
+                    {data?.callHeading && (
+                      <h4 className="font-semibold text-stone-900 uppercase tracking-wider text-[11px]">
+                        {data.callHeading}
+                      </h4>
+                    )}
                     <a
                       href={`https://wa.me/${whatsappNumber}`}
                       target="_blank"
@@ -82,7 +114,9 @@ export function ContactSection({ data }: ContactSectionProps) {
                     >
                       {phone}
                     </a>
-                    <span className="text-[10px] text-stone-500 block">Fastest response for custom orders</span>
+                    {data?.callSubtext && (
+                      <span className="text-[10px] text-stone-500 block">{data.callSubtext}</span>
+                    )}
                   </div>
                 </div>
               )}
@@ -93,16 +127,20 @@ export function ContactSection({ data }: ContactSectionProps) {
                     <Mail className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-stone-900 uppercase tracking-wider text-[11px]">
-                      Studio Email
-                    </h4>
+                    {data?.emailHeading && (
+                      <h4 className="font-semibold text-stone-900 uppercase tracking-wider text-[11px]">
+                        {data.emailHeading}
+                      </h4>
+                    )}
                     <a
                       href={`mailto:${email}`}
                       className="text-stone-700 hover:text-[var(--color-accent-tan)] transition-colors block mt-1"
                     >
                       {email}
                     </a>
-                    <span className="text-[10px] text-stone-500 block">For corporate gifts and wholesale inquiries</span>
+                    {data?.emailSubtext && (
+                      <span className="text-[10px] text-stone-500 block">{data.emailSubtext}</span>
+                    )}
                   </div>
                 </div>
               )}
@@ -113,11 +151,15 @@ export function ContactSection({ data }: ContactSectionProps) {
                     <Clock className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-stone-900 uppercase tracking-wider text-[11px]">
-                      Studio Hours
-                    </h4>
+                    {data?.hoursHeading && (
+                      <h4 className="font-semibold text-stone-900 uppercase tracking-wider text-[11px]">
+                        {data.hoursHeading}
+                      </h4>
+                    )}
                     <p className="text-stone-700 mt-1">{hours}</p>
-                    <span className="text-[10px] text-stone-500 block">Online orders accepted 24/7</span>
+                    {data?.hoursSubtext && (
+                      <span className="text-[10px] text-stone-500 block">{data.hoursSubtext}</span>
+                    )}
                   </div>
                 </div>
               )}
@@ -128,17 +170,21 @@ export function ContactSection({ data }: ContactSectionProps) {
                     <MapPin className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-stone-900 uppercase tracking-wider text-[11px]">
-                      Artisan Workshop
-                    </h4>
+                    {data?.locationHeading && (
+                      <h4 className="font-semibold text-stone-900 uppercase tracking-wider text-[11px]">
+                        {data.locationHeading}
+                      </h4>
+                    )}
                     <p className="text-stone-700 mt-1">{location}</p>
-                    <span className="text-[10px] text-stone-500 block">Nationwide and international shipping</span>
+                    {data?.locationSubtext && (
+                      <span className="text-[10px] text-stone-500 block">{data.locationSubtext}</span>
+                    )}
                   </div>
                 </div>
               )}
             </div>
 
-            {whatsappNumber && (
+            {whatsappNumber && data?.whatsappButtonLabel && (
               <div className="pt-4 border-t border-[var(--color-border-subtle)]">
                 <a
                   href={`https://wa.me/${whatsappNumber}`}
@@ -147,7 +193,7 @@ export function ContactSection({ data }: ContactSectionProps) {
                   className="w-full py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs uppercase font-sans font-semibold tracking-widest text-center flex items-center justify-center space-x-2 shadow-sm transition-colors"
                 >
                   <MessageSquare className="w-4 h-4" />
-                  <span>Start WhatsApp Conversation</span>
+                  <span>{data.whatsappButtonLabel}</span>
                 </a>
               </div>
             )}
@@ -156,88 +202,105 @@ export function ContactSection({ data }: ContactSectionProps) {
 
         {/* Right Column: Send Message Form */}
         <div className="bg-white border border-[var(--color-border-subtle)] rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xs">
-          <h3 className="font-serif text-lg text-[var(--color-text-primary)] font-normal border-b border-[var(--color-border-subtle)] pb-4">
-            Send an inquiry
-          </h3>
+          {data?.formHeading && (
+            <h3 className="font-serif text-lg text-[var(--color-text-primary)] font-normal border-b border-[var(--color-border-subtle)] pb-4">
+              {data.formHeading}
+            </h3>
+          )}
 
           {submitted ? (
             <div className="p-6 bg-emerald-50 border border-emerald-200 text-center space-y-3 rounded-xs">
               <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
-              <h4 className="font-serif text-lg text-emerald-900">Message Received</h4>
-              <p className="text-xs text-emerald-800">
-                Thank you for reaching out! Our studio team will review your inquiry and respond promptly.
-              </p>
+              {data?.successTitle && (
+                <h4 className="font-serif text-lg text-emerald-900">{data.successTitle}</h4>
+              )}
+              {data?.successMessage && (
+                <p className="text-xs text-emerald-800">{data.successMessage}</p>
+              )}
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4 text-xs font-sans">
               <div>
-                <label className="block text-[var(--color-text-secondary)] mb-1 font-medium">
-                  Your Name <span className="text-red-500">*</span>
-                </label>
+                {data?.nameLabel && (
+                  <label className="block text-[var(--color-text-secondary)] mb-1 font-medium">
+                    {data.nameLabel} <span className="text-red-500">*</span>
+                  </label>
+                )}
                 <input
                   type="text"
                   required
-                  placeholder="Full Name"
+                  placeholder={data?.namePlaceholder || undefined}
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
                 />
               </div>
 
               <div>
-                <label className="block text-[var(--color-text-secondary)] mb-1 font-medium">
-                  Email Address <span className="text-red-500">*</span>
-                </label>
+                {data?.emailLabel && (
+                  <label className="block text-[var(--color-text-secondary)] mb-1 font-medium">
+                    {data.emailLabel} <span className="text-red-500">*</span>
+                  </label>
+                )}
                 <input
                   type="email"
                   required
-                  placeholder="name@example.com"
+                  placeholder={data?.emailPlaceholder || undefined}
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
                 />
               </div>
 
               <div>
-                <label className="block text-[var(--color-text-secondary)] mb-1 font-medium">
-                  Contact Phone / WhatsApp
-                </label>
+                {data?.phoneLabel && (
+                  <label className="block text-[var(--color-text-secondary)] mb-1 font-medium">
+                    {data.phoneLabel}
+                  </label>
+                )}
                 <input
                   type="tel"
-                  placeholder="+92 300 1234567"
+                  placeholder={data?.phonePlaceholder || undefined}
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
                 />
               </div>
 
-              <div>
-                <label className="block text-[var(--color-text-secondary)] mb-1 font-medium">
-                  Topic of Inquiry
-                </label>
-                <select className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]">
-                  <option value="custom">Custom Painting or Commission</option>
-                  <option value="crochet">Crochet or Fiber Art Order</option>
-                  <option value="pipe_cleaner">Pipe Cleaner Flowers</option>
-                  <option value="existing">Question About an Existing Order</option>
-                  <option value="bulk">Bulk / Corporate Gifting</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
+              {topics.length > 0 && (
+                <div>
+                  {data?.topicLabel && (
+                    <label className="block text-[var(--color-text-secondary)] mb-1 font-medium">
+                      {data.topicLabel}
+                    </label>
+                  )}
+                  <select className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]">
+                    {topics.map((top, idx) => (
+                      <option key={idx} value={top.value}>
+                        {top.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div>
-                <label className="block text-[var(--color-text-secondary)] mb-1 font-medium">
-                  Message & Dimensions <span className="text-red-500">*</span>
-                </label>
+                {data?.messageLabel && (
+                  <label className="block text-[var(--color-text-secondary)] mb-1 font-medium">
+                    {data.messageLabel} <span className="text-red-500">*</span>
+                  </label>
+                )}
                 <textarea
                   required
                   rows={5}
-                  placeholder="Tell us about the craft, desired color tones, canvas size, or delivery target date..."
+                  placeholder={data?.messagePlaceholder || undefined}
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
                 />
               </div>
 
-              <button
-                type="submit"
-                className="w-full py-4 bg-[var(--color-accent-charcoal)] hover:bg-[var(--color-accent-charcoal-hover)] text-white text-xs uppercase font-sans font-semibold tracking-[0.2em] flex items-center justify-center space-x-2 shadow-sm transition-colors cursor-pointer"
-              >
-                <Send className="w-3.5 h-3.5" />
-                <span>Send Studio Message</span>
-              </button>
+              {data?.submitButtonLabel && (
+                <button
+                  type="submit"
+                  className="w-full py-4 bg-[var(--color-accent-charcoal)] hover:bg-[var(--color-accent-charcoal-hover)] text-white text-xs uppercase font-sans font-semibold tracking-[0.2em] flex items-center justify-center space-x-2 shadow-sm transition-colors cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{data.submitButtonLabel}</span>
+                </button>
+              )}
             </form>
           )}
         </div>

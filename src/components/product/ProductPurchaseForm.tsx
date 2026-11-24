@@ -54,13 +54,14 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
   const addItem = useCartStore((state) => state.addItem)
   const settings = useStoreSettings()
 
-  const labelAddToCart = settings?.labelAddToCart || 'Add to cart'
-  const labelSoldOut = settings?.labelSoldOut || 'Sold out'
-  const labelReadyToShip = settings?.labelStockReadyToShip || 'Ready to ship'
-  const labelUnitsAvailable = settings?.labelStockUnitsAvailable || 'available in studio stock'
-  const labelMadeToOrder = settings?.labelStockMadeToOrder || 'Made to order'
-  const labelSelectOption = (settings as any)?.labelSelectOption || 'Select option'
-  const labelSale = settings?.labelBadgeSale || 'Sale'
+  const currency = settings?.currencySymbol || ''
+  const labelAddToCart = settings?.labelAddToCart
+  const labelSoldOut = settings?.labelSoldOut
+  const labelReadyToShip = settings?.labelStockReadyToShip
+  const labelUnitsAvailable = settings?.labelStockUnitsAvailable
+  const labelMadeToOrder = settings?.labelStockMadeToOrder
+  const labelSelectOption = (settings as any)?.labelSelectOption
+  const labelSale = settings?.labelBadgeSale
 
   const isMadeToOrder = product.inventoryType === 'made_to_order'
 
@@ -116,18 +117,20 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
         {hasDiscount ? (
           <>
             <span className="font-serif text-3xl font-medium text-[var(--color-secondary)]">
-              Rs. {activePrice.toLocaleString()}
+              {currency} {activePrice.toLocaleString()}
             </span>
             <span className="text-base line-through text-stone-400 font-sans">
-              Rs. {(product.price || 0).toLocaleString()}
+              {currency} {(product.price || 0).toLocaleString()}
             </span>
-            <span className="px-2.5 py-0.5 text-xs font-sans font-medium bg-[var(--color-secondary)] text-white rounded-full">
-              {labelSale}
-            </span>
+            {labelSale && (
+              <span className="px-2.5 py-0.5 text-xs font-sans font-medium bg-[var(--color-secondary)] text-white rounded-full">
+                {labelSale}
+              </span>
+            )}
           </>
         ) : (
           <span className="font-serif text-3xl font-medium text-[var(--color-primary)]">
-            Rs. {activePrice.toLocaleString()}
+            {currency} {activePrice.toLocaleString()}
           </span>
         )}
       </div>
@@ -146,23 +149,25 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
           <div className="flex items-start space-x-3 text-xs text-[var(--color-text-secondary)]">
             <Clock className="w-4 h-4 text-[var(--color-secondary)] shrink-0 mt-0.5" />
             <div>
-              <span className="font-semibold text-[var(--color-text-primary)] block">
-                {labelMadeToOrder}
-              </span>
+              {labelMadeToOrder && (
+                <span className="font-semibold text-[var(--color-text-primary)] block">
+                  {labelMadeToOrder}
+                </span>
+              )}
               <p className="mt-0.5 leading-relaxed">
-                Crafted individually for you. Estimated studio preparation: <strong>{product.prepTimeMinDays || 3}–{product.prepTimeMaxDays || 7} business days</strong> before dispatch.
+                {product.prepTimeMinDays || 3}–{product.prepTimeMaxDays || 7} business days
               </p>
             </div>
           </div>
         ) : isOutOfStock ? (
           <div className="flex items-center space-x-2 text-xs text-rose-700 font-semibold">
-            <span>{labelSoldOut} (Original artisanal piece)</span>
+            {labelSoldOut && <span>{labelSoldOut}</span>}
           </div>
         ) : (
           <div className="flex items-center space-x-2 text-xs text-stone-700">
             <Sparkles className="w-4 h-4 text-[#687A52]" />
             <span className="font-medium">
-              {labelReadyToShip} &bull; {activeStock} {labelUnitsAvailable}
+              {labelReadyToShip} {labelUnitsAvailable ? `• ${activeStock} ${labelUnitsAvailable}` : ''}
             </span>
           </div>
         )}
@@ -172,9 +177,11 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
       {hasVariants && (
         <div className="space-y-3 pt-1">
           <div className="flex items-center justify-between text-xs font-sans">
-            <span className="font-semibold text-[var(--color-text-primary)]">
-              {labelSelectOption}
-            </span>
+            {labelSelectOption && (
+              <span className="font-semibold text-[var(--color-text-primary)]">
+                {labelSelectOption}
+              </span>
+            )}
             {selectedVariant && (
               <span className="text-[var(--color-text-secondary)] font-medium">
                 {selectedVariant.title}
@@ -205,9 +212,9 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
                 >
                   <span>{v.title}</span>
                   <span className={`text-[11px] ${isSelected ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]'}`}>
-                    &bull; Rs. {vPrice.toLocaleString()}
+                    &bull; {currency} {vPrice.toLocaleString()}
                   </span>
-                  {isVariantOutOfStock && (
+                  {isVariantOutOfStock && labelSoldOut && (
                     <span className="text-[10px] text-rose-500 font-normal">({labelSoldOut})</span>
                   )}
                 </button>
@@ -220,14 +227,16 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
       {/* Customization Notes Form (If Enabled) */}
       {product.allowCustomNotes && (
         <div className="space-y-2">
-          <label className="block text-xs font-sans font-semibold text-[var(--color-text-primary)]">
-            {product.customNotesPrompt || 'Personalization / custom notes'}
-          </label>
+          {(product.customNotesPrompt || settings?.labelCustomNotesPrompt) && (
+            <label className="block text-xs font-sans font-semibold text-[var(--color-text-primary)]">
+              {product.customNotesPrompt || settings?.labelCustomNotesPrompt}
+            </label>
+          )}
           <div className="relative">
             <textarea
               value={customNotes}
               onChange={(e) => setCustomNotes(e.target.value.slice(0, maxChars))}
-              placeholder="e.g. Inscribe 'With love, Dania' or specify custom bouquet wrap color."
+              placeholder={settings?.placeholderCustomNotes || undefined}
               rows={3}
               className="w-full p-3.5 bg-white border border-[var(--color-border-subtle)] rounded-xl text-xs text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)] focus:outline-hidden focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] leading-relaxed transition-all"
             />

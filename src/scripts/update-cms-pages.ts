@@ -56,7 +56,7 @@ async function updateCmsContent() {
   const payload = await getPayload({ config: configPromise })
 
   // 1. Seed FAQs if empty
-  const faqsCount = await payload.count({ collection: 'faqs' })
+  const faqsCount = await payload.count({ collection: 'faqs' as any })
   if (faqsCount.totalDocs === 0) {
     console.log('Seeding FAQs into Payload CMS...')
     const faqs = [
@@ -114,7 +114,7 @@ async function updateCmsContent() {
 
     for (const f of faqs) {
       await payload.create({
-        collection: 'faqs',
+        collection: 'faqs' as any,
         data: f as any,
       })
     }

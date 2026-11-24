@@ -4,8 +4,9 @@ import React, { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { CheckCircle2, Lock, ArrowLeft, Loader2, Tag, ShieldCheck } from 'lucide-react'
+import { Lock, ArrowLeft, Loader2, Tag, ShieldCheck } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
+import { useStoreSettings } from '@/providers/StoreSettingsProvider'
 
 const PAKISTAN_PROVINCES = [
   'Punjab',
@@ -20,6 +21,9 @@ const PAKISTAN_PROVINCES = [
 export default function CheckoutPage() {
   const router = useRouter()
   const { items, getSubtotal, clearCart } = useCartStore()
+  const settings = useStoreSettings()
+
+  const currency = settings?.currencySymbol || ''
 
   // Form states
   const [formData, setFormData] = useState({
@@ -59,18 +63,24 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <div className="py-24 max-w-[var(--max-content-width)] mx-auto px-4 text-center">
-        <h1 className="font-serif text-3xl font-normal text-[var(--color-text-primary)] mb-3">
-          Your Cart is Empty
-        </h1>
-        <p className="text-xs text-[var(--color-text-secondary)] mb-8">
-          Please add items to your cart before proceeding to checkout.
-        </p>
-        <Link
-          href="/shop"
-          className="px-8 py-3.5 bg-[var(--color-accent-tan)] text-white text-xs uppercase font-sans font-semibold tracking-widest inline-block"
-        >
-          Return to Shop
-        </Link>
+        {settings?.labelCartEmptyHeading && (
+          <h1 className="font-serif text-3xl font-normal text-[var(--color-text-primary)] mb-3">
+            {settings.labelCartEmptyHeading}
+          </h1>
+        )}
+        {settings?.labelCartEmptySubtext && (
+          <p className="text-xs text-[var(--color-text-secondary)] mb-8">
+            {settings.labelCartEmptySubtext}
+          </p>
+        )}
+        {settings?.labelExploreProducts && (
+          <Link
+            href="/shop"
+            className="px-8 py-3.5 bg-[var(--color-accent-tan)] text-white text-xs uppercase font-sans font-semibold tracking-widest inline-block"
+          >
+            {settings.labelExploreProducts}
+          </Link>
+        )}
       </div>
     )
   }
@@ -99,10 +109,10 @@ export default function CheckoutPage() {
       } else {
         setDiscountAmount(0)
         setAppliedCoupon(null)
-        setCouponMessage({ text: data.message || 'Invalid coupon code', isError: true })
+        setCouponMessage({ text: data.message, isError: true })
       }
     } catch {
-      setCouponMessage({ text: 'Unable to validate coupon. Please try again.', isError: true })
+      setCouponMessage({ text: '', isError: true })
     } finally {
       setCouponLoading(false)
     }
@@ -114,12 +124,12 @@ export default function CheckoutPage() {
     setSubmitError(null)
 
     if (!formData.fullName.trim() || !formData.phone.trim()) {
-      setSubmitError('Please provide your full name and reachable contact phone number.')
+      setSubmitError('Please complete required fields.')
       return
     }
 
     if (!formData.street.trim() || !formData.city.trim()) {
-      setSubmitError('Please provide a complete delivery street address and city.')
+      setSubmitError('Please complete required delivery address fields.')
       return
     }
 
@@ -140,7 +150,7 @@ export default function CheckoutPage() {
             apartment: formData.apartment,
             city: formData.city,
             province: formData.province,
-            postalCode: formData.postalCode || '00000',
+            postalCode: formData.postalCode,
             country: formData.country,
           },
           paymentMethod: formData.paymentMethod,
@@ -161,7 +171,7 @@ export default function CheckoutPage() {
       const data = await res.json()
 
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to place order.')
+        throw new Error(data.error)
       }
 
       // Order created successfully! Clear cart & redirect
@@ -169,7 +179,7 @@ export default function CheckoutPage() {
       router.push(data.redirectUrl || `/order-success/${data.orderId}`)
     } catch (err: any) {
       console.error('Checkout error:', err)
-      setSubmitError(err.message || 'An error occurred while creating your order. Please try again.')
+      setSubmitError(err.message)
       setIsSubmitting(false)
     }
   }
@@ -178,19 +188,15 @@ export default function CheckoutPage() {
     <div className="py-12 md:py-16 max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
       {/* Header */}
       <div className="mb-10">
-        <Link
-          href="/cart"
-          className="inline-flex items-center space-x-2 text-xs uppercase font-sans tracking-widest text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors mb-4"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Cart</span>
-        </Link>
-        <h1 className="font-serif text-3xl sm:text-4xl font-normal text-[var(--color-text-primary)]">
-          Secure Checkout
-        </h1>
-        <p className="text-xs text-[var(--color-text-secondary)] mt-1">
-          Complete your order with authentic handmade craftsmanship.
-        </p>
+        {settings?.labelBackToCart && (
+          <Link
+            href="/cart"
+            className="inline-flex items-center space-x-2 text-xs uppercase font-sans tracking-widest text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors mb-4"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>{settings.labelBackToCart}</span>
+          </Link>
+        )}
       </div>
 
       <form onSubmit={handleSubmitOrder} className="flex flex-col lg:flex-row gap-12">
@@ -198,24 +204,17 @@ export default function CheckoutPage() {
         <div className="flex-1 space-y-10">
           {/* Section 1: Contact Information */}
           <section className="bg-white p-6 sm:p-8 border border-[var(--color-border-subtle)] space-y-6">
-            <div className="flex items-center space-x-3 border-b border-[var(--color-border-subtle)] pb-4">
-              <span className="w-6 h-6 rounded-full bg-[var(--color-accent-tan)] text-white text-xs font-semibold flex items-center justify-center">
-                1
-              </span>
-              <h2 className="font-sans text-xs uppercase font-semibold tracking-[0.2em] text-[var(--color-text-primary)]">
-                Customer & Contact Information
-              </h2>
-            </div>
-
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-sans">
               <div className="sm:col-span-2">
-                <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
-                  Full Name <span className="text-red-500">*</span>
-                </label>
+                {settings?.labelFullName && (
+                  <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
+                    {settings.labelFullName} <span className="text-red-500">*</span>
+                  </label>
+                )}
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Ayesha Khan"
+                  placeholder={settings?.placeholderFullName}
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
@@ -223,12 +222,14 @@ export default function CheckoutPage() {
               </div>
 
               <div>
-                <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
-                  Email Address (Optional)
-                </label>
+                {settings?.labelEmail && (
+                  <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
+                    {settings.labelEmail}
+                  </label>
+                )}
                 <input
                   type="email"
-                  placeholder="ayesha@example.com"
+                  placeholder={settings?.placeholderEmail}
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
@@ -236,13 +237,15 @@ export default function CheckoutPage() {
               </div>
 
               <div>
-                <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
-                  Mobile / WhatsApp Phone <span className="text-red-500">*</span>
-                </label>
+                {settings?.labelPhone && (
+                  <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
+                    {settings.labelPhone} <span className="text-red-500">*</span>
+                  </label>
+                )}
                 <input
                   type="tel"
                   required
-                  placeholder="+92 300 1234567"
+                  placeholder={settings?.placeholderPhone}
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
@@ -250,37 +253,32 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            <label className="flex items-center space-x-2 text-xs text-[var(--color-text-secondary)] cursor-pointer pt-2">
-              <input
-                type="checkbox"
-                checked={formData.whatsappUpdates}
-                onChange={(e) => setFormData({ ...formData, whatsappUpdates: e.target.checked })}
-                className="w-4 h-4 rounded text-[var(--color-accent-tan)] focus:ring-0 border-stone-300"
-              />
-              <span>Send crafting progress updates and courier tracking via WhatsApp</span>
-            </label>
+            {settings?.labelWhatsappUpdates && (
+              <label className="flex items-center space-x-2 text-xs text-[var(--color-text-secondary)] cursor-pointer pt-2">
+                <input
+                  type="checkbox"
+                  checked={formData.whatsappUpdates}
+                  onChange={(e) => setFormData({ ...formData, whatsappUpdates: e.target.checked })}
+                  className="w-4 h-4 rounded text-[var(--color-accent-tan)] focus:ring-0 border-stone-300"
+                />
+                <span>{settings.labelWhatsappUpdates}</span>
+              </label>
+            )}
           </section>
 
           {/* Section 2: Delivery Address */}
           <section className="bg-white p-6 sm:p-8 border border-[var(--color-border-subtle)] space-y-6">
-            <div className="flex items-center space-x-3 border-b border-[var(--color-border-subtle)] pb-4">
-              <span className="w-6 h-6 rounded-full bg-[var(--color-accent-tan)] text-white text-xs font-semibold flex items-center justify-center">
-                2
-              </span>
-              <h2 className="font-sans text-xs uppercase font-semibold tracking-[0.2em] text-[var(--color-text-primary)]">
-                Delivery Address (Pakistan)
-              </h2>
-            </div>
-
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-sans">
               <div className="sm:col-span-2">
-                <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
-                  Street Address & House No. <span className="text-red-500">*</span>
-                </label>
+                {settings?.labelStreetAddress && (
+                  <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
+                    {settings.labelStreetAddress} <span className="text-red-500">*</span>
+                  </label>
+                )}
                 <input
                   type="text"
                   required
-                  placeholder="House 12, Street 4, Sector F-7/2"
+                  placeholder={settings?.placeholderStreetAddress}
                   value={formData.street}
                   onChange={(e) => setFormData({ ...formData, street: e.target.value })}
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
@@ -288,12 +286,14 @@ export default function CheckoutPage() {
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
-                  Apartment, Suite, Unit, Landmark (Optional)
-                </label>
+                {settings?.labelApartment && (
+                  <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
+                    {settings.labelApartment}
+                  </label>
+                )}
                 <input
                   type="text"
-                  placeholder="Near City School / 2nd Floor"
+                  placeholder={settings?.placeholderApartment}
                   value={formData.apartment}
                   onChange={(e) => setFormData({ ...formData, apartment: e.target.value })}
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
@@ -301,13 +301,15 @@ export default function CheckoutPage() {
               </div>
 
               <div>
-                <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
-                  City <span className="text-red-500">*</span>
-                </label>
+                {settings?.labelCity && (
+                  <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
+                    {settings.labelCity} <span className="text-red-500">*</span>
+                  </label>
+                )}
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Lahore, Islamabad, Karachi"
+                  placeholder={settings?.placeholderCity}
                   value={formData.city}
                   onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
@@ -315,9 +317,11 @@ export default function CheckoutPage() {
               </div>
 
               <div>
-                <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
-                  Province <span className="text-red-500">*</span>
-                </label>
+                {settings?.labelProvince && (
+                  <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
+                    {settings.labelProvince} <span className="text-red-500">*</span>
+                  </label>
+                )}
                 <select
                   value={formData.province}
                   onChange={(e) => setFormData({ ...formData, province: e.target.value })}
@@ -332,12 +336,14 @@ export default function CheckoutPage() {
               </div>
 
               <div>
-                <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
-                  Postal Code
-                </label>
+                {settings?.labelPostalCode && (
+                  <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
+                    {settings.labelPostalCode}
+                  </label>
+                )}
                 <input
                   type="text"
-                  placeholder="44000"
+                  placeholder={settings?.placeholderPostalCode}
                   value={formData.postalCode}
                   onChange={(e) => setFormData({ ...formData, postalCode: e.target.value })}
                   className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
@@ -345,13 +351,15 @@ export default function CheckoutPage() {
               </div>
 
               <div>
-                <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
-                  Country
-                </label>
+                {settings?.labelCountry && (
+                  <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
+                    {settings.labelCountry}
+                  </label>
+                )}
                 <input
                   type="text"
                   disabled
-                  value="Pakistan"
+                  value={formData.country}
                   className="w-full px-3.5 py-2.5 bg-stone-100 border border-[var(--color-border-subtle)] rounded-xs text-xs text-stone-600 cursor-not-allowed"
                 />
               </div>
@@ -360,15 +368,6 @@ export default function CheckoutPage() {
 
           {/* Section 3: Shipping Speed */}
           <section className="bg-white p-6 sm:p-8 border border-[var(--color-border-subtle)] space-y-4">
-            <div className="flex items-center space-x-3 border-b border-[var(--color-border-subtle)] pb-4">
-              <span className="w-6 h-6 rounded-full bg-[var(--color-accent-tan)] text-white text-xs font-semibold flex items-center justify-center">
-                3
-              </span>
-              <h2 className="font-sans text-xs uppercase font-semibold tracking-[0.2em] text-[var(--color-text-primary)]">
-                Courier Shipping Method
-              </h2>
-            </div>
-
             <div className="space-y-3">
               <label
                 className={`flex items-center justify-between p-4 border rounded-xs cursor-pointer transition-colors ${
@@ -386,16 +385,20 @@ export default function CheckoutPage() {
                     className="w-4 h-4 text-[var(--color-accent-tan)] focus:ring-0"
                   />
                   <div>
-                    <span className="font-semibold text-xs text-[var(--color-text-primary)] block">
-                      Standard Courier Delivery (TCS / Trax / Leopards)
-                    </span>
-                    <span className="text-[11px] text-[var(--color-text-secondary)]">
-                      3–5 business days across Pakistan
-                    </span>
+                    {settings?.labelStandardShippingTitle && (
+                      <span className="font-semibold text-xs text-[var(--color-text-primary)] block">
+                        {settings.labelStandardShippingTitle}
+                      </span>
+                    )}
+                    {settings?.labelStandardShippingSubtitle && (
+                      <span className="text-[11px] text-[var(--color-text-secondary)]">
+                        {settings.labelStandardShippingSubtitle}
+                      </span>
+                    )}
                   </div>
                 </div>
                 <span className="text-xs font-semibold text-[var(--color-text-primary)]">
-                  {subtotal >= 5000 ? 'FREE' : 'Rs. 250'}
+                  {subtotal >= 5000 ? settings?.labelFreeShipping : `${currency} 250`}
                 </span>
               </label>
 
@@ -415,16 +418,20 @@ export default function CheckoutPage() {
                     className="w-4 h-4 text-[var(--color-accent-tan)] focus:ring-0"
                   />
                   <div>
-                    <span className="font-semibold text-xs text-[var(--color-text-primary)] block">
-                      Express Courier Delivery (Air Priority)
-                    </span>
-                    <span className="text-[11px] text-[var(--color-text-secondary)]">
-                      1–2 business days (Major cities)
-                    </span>
+                    {settings?.labelExpressShippingTitle && (
+                      <span className="font-semibold text-xs text-[var(--color-text-primary)] block">
+                        {settings.labelExpressShippingTitle}
+                      </span>
+                    )}
+                    {settings?.labelExpressShippingSubtitle && (
+                      <span className="text-[11px] text-[var(--color-text-secondary)]">
+                        {settings.labelExpressShippingSubtitle}
+                      </span>
+                    )}
                   </div>
                 </div>
                 <span className="text-xs font-semibold text-[var(--color-text-primary)]">
-                  Rs. 450
+                  {currency} 450
                 </span>
               </label>
             </div>
@@ -432,15 +439,6 @@ export default function CheckoutPage() {
 
           {/* Section 4: Payment Methods */}
           <section className="bg-white p-6 sm:p-8 border border-[var(--color-border-subtle)] space-y-4">
-            <div className="flex items-center space-x-3 border-b border-[var(--color-border-subtle)] pb-4">
-              <span className="w-6 h-6 rounded-full bg-[var(--color-accent-tan)] text-white text-xs font-semibold flex items-center justify-center">
-                4
-              </span>
-              <h2 className="font-sans text-xs uppercase font-semibold tracking-[0.2em] text-[var(--color-text-primary)]">
-                Payment Method
-              </h2>
-            </div>
-
             <div className="space-y-3">
               {/* Cash on Delivery */}
               <label
@@ -459,12 +457,16 @@ export default function CheckoutPage() {
                     className="w-4 h-4 text-[var(--color-accent-tan)] focus:ring-0"
                   />
                   <div>
-                    <span className="font-semibold text-xs text-[var(--color-text-primary)] block">
-                      Cash on Delivery (COD)
-                    </span>
-                    <span className="text-[11px] text-[var(--color-text-secondary)]">
-                      Pay cash in hand to courier upon package delivery.
-                    </span>
+                    {settings?.labelCodTitle && (
+                      <span className="font-semibold text-xs text-[var(--color-text-primary)] block">
+                        {settings.labelCodTitle}
+                      </span>
+                    )}
+                    {settings?.labelCodDescription && (
+                      <span className="text-[11px] text-[var(--color-text-secondary)]">
+                        {settings.labelCodDescription}
+                      </span>
+                    )}
                   </div>
                 </div>
               </label>
@@ -486,12 +488,16 @@ export default function CheckoutPage() {
                     className="w-4 h-4 text-[var(--color-accent-tan)] focus:ring-0"
                   />
                   <div>
-                    <span className="font-semibold text-xs text-[var(--color-text-primary)] block">
-                      Direct Bank Transfer / Raast Instant Payment
-                    </span>
-                    <span className="text-[11px] text-[var(--color-text-secondary)]">
-                      Transfer directly via Raast ID or Bank Account. Verification via WhatsApp receipt.
-                    </span>
+                    {settings?.labelBankTransferTitle && (
+                      <span className="font-semibold text-xs text-[var(--color-text-primary)] block">
+                        {settings.labelBankTransferTitle}
+                      </span>
+                    )}
+                    {settings?.labelBankTransferDescription && (
+                      <span className="text-[11px] text-[var(--color-text-secondary)]">
+                        {settings.labelBankTransferDescription}
+                      </span>
+                    )}
                   </div>
                 </div>
               </label>
@@ -513,12 +519,16 @@ export default function CheckoutPage() {
                     className="w-4 h-4 text-[var(--color-accent-tan)] focus:ring-0"
                   />
                   <div>
-                    <span className="font-semibold text-xs text-[var(--color-text-primary)] block">
-                      Safepay (Debit / Credit Cards & Digital Wallets)
-                    </span>
-                    <span className="text-[11px] text-[var(--color-text-secondary)]">
-                      Instant secure checkout via Pakistani debit cards, credit cards, or mobile wallets.
-                    </span>
+                    {settings?.labelSafepayTitle && (
+                      <span className="font-semibold text-xs text-[var(--color-text-primary)] block">
+                        {settings.labelSafepayTitle}
+                      </span>
+                    )}
+                    {settings?.labelSafepayDescription && (
+                      <span className="text-[11px] text-[var(--color-text-secondary)]">
+                        {settings.labelSafepayDescription}
+                      </span>
+                    )}
                   </div>
                 </div>
               </label>
@@ -540,12 +550,16 @@ export default function CheckoutPage() {
                     className="w-4 h-4 text-[var(--color-accent-tan)] focus:ring-0"
                   />
                   <div>
-                    <span className="font-semibold text-xs text-[var(--color-text-primary)] block">
-                      International Cards (Stripe)
-                    </span>
-                    <span className="text-[11px] text-[var(--color-text-secondary)]">
-                      Pay securely with Visa, Mastercard, American Express.
-                    </span>
+                    {settings?.labelStripeTitle && (
+                      <span className="font-semibold text-xs text-[var(--color-text-primary)] block">
+                        {settings.labelStripeTitle}
+                      </span>
+                    )}
+                    {settings?.labelStripeDescription && (
+                      <span className="text-[11px] text-[var(--color-text-secondary)]">
+                        {settings.labelStripeDescription}
+                      </span>
+                    )}
                   </div>
                 </div>
               </label>
@@ -554,12 +568,14 @@ export default function CheckoutPage() {
 
           {/* Special Workshop Notes */}
           <div className="bg-white p-6 sm:p-8 border border-[var(--color-border-subtle)] space-y-3">
-            <label className="block text-xs uppercase font-sans font-semibold tracking-wider text-[var(--color-text-primary)]">
-              Order Notes & Customization Details (Optional)
-            </label>
+            {settings?.labelOrderNotes && (
+              <label className="block text-xs uppercase font-sans font-semibold tracking-wider text-[var(--color-text-primary)]">
+                {settings.labelOrderNotes}
+              </label>
+            )}
             <textarea
               rows={3}
-              placeholder="e.g. Please wrap with gift packaging ribbon, or note on preferred delivery timing..."
+              placeholder={settings?.placeholderOrderNotes}
               value={formData.customerNotes}
               onChange={(e) => setFormData({ ...formData, customerNotes: e.target.value })}
               className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
@@ -570,9 +586,11 @@ export default function CheckoutPage() {
         {/* Right Sidebar: Order Summary & Placement */}
         <div className="w-full lg:w-96 shrink-0">
           <div className="bg-white border border-[var(--color-border-subtle)] p-6 sm:p-8 space-y-6 sticky top-28 shadow-xs">
-            <h3 className="font-sans text-xs uppercase font-semibold tracking-[0.2em] text-[var(--color-text-primary)] border-b border-[var(--color-border-subtle)] pb-4">
-              Your Order Summary ({items.length})
-            </h3>
+            {settings?.labelOrderSummary && (
+              <h3 className="font-sans text-xs uppercase font-semibold tracking-[0.2em] text-[var(--color-text-primary)] border-b border-[var(--color-border-subtle)] pb-4">
+                {settings.labelOrderSummary} ({items.length})
+              </h3>
+            )}
 
             {/* Line items thumbnail stack */}
             <div className="space-y-4 max-h-72 overflow-y-auto pr-1">
@@ -583,12 +601,8 @@ export default function CheckoutPage() {
                 return (
                   <div key={item.id} className="flex items-center space-x-3 text-xs">
                     <div className="relative w-14 h-14 bg-stone-100 border border-stone-200 shrink-0 overflow-hidden">
-                      {item.image ? (
+                      {item.image && (
                         <Image src={item.image} alt={item.title} fill className="object-cover" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-[10px] text-stone-400">
-                          Art
-                        </div>
                       )}
                       <span className="absolute bottom-0 right-0 bg-stone-800 text-white text-[9px] px-1 font-bold">
                         {item.quantity}x
@@ -596,9 +610,9 @@ export default function CheckoutPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-stone-900 truncate">{item.title}</p>
-                      {item.inventoryType === 'made_to_order' && (
+                      {item.inventoryType === 'made_to_order' && settings?.labelStockMadeToOrder && (
                         <span className="text-[10px] text-[var(--color-accent-tan)] font-semibold block">
-                          Made to Order
+                          {settings.labelStockMadeToOrder}
                         </span>
                       )}
                       {item.customNotes && (
@@ -609,7 +623,7 @@ export default function CheckoutPage() {
                     </div>
                     <div className="text-right shrink-0">
                       <span className="font-semibold text-stone-900">
-                        Rs. {(effectivePrice * item.quantity).toLocaleString()}
+                        {currency} {(effectivePrice * item.quantity).toLocaleString()}
                       </span>
                     </div>
                   </div>
@@ -619,26 +633,30 @@ export default function CheckoutPage() {
 
             {/* Coupon Code Input */}
             <div className="border-t border-[var(--color-border-subtle)] pt-4">
-              <label className="block text-[11px] font-sans font-medium text-[var(--color-text-secondary)] mb-2 flex items-center space-x-1.5">
-                <Tag className="w-3.5 h-3.5" />
-                <span>Promo / Coupon Code</span>
-              </label>
+              {settings?.labelCouponCode && (
+                <label className="block text-[11px] font-sans font-medium text-[var(--color-text-secondary)] mb-2 flex items-center space-x-1.5">
+                  <Tag className="w-3.5 h-3.5" />
+                  <span>{settings.labelCouponCode}</span>
+                </label>
+              )}
               <div className="flex space-x-2">
                 <input
                   type="text"
-                  placeholder="e.g. WELCOME10"
+                  placeholder={settings?.placeholderCouponCode}
                   value={couponCode}
                   onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                   className="flex-1 px-3 py-2 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs uppercase text-xs text-[var(--color-text-primary)] focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)]"
                 />
-                <button
-                  type="button"
-                  onClick={handleApplyCoupon}
-                  disabled={couponLoading || !couponCode.trim()}
-                  className="px-4 py-2 bg-[var(--color-accent-charcoal)] hover:bg-[var(--color-accent-charcoal-hover)] disabled:opacity-50 text-white text-xs uppercase font-sans font-medium tracking-wider transition-colors"
-                >
-                  {couponLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Apply'}
-                </button>
+                {settings?.labelApplyCoupon && (
+                  <button
+                    type="button"
+                    onClick={handleApplyCoupon}
+                    disabled={couponLoading || !couponCode.trim()}
+                    className="px-4 py-2 bg-[var(--color-accent-charcoal)] hover:bg-[var(--color-accent-charcoal-hover)] disabled:opacity-50 text-white text-xs uppercase font-sans font-medium tracking-wider transition-colors cursor-pointer"
+                  >
+                    {couponLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : settings.labelApplyCoupon}
+                  </button>
+                )}
               </div>
 
               {couponMessage && (
@@ -654,26 +672,32 @@ export default function CheckoutPage() {
 
             {/* Calculations Breakdown */}
             <div className="border-t border-[var(--color-border-subtle)] pt-4 space-y-2.5 text-xs font-sans">
-              <div className="flex justify-between text-[var(--color-text-secondary)]">
-                <span>Items Subtotal</span>
-                <span>Rs. {subtotal.toLocaleString()}</span>
-              </div>
-              <div className="flex justify-between text-[var(--color-text-secondary)]">
-                <span>Courier Shipping</span>
-                <span>{shippingFee === 0 ? 'FREE' : `Rs. ${shippingFee.toLocaleString()}`}</span>
-              </div>
-              {discountAmount > 0 && (
-                <div className="flex justify-between text-emerald-700 font-medium">
-                  <span>Discount ({appliedCoupon})</span>
-                  <span>- Rs. {discountAmount.toLocaleString()}</span>
+              {settings?.labelItemsSubtotal && (
+                <div className="flex justify-between text-[var(--color-text-secondary)]">
+                  <span>{settings.labelItemsSubtotal}</span>
+                  <span>{currency} {subtotal.toLocaleString()}</span>
                 </div>
               )}
-              <div className="border-t border-dashed border-stone-200 pt-3 flex justify-between items-center text-sm font-semibold text-[var(--color-text-primary)]">
-                <span>Total Payable</span>
-                <span className="font-serif text-2xl font-bold text-[var(--color-accent-tan)]">
-                  Rs. {grandTotal.toLocaleString()}
-                </span>
-              </div>
+              {settings?.labelCourierShipping && (
+                <div className="flex justify-between text-[var(--color-text-secondary)]">
+                  <span>{settings.labelCourierShipping}</span>
+                  <span>{shippingFee === 0 ? settings?.labelFreeShipping : `${currency} ${shippingFee.toLocaleString()}`}</span>
+                </div>
+              )}
+              {discountAmount > 0 && settings?.labelDiscount && (
+                <div className="flex justify-between text-emerald-700 font-medium">
+                  <span>{settings.labelDiscount} ({appliedCoupon})</span>
+                  <span>- {currency} {discountAmount.toLocaleString()}</span>
+                </div>
+              )}
+              {settings?.labelTotalPayable && (
+                <div className="border-t border-dashed border-stone-200 pt-3 flex justify-between items-center text-sm font-semibold text-[var(--color-text-primary)]">
+                  <span>{settings.labelTotalPayable}</span>
+                  <span className="font-serif text-2xl font-bold text-[var(--color-accent-tan)]">
+                    {currency} {grandTotal.toLocaleString()}
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Error banner if submit fails */}
@@ -684,29 +708,33 @@ export default function CheckoutPage() {
             )}
 
             {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full py-4 bg-[var(--color-accent-tan)] hover:bg-[var(--color-accent-tan-hover)] disabled:opacity-60 text-white text-xs uppercase font-sans font-semibold tracking-[0.2em] flex items-center justify-center space-x-2 shadow-sm transition-all duration-300"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Processing Order...</span>
-                </>
-              ) : (
-                <>
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>Place Order Now</span>
-                </>
-              )}
-            </button>
+            {settings?.labelPlaceOrder && (
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full py-4 bg-[var(--color-accent-tan)] hover:bg-[var(--color-accent-tan-hover)] disabled:opacity-60 text-white text-xs uppercase font-sans font-semibold tracking-[0.2em] flex items-center justify-center space-x-2 shadow-sm transition-all duration-300 cursor-pointer"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>{settings.labelProcessingOrder}</span>
+                  </>
+                ) : (
+                  <>
+                    <Lock className="w-3.5 h-3.5" />
+                    <span>{settings.labelPlaceOrder}</span>
+                  </>
+                )}
+              </button>
+            )}
 
             {/* Trust Badges */}
-            <div className="pt-2 flex items-center justify-center space-x-2 text-[10px] text-stone-500 uppercase tracking-widest text-center">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>100% Authentic Handcrafted Creations</span>
-            </div>
+            {settings?.labelAuthenticBadge && (
+              <div className="pt-2 flex items-center justify-center space-x-2 text-[10px] text-stone-500 uppercase tracking-widest text-center">
+                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                <span>{settings.labelAuthenticBadge}</span>
+              </div>
+            )}
           </div>
         </div>
       </form>

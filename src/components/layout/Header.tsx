@@ -23,7 +23,7 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
   const cartCount = useCartStore((state) => state.getTotalCount())
   const toggleCart = useCartStore((state) => state.toggleCart)
   const settings = useStoreSettings()
-  const cartButtonLabel = settings?.labelCartButton || 'My Cart'
+  const cartButtonLabel = settings?.labelCartButton
 
   // Smart Header Scroll Effect: Disappear on scroll down, reappear on scroll up
   useEffect(() => {
@@ -75,7 +75,7 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
   const logoAlt =
     (typeof headerData?.logo === 'object' && headerData?.logo?.alt) ||
     headerData?.brandName ||
-    "Dania's Paint Brush Logo"
+    ''
 
   // 2. Dynamic Brand Name & Tagline (Sentence Case, no forced uppercase)
   const brandName = headerData?.brandName
@@ -199,7 +199,7 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
           <div className="mb-5 sm:hidden">
             <HeaderSearch
               className="w-full"
-              placeholder="Search all products..."
+              placeholder={settings?.labelSearchPlaceholder}
               onSelect={() => setMobileMenuOpen(false)}
             />
           </div>
@@ -236,7 +236,7 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
                 className="flex items-center space-x-2 text-left text-[var(--color-text-primary)] hover:text-[var(--color-primary)] transition-colors py-1 cursor-pointer"
               >
                 <ShoppingBag className="w-4 h-4 text-[var(--color-primary)]" />
-                <span>My Cart ({cartCount})</span>
+                <span>{cartButtonLabel ? `${cartButtonLabel} (${cartCount})` : cartCount}</span>
               </button>
             </div>
           </nav>

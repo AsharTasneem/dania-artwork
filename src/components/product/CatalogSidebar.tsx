@@ -31,9 +31,9 @@ export function CatalogSidebar({
 }: CatalogSidebarProps) {
   const isAllActive = !activeCategorySlug && !activeTypeSlug
 
-  const disciplinesHeading = labels?.labelCatalogDisciplines || 'Craft disciplines'
-  const categoriesHeading = labels?.labelCatalogCategories || 'Categories'
-  const allCreationsLabel = labels?.labelCatalogAllCreations || 'All creations'
+  const disciplinesHeading = labels?.labelCatalogDisciplines
+  const categoriesHeading = labels?.labelCatalogCategories
+  const allCreationsLabel = labels?.labelCatalogAllCreations
 
   return (
     <aside className="w-full lg:w-64 shrink-0 space-y-6 lg:space-y-8 border-b lg:border-b-0 lg:border-r border-[var(--color-border-subtle)] pb-6 lg:pb-0 lg:pr-8">

@@ -31,14 +31,15 @@ interface ProductCardProps {
   currencySymbol?: string
 }
 
-export function ProductCard({ product, currencySymbol = 'Rs.' }: ProductCardProps) {
+export function ProductCard({ product, currencySymbol }: ProductCardProps) {
   const addItem = useCartStore((state) => state.addItem)
   const settings = useStoreSettings()
 
-  const labelSale = settings?.labelBadgeSale || 'Sale'
-  const labelNew = settings?.labelBadgeNew || 'New'
-  const labelMadeToOrder = settings?.labelStockMadeToOrder || 'Made to order'
-  const labelAddToCart = settings?.labelAddToCart || 'Add to cart'
+  const activeCurrency = currencySymbol || settings?.currencySymbol || ''
+  const labelSale = settings?.labelBadgeSale
+  const labelNew = settings?.labelBadgeNew
+  const labelMadeToOrder = settings?.labelStockMadeToOrder
+  const labelAddToCart = settings?.labelAddToCart
 
   if (!product || !product.title || !product.slug) return null
 
@@ -112,15 +113,17 @@ export function ProductCard({ product, currencySymbol = 'Rs.' }: ProductCardProp
         </Link>
 
         {/* Quick Add to Cart Button (Sentence Case & Clean Icon) */}
-        <div className="absolute bottom-3 inset-x-3 translate-y-12 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 ease-out z-20">
-          <button
-            onClick={handleQuickAdd}
-            className="w-full py-2.5 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-sans font-medium rounded-xl shadow-lg flex items-center justify-center gap-2 transition-colors cursor-pointer"
-          >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span>{labelAddToCart}</span>
-          </button>
-        </div>
+        {labelAddToCart && (
+          <div className="absolute bottom-3 inset-x-3 translate-y-12 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 ease-out z-20">
+            <button
+              onClick={handleQuickAdd}
+              className="w-full py-2.5 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-sans font-medium rounded-xl shadow-lg flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <ShoppingBag className="w-3.5 h-3.5" />
+              <span>{labelAddToCart}</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Product Details Section (Sentence Case) */}
@@ -136,15 +139,15 @@ export function ProductCard({ product, currencySymbol = 'Rs.' }: ProductCardProp
           {hasDiscount ? (
             <>
               <span className="font-serif text-base sm:text-lg font-semibold text-[var(--color-secondary)]">
-                {currencySymbol} {product.salePrice?.toLocaleString()}
+                {activeCurrency} {product.salePrice?.toLocaleString()}
               </span>
               <span className="text-xs line-through text-stone-400 font-sans">
-                {currencySymbol} {(product.price || 0).toLocaleString()}
+                {activeCurrency} {(product.price || 0).toLocaleString()}
               </span>
             </>
           ) : (
             <span className="font-serif text-base sm:text-lg font-medium text-[var(--color-primary)]">
-              {currencySymbol} {(product.price || 0).toLocaleString()}
+              {activeCurrency} {(product.price || 0).toLocaleString()}
             </span>
           )}
         </div>

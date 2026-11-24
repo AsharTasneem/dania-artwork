@@ -57,12 +57,12 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const product = res.docs[0]
   if (!product) notFound()
 
-  const labelStoryHeading = storeSettings?.labelProductStoryHeading || 'The story behind this piece'
-  const labelSpecsHeading = storeSettings?.labelArtisanalSpecsHeading || 'Artisanal specifications'
-  const labelTrust1 = storeSettings?.labelTrustHandmade || '100% handmade artisanal craft'
-  const labelTrust2 = storeSettings?.labelTrustDelivery || 'Safe nationwide tracked delivery'
-  const labelTrust3 = storeSettings?.labelTrustGuarantee || 'Quality satisfaction guarantee'
-  const labelTrust4 = storeSettings?.labelTrustInquiries || 'Custom bridal & gift inquiries'
+  const labelStoryHeading = storeSettings?.labelProductStoryHeading
+  const labelSpecsHeading = storeSettings?.labelArtisanalSpecsHeading
+  const labelTrust1 = storeSettings?.labelTrustHandmade
+  const labelTrust2 = storeSettings?.labelTrustDelivery
+  const labelTrust3 = storeSettings?.labelTrustGuarantee
+  const labelTrust4 = storeSettings?.labelTrustInquiries
 
   const hasDiscount = typeof product.salePrice === 'number' && product.salePrice > 0 && typeof product.price === 'number' && product.salePrice < product.price
   const images = (product.images || []) as Array<{ image: { url: string; alt?: string } }>
@@ -150,24 +150,34 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             <ProductPurchaseForm product={product as any} />
 
             {/* Studio Trust & Quality Guarantee Banner */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-[var(--color-border-subtle)] text-xs text-[var(--color-text-secondary)]">
-              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
-                <Sparkles className="w-4 h-4 text-[var(--color-accent)] shrink-0" />
-                <span>{labelTrust1}</span>
+            {(labelTrust1 || labelTrust2 || labelTrust3 || labelTrust4) && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-[var(--color-border-subtle)] text-xs text-[var(--color-text-secondary)]">
+                {labelTrust1 && (
+                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
+                    <Sparkles className="w-4 h-4 text-[var(--color-accent)] shrink-0" />
+                    <span>{labelTrust1}</span>
+                  </div>
+                )}
+                {labelTrust2 && (
+                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
+                    <Truck className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
+                    <span>{labelTrust2}</span>
+                  </div>
+                )}
+                {labelTrust3 && (
+                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
+                    <ShieldCheck className="w-4 h-4 text-[#687A52] shrink-0" />
+                    <span>{labelTrust3}</span>
+                  </div>
+                )}
+                {labelTrust4 && (
+                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
+                    <MessageCircle className="w-4 h-4 text-[var(--color-secondary)] shrink-0" />
+                    <span>{labelTrust4}</span>
+                  </div>
+                )}
               </div>
-              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
-                <Truck className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
-                <span>{labelTrust2}</span>
-              </div>
-              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
-                <ShieldCheck className="w-4 h-4 text-[#687A52] shrink-0" />
-                <span>{labelTrust3}</span>
-              </div>
-              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
-                <MessageCircle className="w-4 h-4 text-[var(--color-secondary)] shrink-0" />
-                <span>{labelTrust4}</span>
-              </div>
-            </div>
+            )}
 
             {/* Dynamic Specifications Table (If Configured) */}
             {dynamicAttributes.length > 0 && (

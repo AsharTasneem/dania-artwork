@@ -43,17 +43,22 @@ export async function generateMetadata({ params }: CMSPageProps): Promise<Metada
 export default async function CMSPage({ params }: CMSPageProps) {
   const { slug } = await params
   let page: any = null
+  let storeSettings: any = null
 
   try {
     const payload = await getPayload({ config: configPromise })
-    const res = await payload.find({
-      collection: 'pages',
-      where: { slug: { equals: slug } },
-      depth: 2,
-      limit: 1,
-    })
+    const [res, settingsRes] = await Promise.all([
+      payload.find({
+        collection: 'pages',
+        where: { slug: { equals: slug } },
+        depth: 2,
+        limit: 1,
+      }),
+      payload.findGlobal({ slug: 'store-settings', depth: 1 }).catch(() => null),
+    ])
 
     page = res.docs[0]
+    storeSettings = settingsRes
   } catch (error) {
     console.warn('Could not query CMS page record:', error)
   }
@@ -65,16 +70,19 @@ export default async function CMSPage({ params }: CMSPageProps) {
   const hasPageFaqs = Boolean(pageFaqs && Array.isArray(pageFaqs) && pageFaqs.length > 0)
   const hasContent = Boolean(!isFaqPage && page.content?.root?.children && page.content.root.children.length > 0)
   const hasBlocks = Boolean(!isFaqPage && page.layout && Array.isArray(page.layout) && page.layout.length > 0)
+  const homeLabel = storeSettings?.labelBreadcrumbHome
 
   return (
     <div className="py-8 md:py-14 min-h-[70vh] bg-[var(--color-canvas-bg)]">
       <div className="max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb Navigation (Left-aligned, consistent with Shop & PDP) */}
-        <nav className="text-xs font-sans text-[var(--color-text-secondary)] mb-6 flex items-center gap-2">
-          <Link href="/" className="hover:text-[var(--color-primary)] transition-colors">Home</Link>
-          <span className="text-stone-300">/</span>
-          <span className="text-[var(--color-text-primary)] font-medium line-clamp-1">{page.title}</span>
-        </nav>
+        {homeLabel && (
+          <nav className="text-xs font-sans text-[var(--color-text-secondary)] mb-6 flex items-center gap-2">
+            <Link href="/" className="hover:text-[var(--color-primary)] transition-colors">{homeLabel}</Link>
+            <span className="text-stone-300">/</span>
+            <span className="text-[var(--color-text-primary)] font-medium line-clamp-1">{page.title}</span>
+          </nav>
+        )}
 
         {/* 1. Direct FAQ Repeater Section (Cleanly renders when FAQs repeater has items) */}
         {hasPageFaqs && (

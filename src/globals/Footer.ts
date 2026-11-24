@@ -58,12 +58,23 @@ export const Footer: GlobalConfig = {
         { name: 'pinterestUrl', type: 'text', defaultValue: 'https://pinterest.com/daniaartwork' },
         { name: 'facebookUrl', type: 'text', defaultValue: 'https://facebook.com/daniaartwork' },
         { name: 'youtubeUrl', type: 'text', defaultValue: 'https://youtube.com/@daniaartwork' },
+        {
+          name: 'socialDescription',
+          type: 'text',
+          defaultValue: 'Connect with our workshop community to see behind-the-scenes painting and crochet drops.',
+        },
       ],
     },
     {
       name: 'copyrightText',
       type: 'text',
       defaultValue: '© 2026 Dania Artwork & Handmade Crafts. All rights reserved.',
+    },
+    {
+      name: 'legalLinks',
+      type: 'array',
+      label: 'Legal / Policy Links',
+      fields: linkFields,
     },
   ],
 }

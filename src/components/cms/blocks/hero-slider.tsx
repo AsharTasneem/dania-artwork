@@ -138,13 +138,7 @@ export function HeroSlider({ data }: HeroSliderProps) {
                   sizes="(max-width: 1024px) 100vw, 50vw"
                 />
               </div>
-            ) : (
-              <div className="relative w-full h-full max-h-[440px] flex flex-col items-center justify-center rounded-2xl bg-white/60 border border-[var(--color-border-subtle)] p-8 text-center shadow-xs">
-                <span className="font-serif italic text-lg text-[var(--color-text-secondary)]">
-                  Handmade with love & care
-                </span>
-              </div>
-            )}
+            ) : null}
           </div>
 
         </div>

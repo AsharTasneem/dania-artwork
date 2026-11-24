@@ -10,7 +10,7 @@ interface ProductGridProps {
   columns?: 2 | 3 | 4
 }
 
-export function ProductGrid({ products, currencySymbol = 'Rs.', columns = 4 }: ProductGridProps) {
+export function ProductGrid({ products, currencySymbol, columns = 4 }: ProductGridProps) {
   if (!products || products.length === 0) return null
 
   const colClasses = {

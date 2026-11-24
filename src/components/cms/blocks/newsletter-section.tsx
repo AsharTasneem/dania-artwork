@@ -30,7 +30,7 @@ export function NewsletterBar({ data }: NewsletterSectionProps) {
           {/* Prompt Label (Sentence Case) */}
           <div className="w-full lg:w-1/2 text-center lg:text-left">
             <h3 className="font-serif text-lg sm:text-xl font-normal text-[var(--color-text-primary)] leading-relaxed">
-              {data.promptText || 'Subscribe for studio updates & exclusive craft drops'}
+              {data.promptText}
             </h3>
           </div>
 
@@ -47,16 +47,18 @@ export function NewsletterBar({ data }: NewsletterSectionProps) {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder={data.inputPlaceholder || 'Enter your email address'}
+                  placeholder={data.inputPlaceholder || undefined}
                   required
                   className="flex-1 px-5 py-3 bg-white text-sm text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)] focus:outline-hidden focus:ring-1 focus:ring-[var(--color-primary)] border border-[var(--color-border-subtle)] sm:border-r-0 rounded-full sm:rounded-r-none"
                 />
-                <button
-                  type="submit"
-                  className="btn-primary rounded-full sm:rounded-l-none"
-                >
-                  {data.buttonLabel || 'Sign up'}
-                </button>
+                {data.buttonLabel && (
+                  <button
+                    type="submit"
+                    className="btn-primary rounded-full sm:rounded-l-none"
+                  >
+                    {data.buttonLabel}
+                  </button>
+                )}
               </form>
             )}
           </div>

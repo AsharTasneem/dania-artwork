@@ -34,10 +34,10 @@ export function HeaderSearch({
 }: HeaderSearchProps) {
   const settings = useStoreSettings()
 
-  const dynamicPlaceholder =
-    placeholder || settings?.labelSearchPlaceholder || 'Search creations...'
-  const resultsCountSuffix = settings?.labelSearchResultsCount || 'products found'
-  const viewAllLabel = settings?.labelSearchViewAll || 'View all matching products in shop'
+  const dynamicPlaceholder = placeholder || settings?.labelSearchPlaceholder
+  const resultsCountSuffix = settings?.labelSearchResultsCount
+  const viewAllLabel = settings?.labelSearchViewAll
+  const currency = settings?.currencySymbol || ''
 
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<ProductSearchResult[]>([])
@@ -222,7 +222,7 @@ export function HeaderSearch({
                     {/* Price */}
                     <div className="text-right shrink-0">
                       <span className="text-xs font-semibold text-[var(--color-text-primary)]">
-                        Rs. {displayPrice?.toLocaleString()}
+                        {currency} {displayPrice?.toLocaleString()}
                       </span>
                     </div>
                   </Link>

@@ -75,9 +75,10 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   const categories = categoriesRes.docs as any[]
 
   // Dynamic Headings & Labels from CMS
-  const pageTitle = cmsPage?.title || 'All handmade creations'
-  const noProductsLabel = storeSettings?.labelCatalogNoProducts || 'No products found'
-  const clearFiltersLabel = storeSettings?.labelCatalogClearFilters || 'Clear filters'
+  const pageTitle = cmsPage?.title
+  const noProductsLabel = storeSettings?.labelCatalogNoProducts
+  const clearFiltersLabel = storeSettings?.labelCatalogClearFilters
+  const noCreationsDescription = storeSettings?.labelCatalogNoCreationsDescription
 
   // 2. Build Dynamic Where Query for Products
   const where: any = {
@@ -125,18 +126,22 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     <div>
       {/* Supplementary CMS Blocks at top of Shop page (if configured in CMS) */}
       {cmsPage?.layout && Array.isArray(cmsPage.layout) && cmsPage.layout.length > 0 && (
-        <ComponentGenerator blocks={cmsPage.layout} />
+        <ComponentGenerator blocks={cmsPage.layout as any} />
       )}
 
       <div className="py-10 md:py-16 max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Dynamic CMS Page Header */}
         <div className="text-center mb-10 md:mb-12">
-          <span className="text-xs font-sans font-medium text-[var(--color-secondary)] block mb-2 uppercase tracking-wider">
-            Studio catalog
-          </span>
-          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)]">
-            {pageTitle}
-          </h1>
+          {(cmsPage as any)?.subtitle && (
+            <span className="text-xs font-sans font-medium text-[var(--color-secondary)] block mb-2 uppercase tracking-wider">
+              {(cmsPage as any).subtitle}
+            </span>
+          )}
+          {pageTitle && (
+            <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)]">
+              {pageTitle}
+            </h1>
+          )}
           <div className="w-12 h-[2px] bg-[var(--color-primary)]/40 mx-auto mt-4 rounded-full" />
 
           {/* Dynamic Rich Text Editorial Introduction from CMS */}
@@ -155,22 +160,28 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
             categories={categories}
             activeCategorySlug={resolvedParams.category}
             activeTypeSlug={resolvedParams.type}
-            labels={storeSettings}
+            labels={storeSettings || undefined}
           />
 
           {/* Right Main Grid */}
           <div className="flex-1">
             {products.length === 0 ? (
               <div className="text-center py-20 bg-white border border-[var(--color-border-subtle)] rounded-2xl p-8">
-                <p className="font-serif text-xl text-[var(--color-text-primary)] mb-2">
-                  {noProductsLabel}
-                </p>
-                <p className="text-xs text-[var(--color-text-secondary)] mb-6">
-                  No creations currently match the selected criteria.
-                </p>
-                <Link href="/shop" className="btn-primary">
-                  {clearFiltersLabel}
-                </Link>
+                {noProductsLabel && (
+                  <p className="font-serif text-xl text-[var(--color-text-primary)] mb-2">
+                    {noProductsLabel}
+                  </p>
+                )}
+                {noCreationsDescription && (
+                  <p className="text-xs text-[var(--color-text-secondary)] mb-6">
+                    {noCreationsDescription}
+                  </p>
+                )}
+                {clearFiltersLabel && (
+                  <Link href="/shop" className="btn-primary">
+                    {clearFiltersLabel}
+                  </Link>
+                )}
               </div>
             ) : (
               <ProductGrid products={products} columns={3} />

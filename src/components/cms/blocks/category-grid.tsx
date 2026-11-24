@@ -115,7 +115,7 @@ export function CategoryGrid({ data }: CategoryGridProps) {
 
               // Dynamic CTA label if set in CMS
               const ctaLabel = (item.cta?.label || item.label || '').trim()
-              const displayAction = ctaLabel || 'Explore collection'
+              const displayAction = ctaLabel
 
               const paddedIndex = String(index + 1).padStart(2, '0')
 
@@ -158,10 +158,12 @@ export function CategoryGrid({ data }: CategoryGridProps) {
                     <h3 className="font-serif text-xl sm:text-2xl font-normal text-white drop-shadow-sm leading-snug group-hover:translate-x-1 transition-transform duration-300">
                       {label}
                     </h3>
-                    <div className="flex items-center gap-1.5 text-xs font-sans font-medium text-stone-200 group-hover:text-amber-200 transition-colors pt-0.5">
-                      <span>{displayAction}</span>
-                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-                    </div>
+                    {displayAction && (
+                      <div className="flex items-center gap-1.5 text-xs font-sans font-medium text-stone-200 group-hover:text-amber-200 transition-colors pt-0.5">
+                        <span>{displayAction}</span>
+                        <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                      </div>
+                    )}
                   </div>
                 </Link>
               )
