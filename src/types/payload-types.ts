@@ -1178,23 +1178,6 @@ export interface Page {
           }
         | {
             /**
-             * Centered prompt label (e.g. "Subscribe for studio updates & exclusive craft drops").
-             */
-            promptText: string;
-            /**
-             * Placeholder inside email input (e.g. "Enter your email address").
-             */
-            inputPlaceholder?: string | null;
-            /**
-             * Action button text (e.g. "Sign up").
-             */
-            buttonLabel?: string | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'newsletterBar';
-          }
-        | {
-            /**
              * Editorial heading in sentence case.
              */
             headline: string;
@@ -2054,15 +2037,6 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
-        newsletterBar?:
-          | T
-          | {
-              promptText?: T;
-              inputPlaceholder?: T;
-              buttonLabel?: T;
-              id?: T;
-              blockName?: T;
-            };
         imageTextSection?:
           | T
           | {
@@ -2511,23 +2485,6 @@ export interface HomepageLayout {
         id?: string | null;
         blockName?: string | null;
         blockType: 'instagramCommunity';
-      }
-    | {
-        /**
-         * Centered prompt label (e.g. "Subscribe for studio updates & exclusive craft drops").
-         */
-        promptText: string;
-        /**
-         * Placeholder inside email input (e.g. "Enter your email address").
-         */
-        inputPlaceholder?: string | null;
-        /**
-         * Action button text (e.g. "Sign up").
-         */
-        buttonLabel?: string | null;
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'newsletterBar';
       }
     | {
         /**
@@ -3111,15 +3068,6 @@ export interface HomepageLayoutSelect<T extends boolean = true> {
                     postUrl?: T;
                     id?: T;
                   };
-              id?: T;
-              blockName?: T;
-            };
-        newsletterBar?:
-          | T
-          | {
-              promptText?: T;
-              inputPlaceholder?: T;
-              buttonLabel?: T;
               id?: T;
               blockName?: T;
             };

@@ -4,7 +4,6 @@ import { PromoSplitBanners } from '@/components/cms/blocks/promo-split-banner'
 import { CategoryQuadGrid, CategoryGrid } from '@/components/cms/blocks/category-grid'
 import { ProductShowcase } from '@/components/cms/blocks/product-showcase'
 import { InstagramCommunity } from '@/components/cms/blocks/instagram-section'
-import { NewsletterBar } from '@/components/cms/blocks/newsletter-section'
 import { ImageTextSection } from '@/components/cms/blocks/image-text-section'
 import { RichTextSection } from '@/components/cms/blocks/rich-text-section'
 import { TestimonialsSection } from '@/components/cms/blocks/testimonials'
@@ -18,7 +17,6 @@ export const COMPONENT_REGISTRY: Record<string, React.ComponentType<any>> = {
   categoryQuadGrid: CategoryQuadGrid,
   productShowcase: ProductShowcase,
   instagramCommunity: InstagramCommunity,
-  newsletterBar: NewsletterBar,
   imageTextSection: ImageTextSection,
   richText: RichTextSection,
   testimonials: TestimonialsSection,

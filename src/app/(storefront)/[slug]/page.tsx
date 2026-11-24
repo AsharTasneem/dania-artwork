@@ -89,21 +89,6 @@ export default async function CMSPage({ params }: CMSPageProps) {
             <div className="w-full text-stone-700 font-sans leading-relaxed space-y-6 text-sm sm:text-base">
               <LexicalNodeRenderer nodes={page.content.root.children} />
             </div>
-
-            {/* Direct Studio Support Note */}
-            <div className="mt-14 pt-8 border-t border-[var(--color-border-subtle)] w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-sans text-[var(--color-text-secondary)]">
-              <p>
-                Have a specific question about an order, return, or delivery? Reach out to Dania directly.
-              </p>
-              <a
-                href="https://wa.me/923001234567"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--color-primary)] font-semibold hover:underline shrink-0"
-              >
-                WhatsApp Us (+92 300 1234567) &rarr;
-              </a>
-            </div>
           </article>
         )}
 

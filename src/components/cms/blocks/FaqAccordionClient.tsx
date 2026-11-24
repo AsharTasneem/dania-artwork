@@ -159,7 +159,7 @@ export function FaqAccordionClient({ faqs }: FaqAccordionClientProps) {
   }
 
   return (
-    <div className="w-full border-t border-b border-[var(--color-border-strong)] divide-y divide-[var(--color-border-strong)]">
+    <div className="w-full divide-y divide-[var(--color-border-subtle)] border-b border-[var(--color-border-subtle)]">
       {faqs.map((faq, index) => (
         <FaqRow
           key={faq.id || index}

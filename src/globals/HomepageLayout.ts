@@ -4,7 +4,6 @@ import { PromoSplitBannersBlock } from '../blocks/PromoSplitBanners/config'
 import { CategoryQuadGridBlock } from '../blocks/CategoryQuadGrid/config'
 import { ProductShowcaseBlock } from '../blocks/ProductShowcase/config'
 import { InstagramCommunityBlock } from '../blocks/InstagramCommunity/config'
-import { NewsletterBarBlock } from '../blocks/NewsletterBar/config'
 import { ImageTextSectionBlock } from '../blocks/ImageTextSection/config'
 import { RichTextSectionBlock } from '../blocks/RichTextSection/config'
 import { TestimonialsBlock } from '../blocks/Testimonials/config'
@@ -34,7 +33,6 @@ export const HomepageLayout: GlobalConfig = {
         CategoryQuadGridBlock,
         ProductShowcaseBlock,
         InstagramCommunityBlock,
-        NewsletterBarBlock,
         ImageTextSectionBlock,
         RichTextSectionBlock,
         TestimonialsBlock,
