@@ -30,6 +30,7 @@ interface HeroSliderProps {
 export function HeroSlider({ data }: HeroSliderProps) {
   const slides = data?.slides || []
   const [current, setCurrent] = useState(0)
+  const isFirstMount = useRef(true)
   const leftContentRef = useRef<HTMLDivElement>(null)
   const imageContainerRef = useRef<HTMLDivElement>(null)
 
@@ -42,43 +43,53 @@ export function HeroSlider({ data }: HeroSliderProps) {
     return () => clearInterval(timer)
   }, [slides.length])
 
-  // GSAP Smooth Entrance Animation whenever slide changes or on initial load
+  // GSAP Smooth Entrance Animation ONLY when slide changes (never on initial mount/refresh)
   useEffect(() => {
+    // Skip initial mount to prevent SSR hydration flash where image disappears and reappears
+    if (isFirstMount.current) {
+      isFirstMount.current = false
+      return
+    }
+
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReducedMotion) return
 
-    if (leftContentRef.current) {
-      gsap.fromTo(
-        leftContentRef.current.children,
-        {
-          opacity: 0,
-          y: 28,
-        },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          stagger: 0.1,
-          ease: 'power3.out',
-        }
-      )
-    }
+    const ctx = gsap.context(() => {
+      if (leftContentRef.current) {
+        gsap.fromTo(
+          leftContentRef.current.children,
+          {
+            opacity: 0,
+            y: 20,
+          },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.6,
+            stagger: 0.08,
+            ease: 'power2.out',
+          }
+        )
+      }
 
-    if (imageContainerRef.current) {
-      gsap.fromTo(
-        imageContainerRef.current,
-        {
-          opacity: 0,
-          scale: 0.95,
-        },
-        {
-          opacity: 1,
-          scale: 1,
-          duration: 0.85,
-          ease: 'power3.out',
-        }
-      )
-    }
+      if (imageContainerRef.current) {
+        gsap.fromTo(
+          imageContainerRef.current,
+          {
+            opacity: 0,
+            scale: 0.96,
+          },
+          {
+            opacity: 1,
+            scale: 1,
+            duration: 0.65,
+            ease: 'power2.out',
+          }
+        )
+      }
+    })
+
+    return () => ctx.revert()
   }, [current])
 
   // If no slides, render nothing
@@ -134,7 +145,7 @@ export function HeroSlider({ data }: HeroSliderProps) {
                   alt={activeSlide?.image?.alt || activeSlide.headline}
                   fill
                   priority
-                  className="object-contain object-center transition-all duration-700 ease-out"
+                  className="object-contain object-center"
                   sizes="(max-width: 1024px) 100vw, 50vw"
                 />
               </div>

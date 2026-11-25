@@ -36,6 +36,15 @@ export function GsapReveal({
     if (prefersReducedMotion || !containerRef.current) return
 
     const el = containerRef.current
+
+    // If the element is already inside the viewport on initial page load / refresh,
+    // do NOT hide it with opacity: 0 because that causes an ugly flash/flicker where
+    // already-painted SSR content disappears and reappears!
+    const rect = el.getBoundingClientRect()
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      return
+    }
+
     const targets = staggerSelector ? el.querySelectorAll(staggerSelector) : el
 
     if (!targets || (targets instanceof NodeList && targets.length === 0)) return

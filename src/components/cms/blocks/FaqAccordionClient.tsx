@@ -27,57 +27,70 @@ function FaqRow({ faq, isOpen, onToggle }: FaqRowProps) {
   const innerRef = useRef<HTMLDivElement>(null)
   const isMountedRef = useRef(false)
 
+  // Lock initial inline style once so React never overwrites GSAP's animated height/opacity/visibility on toggle
+  const [initialStyle] = useState<React.CSSProperties>(() => ({
+    height: isOpen ? 'auto' : 0,
+    opacity: isOpen ? 1 : 0,
+    visibility: isOpen ? 'visible' : 'hidden',
+  }))
+
+  useEffect(() => {
+    const content = contentRef.current
+    return () => {
+      if (content) gsap.killTweensOf(content)
+    }
+  }, [])
+
   useEffect(() => {
     const content = contentRef.current
     const inner = innerRef.current
     if (!content || !inner) return
 
-    // Prevent animation flash on first client render
+    // Skip animation on initial mount; initialStyle already matches SSR & hydration state
     if (!isMountedRef.current) {
       isMountedRef.current = true
-      if (isOpen) {
-        gsap.set(content, { height: 'auto', opacity: 1, visibility: 'visible' })
-      } else {
-        gsap.set(content, { height: 0, opacity: 0, visibility: 'hidden' })
-      }
+      return
+    }
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    gsap.killTweensOf(content)
+
+    if (prefersReducedMotion) {
+      gsap.set(
+        content,
+        isOpen
+          ? { height: 'auto', opacity: 1, visibility: 'visible' }
+          : { height: 0, opacity: 0, visibility: 'hidden' }
+      )
       return
     }
 
     if (isOpen) {
-      // Smooth GSAP expansion transition
-      gsap.killTweensOf(content)
+      const targetHeight = inner.getBoundingClientRect().height || inner.offsetHeight
       gsap.set(content, { visibility: 'visible' })
-      gsap.fromTo(
-        content,
-        { height: 0, opacity: 0 },
-        {
-          height: inner.offsetHeight,
-          opacity: 1,
-          duration: 0.45,
-          ease: 'power2.out',
-          onComplete: () => {
-            // Keep height auto for responsive fluid typography on resize
-            gsap.set(content, { height: 'auto' })
-          },
-        }
-      )
+      gsap.to(content, {
+        height: targetHeight,
+        opacity: 1,
+        duration: 0.45,
+        ease: 'power2.out',
+        onComplete: () => {
+          // Keep height auto for responsive fluid typography on resize
+          gsap.set(content, { height: 'auto' })
+        },
+      })
     } else {
-      // Smooth GSAP collapse transition
-      gsap.killTweensOf(content)
-      const currentHeight = content.offsetHeight
-      gsap.fromTo(
-        content,
-        { height: currentHeight, opacity: 1 },
-        {
-          height: 0,
-          opacity: 0,
-          duration: 0.35,
-          ease: 'power2.inOut',
-          onComplete: () => {
-            gsap.set(content, { visibility: 'hidden' })
-          },
-        }
-      )
+      // Lock current pixel height (converting 'auto' cleanly) before collapsing to 0
+      const currentHeight = content.getBoundingClientRect().height || content.offsetHeight
+      gsap.set(content, { height: currentHeight, visibility: 'visible' })
+      gsap.to(content, {
+        height: 0,
+        opacity: 0,
+        duration: 0.35,
+        ease: 'power2.inOut',
+        onComplete: () => {
+          gsap.set(content, { visibility: 'hidden' })
+        },
+      })
     }
   }, [isOpen])
 
@@ -128,11 +141,7 @@ function FaqRow({ faq, isOpen, onToggle }: FaqRowProps) {
       <div
         ref={contentRef}
         className="overflow-hidden w-full"
-        style={{
-          height: isOpen ? 'auto' : 0,
-          opacity: isOpen ? 1 : 0,
-          visibility: isOpen ? 'visible' : 'hidden',
-        }}
+        style={initialStyle}
       >
         <div
           ref={innerRef}
