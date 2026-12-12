@@ -1333,17 +1333,7 @@ export interface Page {
              * Studio workshop location (e.g. Lahore, Punjab, Pakistan).
              */
             location?: string | null;
-            directInquiriesHeading?: string | null;
-            callHeading?: string | null;
-            callSubtext?: string | null;
-            emailHeading?: string | null;
-            emailSubtext?: string | null;
-            hoursHeading?: string | null;
-            hoursSubtext?: string | null;
-            locationHeading?: string | null;
-            locationSubtext?: string | null;
             whatsappButtonLabel?: string | null;
-            formHeading?: string | null;
             nameLabel?: string | null;
             namePlaceholder?: string | null;
             emailLabel?: string | null;
@@ -2091,17 +2081,7 @@ export interface PagesSelect<T extends boolean = true> {
               whatsappNumber?: T;
               hours?: T;
               location?: T;
-              directInquiriesHeading?: T;
-              callHeading?: T;
-              callSubtext?: T;
-              emailHeading?: T;
-              emailSubtext?: T;
-              hoursHeading?: T;
-              hoursSubtext?: T;
-              locationHeading?: T;
-              locationSubtext?: T;
               whatsappButtonLabel?: T;
-              formHeading?: T;
               nameLabel?: T;
               namePlaceholder?: T;
               emailLabel?: T;
