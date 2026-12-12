@@ -154,7 +154,7 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
               </ul>
             </div>
             {(navLinks[openPanel].featured || []).map((card: any, i: number) => (
-              <Link key={card.id || i} href={card.url || '/shop'} onClick={() => setOpenPanel(null)} className="group w-60">
+              <Link key={card.id || i} {...linkProps(card.cta)} onClick={() => setOpenPanel(null)} className="group w-60">
                 <span className="relative block aspect-[4/3] overflow-hidden rounded-[10px] bg-[var(--color-surface-subtle)]">
                   {card.image?.url && (
                     <Image src={card.image.url} alt="" fill sizes="240px" className="object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -162,6 +162,7 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
                 </span>
                 <span className="mt-2.5 block text-sm">{card.title}</span>
                 {card.subtitle && <span className="block text-xs text-[var(--color-text-muted)]">{card.subtitle}</span>}
+                {card.cta?.label && <span className="mt-1.5 block text-xs underline underline-offset-4">{card.cta.label}</span>}
               </Link>
             ))}
           </div>

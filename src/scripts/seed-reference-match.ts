@@ -68,8 +68,8 @@ await payload.updateGlobal({
         return {
           ...item,
           featured: [
-            { image: paintings, title: 'Paintings', subtitle: 'Placeholder caption', url: '/types/paintings' },
-            { image: flowers, title: 'Pipe cleaner flowers', subtitle: 'Placeholder caption', url: '/types/pipe-cleaner-crafts' },
+            { image: paintings, title: 'Paintings', subtitle: 'Placeholder caption', cta: custom('', '/types/paintings') },
+            { image: flowers, title: 'Pipe cleaner flowers', subtitle: 'Placeholder caption', cta: custom('', '/types/pipe-cleaner-crafts') },
           ],
         }
       }

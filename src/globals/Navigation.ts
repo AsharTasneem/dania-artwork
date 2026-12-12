@@ -38,7 +38,7 @@ export const Navigation: GlobalConfig = {
             { name: 'image', type: 'upload', relationTo: 'media' },
             { name: 'title', type: 'text', required: true },
             { name: 'subtitle', type: 'text' },
-            { name: 'url', type: 'text' },
+            { name: 'cta', type: 'group', label: 'CTA', fields: linkFields },
           ],
         },
         {

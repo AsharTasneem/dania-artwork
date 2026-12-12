@@ -22,6 +22,7 @@ import { Reviews } from './collections/Reviews'
 import { ShippingMethods } from './collections/ShippingMethods'
 import { Pages } from './collections/Pages'
 import { Testimonials } from './collections/Testimonials'
+import { ContactMessages } from './collections/ContactMessages'
 
 // Globals
 import { HomepageLayout } from './globals/HomepageLayout'
@@ -59,6 +60,7 @@ export default buildConfig({
     ShippingMethods,
     Pages,
     Testimonials,
+    ContactMessages,
   ],
   globals: [
     HomepageLayout,

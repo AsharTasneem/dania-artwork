@@ -1,21 +1,42 @@
 'use client'
 
 import React, { useState } from 'react'
-import { ArrowRight, Check } from 'lucide-react'
+import { ArrowRight, Check, Loader2 } from 'lucide-react'
+import { useStoreSettings } from '@/providers/StoreSettingsProvider'
 
 export function ContactForm({ data }: { data: any }) {
-  const [submitted, setSubmitted] = useState(false)
+  const settings = useStoreSettings()
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle')
+  const [error, setError] = useState<string | null>(null)
   const topics: Array<{ label: string; value: string }> = data?.topics || []
   const label = 'mb-1.5 block text-xs text-[var(--color-text-muted)]'
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setSubmitted(true)
+    if (status === 'sending') return
+    setError(null)
+    setStatus('sending')
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))),
+      })
+      if (res.ok) {
+        setStatus('sent')
+        return
+      }
+      const body = await res.json().catch(() => null)
+      setError(body?.error || settings?.messageContactError)
+    } catch {
+      setError(settings?.messageContactError)
+    }
+    setStatus('idle')
   }
 
-  if (submitted) {
+  if (status === 'sent') {
     return (
-      <div className="card-cream mt-7 px-6 py-10">
+      <div className="card-cream mt-7 px-6 py-10" role="status">
         <Check className="h-5 w-5" aria-hidden="true" />
         {data?.successTitle && <h2 className="mt-3 font-serif text-2xl italic">{data.successTitle}</h2>}
         {data?.successMessage && <p className="mt-2 text-sm text-[var(--color-text-secondary)]">{data.successMessage}</p>}
@@ -31,7 +52,7 @@ export function ContactForm({ data }: { data: any }) {
           <div className="flex flex-wrap gap-2">
             {topics.map((t, i) => (
               <label key={t.value} className="chip">
-                <input type="radio" name="topic" value={t.value} defaultChecked={i === 0} className="sr-only" />
+                <input type="radio" name="topic" value={t.label} defaultChecked={i === 0} className="sr-only" />
                 {t.label}
               </label>
             ))}
@@ -42,26 +63,35 @@ export function ContactForm({ data }: { data: any }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <label className={label}>
           {data?.nameLabel}
-          <input type="text" required placeholder={data?.namePlaceholder || undefined} className="field mt-1.5" />
+          <input type="text" name="name" required maxLength={100} autoComplete="name" placeholder={data?.namePlaceholder || undefined} className="field mt-1.5" />
         </label>
         <label className={label}>
           {data?.emailLabel}
-          <input type="email" required placeholder={data?.emailPlaceholder || undefined} className="field mt-1.5" />
+          <input type="email" name="email" required maxLength={200} autoComplete="email" placeholder={data?.emailPlaceholder || undefined} className="field mt-1.5" />
         </label>
       </div>
       <label className={label}>
         {data?.phoneLabel}
-        <input type="tel" placeholder={data?.phonePlaceholder || undefined} className="field mt-1.5" />
+        <input type="tel" name="phone" maxLength={40} autoComplete="tel" placeholder={data?.phonePlaceholder || undefined} className="field mt-1.5" />
       </label>
       <label className={label}>
         {data?.messageLabel}
-        <textarea required rows={6} placeholder={data?.messagePlaceholder || undefined} className="field mt-1.5 min-h-[140px] resize-y" />
+        <textarea name="message" required maxLength={3000} rows={6} placeholder={data?.messagePlaceholder || undefined} className="field mt-1.5 min-h-[140px] resize-y" />
       </label>
 
+      {/* Spam trap: hidden from people, tempting to bots */}
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute left-[-9999px] h-0 w-0" />
+
+      {error && (
+        <p role="alert" className="rounded-lg bg-red-50 px-3.5 py-3 text-sm text-red-700">
+          {error}
+        </p>
+      )}
+
       {data?.submitButtonLabel && (
-        <button type="submit" className="btn-primary">
-          {data.submitButtonLabel}
-          <ArrowRight className="h-3.5 w-3.5" />
+        <button type="submit" disabled={status === 'sending'} className="btn-primary">
+          {status === 'sending' ? settings?.labelSending : data.submitButtonLabel}
+          {status === 'sending' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowRight className="h-3.5 w-3.5" />}
         </button>
       )}
     </form>

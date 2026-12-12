@@ -84,6 +84,7 @@ export interface Config {
     'shipping-methods': ShippingMethod;
     pages: Page;
     testimonials: Testimonial;
+    'contact-messages': ContactMessage;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -107,6 +108,7 @@ export interface Config {
     'shipping-methods': ShippingMethodsSelect<false> | ShippingMethodsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
+    'contact-messages': ContactMessagesSelect<false> | ContactMessagesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -1745,6 +1747,21 @@ export interface Testimonial {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-messages".
+ */
+export interface ContactMessage {
+  id: number;
+  status: 'new' | 'replied' | 'closed';
+  name: string;
+  email: string;
+  phone?: string | null;
+  topic?: string | null;
+  message: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1830,6 +1847,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'testimonials';
         value: number | Testimonial;
+      } | null)
+    | ({
+        relationTo: 'contact-messages';
+        value: number | ContactMessage;
       } | null);
   globalSlug?: string | null;
   user:
@@ -2643,6 +2664,20 @@ export interface TestimonialsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-messages_select".
+ */
+export interface ContactMessagesSelect<T extends boolean = true> {
+  status?: T;
+  name?: T;
+  email?: T;
+  phone?: T;
+  topic?: T;
+  message?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -3360,7 +3395,45 @@ export interface Navigation {
           image?: (number | null) | Media;
           title: string;
           subtitle?: string | null;
-          url?: string | null;
+          cta?: {
+            /**
+             * Display label for the link or CTA button.
+             */
+            label?: string | null;
+            /**
+             * Choose whether this links to an internal store item or an external web address.
+             */
+            linkType?: ('internal' | 'custom') | null;
+            /**
+             * Select any internal page, category, product type, or product.
+             */
+            internalDoc?:
+              | ({
+                  relationTo: 'pages';
+                  value: number | Page;
+                } | null)
+              | ({
+                  relationTo: 'categories';
+                  value: number | Category;
+                } | null)
+              | ({
+                  relationTo: 'product-types';
+                  value: number | ProductType;
+                } | null)
+              | ({
+                  relationTo: 'products';
+                  value: number | Product;
+                } | null);
+            /**
+             * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+             */
+            url?: string | null;
+            /**
+             * Open link in a new browser tab
+             */
+            newTab?: boolean | null;
+            id?: string | null;
+          };
           id?: string | null;
         }[]
       | null;
@@ -3607,6 +3680,10 @@ export interface StoreSetting {
   labelSectionDelivery?: string | null;
   labelSectionShipping?: string | null;
   labelSectionPayment?: string | null;
+  labelSending?: string | null;
+  messageContactError?: string | null;
+  messageContactInvalid?: string | null;
+  messageContactTooMany?: string | null;
   textShippingReturns?: string | null;
   textShipNote?: string | null;
   textCatalogIntro?: string | null;
@@ -3946,7 +4023,16 @@ export interface NavigationSelect<T extends boolean = true> {
               image?: T;
               title?: T;
               subtitle?: T;
-              url?: T;
+              cta?:
+                | T
+                | {
+                    label?: T;
+                    linkType?: T;
+                    internalDoc?: T;
+                    url?: T;
+                    newTab?: T;
+                    id?: T;
+                  };
               id?: T;
             };
         children?:
@@ -4152,6 +4238,10 @@ export interface StoreSettingsSelect<T extends boolean = true> {
   labelSectionDelivery?: T;
   labelSectionShipping?: T;
   labelSectionPayment?: T;
+  labelSending?: T;
+  messageContactError?: T;
+  messageContactInvalid?: T;
+  messageContactTooMany?: T;
   textShippingReturns?: T;
   textShipNote?: T;
   textCatalogIntro?: T;

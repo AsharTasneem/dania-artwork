@@ -35,6 +35,6 @@ The design source is https://melora-drinkware-shop-v1.21st.app/ (a demo storefro
 
 ## Known issues, outside the redesign
 
-- The contact form shows success without sending.
+- Contact messages are saved to the `contact-messages` collection (staff only) through `/api/contact`. No email alert is sent; no email provider is configured.
 - The chosen variant and express shipping choice are not sent with orders.
 - A code audit found serious security problems in the API and access rules; fix them before taking real orders.
