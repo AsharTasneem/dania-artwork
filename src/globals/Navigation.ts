@@ -30,6 +30,18 @@ export const Navigation: GlobalConfig = {
           },
         },
         {
+          name: 'featured',
+          type: 'array',
+          maxRows: 2,
+          admin: { description: 'Picture cards shown inside the dropdown.' },
+          fields: [
+            { name: 'image', type: 'upload', relationTo: 'media' },
+            { name: 'title', type: 'text', required: true },
+            { name: 'subtitle', type: 'text' },
+            { name: 'url', type: 'text' },
+          ],
+        },
+        {
           name: 'children',
           type: 'array',
           admin: {

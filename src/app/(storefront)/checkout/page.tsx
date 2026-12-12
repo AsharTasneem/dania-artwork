@@ -8,15 +8,14 @@ import { Lock, ArrowLeft, Loader2, Tag, ShieldCheck } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
 import { useStoreSettings } from '@/providers/StoreSettingsProvider'
 
-const PAKISTAN_PROVINCES = [
-  'Punjab',
-  'Sindh',
-  'Khyber Pakhtunkhwa',
-  'Balochistan',
-  'Islamabad Capital Territory',
-  'Azad Jammu & Kashmir',
-  'Gilgit-Baltistan',
-]
+function SectionTitle({ step, label }: { step: string; label?: string | null }) {
+  return label ? (
+    <h2 className="flex items-baseline gap-3 font-serif text-[1.75rem] italic">
+      <span className="font-sans text-[0.6875rem] not-italic tracking-[0.16em] text-[var(--color-text-muted)]">{step}</span>
+      {label}
+    </h2>
+  ) : null
+}
 
 export default function CheckoutPage() {
   const router = useRouter()
@@ -24,6 +23,10 @@ export default function CheckoutPage() {
   const settings = useStoreSettings()
 
   const currency = settings?.currencySymbol || ''
+  const provinces: string[] = String(settings?.provinceOptions || '')
+    .split('\n')
+    .map((p) => p.trim())
+    .filter(Boolean)
 
   // Form states
   const [formData, setFormData] = useState({
@@ -33,9 +36,9 @@ export default function CheckoutPage() {
     street: '',
     apartment: '',
     city: '',
-    province: 'Punjab',
+    province: provinces[0] || '',
     postalCode: '',
-    country: 'Pakistan',
+    country: settings?.defaultCountry || '',
     paymentMethod: 'cod', // cod | bank_transfer | safepay | stripe
     customerNotes: '',
     whatsappUpdates: true,
@@ -64,19 +67,19 @@ export default function CheckoutPage() {
     return (
       <div className="py-24 max-w-[var(--max-content-width)] mx-auto px-4 text-center">
         {settings?.labelCartEmptyHeading && (
-          <h1 className="font-serif text-3xl font-normal text-[var(--color-text-primary)] mb-3">
+          <h1 className="page-title mb-3">
             {settings.labelCartEmptyHeading}
           </h1>
         )}
         {settings?.labelCartEmptySubtext && (
-          <p className="text-xs text-[var(--color-text-secondary)] mb-8">
+          <p className="text-sm text-[var(--color-text-secondary)] mb-8">
             {settings.labelCartEmptySubtext}
           </p>
         )}
         {settings?.labelExploreProducts && (
           <Link
             href="/shop"
-            className="px-8 py-3.5 bg-[var(--color-accent-tan)] text-white text-xs uppercase font-sans font-semibold tracking-widest inline-block"
+            className="btn-primary inline-block"
           >
             {settings.labelExploreProducts}
           </Link>
@@ -124,12 +127,12 @@ export default function CheckoutPage() {
     setSubmitError(null)
 
     if (!formData.fullName.trim() || !formData.phone.trim()) {
-      setSubmitError('Please complete required fields.')
+      setSubmitError(settings?.messageRequiredFields)
       return
     }
 
     if (!formData.street.trim() || !formData.city.trim()) {
-      setSubmitError('Please complete required delivery address fields.')
+      setSubmitError(settings?.messageRequiredAddress)
       return
     }
 
@@ -185,13 +188,14 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="py-12 md:py-16 max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="editorial-container pt-8">
       {/* Header */}
-      <div className="mb-10">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        {settings?.labelCheckoutTitle && <h1 className="page-title">{settings.labelCheckoutTitle}</h1>}
         {settings?.labelBackToCart && (
           <Link
             href="/cart"
-            className="inline-flex items-center space-x-2 text-xs uppercase font-sans tracking-widest text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors mb-4"
+            className="inline-flex items-center gap-2 text-[0.8125rem] underline underline-offset-4 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{settings.labelBackToCart}</span>
@@ -203,8 +207,9 @@ export default function CheckoutPage() {
         {/* Left Form: Details */}
         <div className="flex-1 space-y-10">
           {/* Section 1: Contact Information */}
-          <section className="bg-white p-6 sm:p-8 border border-[var(--color-border-subtle)] space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-sans">
+          <section className="space-y-4">
+            <SectionTitle step="01" label={settings?.labelSectionContact} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm font-sans">
               <div className="sm:col-span-2">
                 {settings?.labelFullName && (
                   <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
@@ -217,7 +222,7 @@ export default function CheckoutPage() {
                   placeholder={settings?.placeholderFullName}
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
+                  className="field"
                 />
               </div>
 
@@ -232,7 +237,7 @@ export default function CheckoutPage() {
                   placeholder={settings?.placeholderEmail}
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
+                  className="field"
                 />
               </div>
 
@@ -248,18 +253,18 @@ export default function CheckoutPage() {
                   placeholder={settings?.placeholderPhone}
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
+                  className="field"
                 />
               </div>
             </div>
 
             {settings?.labelWhatsappUpdates && (
-              <label className="flex items-center space-x-2 text-xs text-[var(--color-text-secondary)] cursor-pointer pt-2">
+              <label className="flex items-center space-x-2 text-sm text-[var(--color-text-secondary)] cursor-pointer pt-2">
                 <input
                   type="checkbox"
                   checked={formData.whatsappUpdates}
                   onChange={(e) => setFormData({ ...formData, whatsappUpdates: e.target.checked })}
-                  className="w-4 h-4 rounded text-[var(--color-accent-tan)] focus:ring-0 border-stone-300"
+                  className="w-4 h-4 rounded-lg text-[var(--color-accent-tan)] focus:ring-0 border-[var(--color-border-subtle)]"
                 />
                 <span>{settings.labelWhatsappUpdates}</span>
               </label>
@@ -267,8 +272,9 @@ export default function CheckoutPage() {
           </section>
 
           {/* Section 2: Delivery Address */}
-          <section className="bg-white p-6 sm:p-8 border border-[var(--color-border-subtle)] space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-sans">
+          <section className="space-y-4">
+            <SectionTitle step="02" label={settings?.labelSectionDelivery} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm font-sans">
               <div className="sm:col-span-2">
                 {settings?.labelStreetAddress && (
                   <label className="block text-[var(--color-text-secondary)] mb-1.5 font-medium">
@@ -281,7 +287,7 @@ export default function CheckoutPage() {
                   placeholder={settings?.placeholderStreetAddress}
                   value={formData.street}
                   onChange={(e) => setFormData({ ...formData, street: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
+                  className="field"
                 />
               </div>
 
@@ -296,7 +302,7 @@ export default function CheckoutPage() {
                   placeholder={settings?.placeholderApartment}
                   value={formData.apartment}
                   onChange={(e) => setFormData({ ...formData, apartment: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
+                  className="field"
                 />
               </div>
 
@@ -312,7 +318,7 @@ export default function CheckoutPage() {
                   placeholder={settings?.placeholderCity}
                   value={formData.city}
                   onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
+                  className="field"
                 />
               </div>
 
@@ -325,9 +331,9 @@ export default function CheckoutPage() {
                 <select
                   value={formData.province}
                   onChange={(e) => setFormData({ ...formData, province: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
+                  className="field"
                 >
-                  {PAKISTAN_PROVINCES.map((prov) => (
+                  {provinces.map((prov) => (
                     <option key={prov} value={prov}>
                       {prov}
                     </option>
@@ -346,7 +352,7 @@ export default function CheckoutPage() {
                   placeholder={settings?.placeholderPostalCode}
                   value={formData.postalCode}
                   onChange={(e) => setFormData({ ...formData, postalCode: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
+                  className="field"
                 />
               </div>
 
@@ -360,20 +366,21 @@ export default function CheckoutPage() {
                   type="text"
                   disabled
                   value={formData.country}
-                  className="w-full px-3.5 py-2.5 bg-stone-100 border border-[var(--color-border-subtle)] rounded-xs text-xs text-stone-600 cursor-not-allowed"
+                  className="field"
                 />
               </div>
             </div>
           </section>
 
           {/* Section 3: Shipping Speed */}
-          <section className="bg-white p-6 sm:p-8 border border-[var(--color-border-subtle)] space-y-4">
+          <section className="space-y-4">
+            <SectionTitle step="03" label={settings?.labelSectionShipping} />
             <div className="space-y-3">
               <label
-                className={`flex items-center justify-between p-4 border rounded-xs cursor-pointer transition-colors ${
+                className={`flex items-center justify-between p-4 border rounded-lg cursor-pointer transition-colors ${
                   shippingMethod === 'standard'
-                    ? 'border-[var(--color-accent-tan)] bg-[var(--color-surface-subtle)]'
-                    : 'border-[var(--color-border-subtle)] hover:bg-stone-50'
+                    ? 'border-[var(--color-primary)] bg-[var(--color-surface-subtle)]'
+                    : 'border-[var(--color-border-subtle)] hover:bg-[var(--color-canvas-bg)]'
                 }`}
               >
                 <div className="flex items-center space-x-3">
@@ -386,27 +393,27 @@ export default function CheckoutPage() {
                   />
                   <div>
                     {settings?.labelStandardShippingTitle && (
-                      <span className="font-semibold text-xs text-[var(--color-text-primary)] block">
+                      <span className="font-medium text-sm text-[var(--color-text-primary)] block">
                         {settings.labelStandardShippingTitle}
                       </span>
                     )}
                     {settings?.labelStandardShippingSubtitle && (
-                      <span className="text-[11px] text-[var(--color-text-secondary)]">
+                      <span className="text-sm text-[var(--color-text-secondary)]">
                         {settings.labelStandardShippingSubtitle}
                       </span>
                     )}
                   </div>
                 </div>
-                <span className="text-xs font-semibold text-[var(--color-text-primary)]">
+                <span className="text-sm font-medium text-[var(--color-text-primary)]">
                   {subtotal >= 5000 ? settings?.labelFreeShipping : `${currency} 250`}
                 </span>
               </label>
 
               <label
-                className={`flex items-center justify-between p-4 border rounded-xs cursor-pointer transition-colors ${
+                className={`flex items-center justify-between p-4 border rounded-lg cursor-pointer transition-colors ${
                   shippingMethod === 'express'
-                    ? 'border-[var(--color-accent-tan)] bg-[var(--color-surface-subtle)]'
-                    : 'border-[var(--color-border-subtle)] hover:bg-stone-50'
+                    ? 'border-[var(--color-primary)] bg-[var(--color-surface-subtle)]'
+                    : 'border-[var(--color-border-subtle)] hover:bg-[var(--color-canvas-bg)]'
                 }`}
               >
                 <div className="flex items-center space-x-3">
@@ -419,18 +426,18 @@ export default function CheckoutPage() {
                   />
                   <div>
                     {settings?.labelExpressShippingTitle && (
-                      <span className="font-semibold text-xs text-[var(--color-text-primary)] block">
+                      <span className="font-medium text-sm text-[var(--color-text-primary)] block">
                         {settings.labelExpressShippingTitle}
                       </span>
                     )}
                     {settings?.labelExpressShippingSubtitle && (
-                      <span className="text-[11px] text-[var(--color-text-secondary)]">
+                      <span className="text-sm text-[var(--color-text-secondary)]">
                         {settings.labelExpressShippingSubtitle}
                       </span>
                     )}
                   </div>
                 </div>
-                <span className="text-xs font-semibold text-[var(--color-text-primary)]">
+                <span className="text-sm font-medium text-[var(--color-text-primary)]">
                   {currency} 450
                 </span>
               </label>
@@ -438,14 +445,15 @@ export default function CheckoutPage() {
           </section>
 
           {/* Section 4: Payment Methods */}
-          <section className="bg-white p-6 sm:p-8 border border-[var(--color-border-subtle)] space-y-4">
+          <section className="space-y-4">
+            <SectionTitle step="04" label={settings?.labelSectionPayment} />
             <div className="space-y-3">
               {/* Cash on Delivery */}
               <label
-                className={`block p-4 border rounded-xs cursor-pointer transition-colors ${
+                className={`block p-4 border rounded-lg cursor-pointer transition-colors ${
                   formData.paymentMethod === 'cod'
-                    ? 'border-[var(--color-accent-tan)] bg-[var(--color-surface-subtle)]'
-                    : 'border-[var(--color-border-subtle)] hover:bg-stone-50'
+                    ? 'border-[var(--color-primary)] bg-[var(--color-surface-subtle)]'
+                    : 'border-[var(--color-border-subtle)] hover:bg-[var(--color-canvas-bg)]'
                 }`}
               >
                 <div className="flex items-center space-x-3">
@@ -458,12 +466,12 @@ export default function CheckoutPage() {
                   />
                   <div>
                     {settings?.labelCodTitle && (
-                      <span className="font-semibold text-xs text-[var(--color-text-primary)] block">
+                      <span className="font-medium text-sm text-[var(--color-text-primary)] block">
                         {settings.labelCodTitle}
                       </span>
                     )}
                     {settings?.labelCodDescription && (
-                      <span className="text-[11px] text-[var(--color-text-secondary)]">
+                      <span className="text-sm text-[var(--color-text-secondary)]">
                         {settings.labelCodDescription}
                       </span>
                     )}
@@ -473,10 +481,10 @@ export default function CheckoutPage() {
 
               {/* Direct Bank Transfer / Raast */}
               <label
-                className={`block p-4 border rounded-xs cursor-pointer transition-colors ${
+                className={`block p-4 border rounded-lg cursor-pointer transition-colors ${
                   formData.paymentMethod === 'bank_transfer'
-                    ? 'border-[var(--color-accent-tan)] bg-[var(--color-surface-subtle)]'
-                    : 'border-[var(--color-border-subtle)] hover:bg-stone-50'
+                    ? 'border-[var(--color-primary)] bg-[var(--color-surface-subtle)]'
+                    : 'border-[var(--color-border-subtle)] hover:bg-[var(--color-canvas-bg)]'
                 }`}
               >
                 <div className="flex items-center space-x-3">
@@ -489,12 +497,12 @@ export default function CheckoutPage() {
                   />
                   <div>
                     {settings?.labelBankTransferTitle && (
-                      <span className="font-semibold text-xs text-[var(--color-text-primary)] block">
+                      <span className="font-medium text-sm text-[var(--color-text-primary)] block">
                         {settings.labelBankTransferTitle}
                       </span>
                     )}
                     {settings?.labelBankTransferDescription && (
-                      <span className="text-[11px] text-[var(--color-text-secondary)]">
+                      <span className="text-sm text-[var(--color-text-secondary)]">
                         {settings.labelBankTransferDescription}
                       </span>
                     )}
@@ -504,10 +512,10 @@ export default function CheckoutPage() {
 
               {/* Safepay (Cards & Digital Wallets) */}
               <label
-                className={`block p-4 border rounded-xs cursor-pointer transition-colors ${
+                className={`block p-4 border rounded-lg cursor-pointer transition-colors ${
                   formData.paymentMethod === 'safepay'
-                    ? 'border-[var(--color-accent-tan)] bg-[var(--color-surface-subtle)]'
-                    : 'border-[var(--color-border-subtle)] hover:bg-stone-50'
+                    ? 'border-[var(--color-primary)] bg-[var(--color-surface-subtle)]'
+                    : 'border-[var(--color-border-subtle)] hover:bg-[var(--color-canvas-bg)]'
                 }`}
               >
                 <div className="flex items-center space-x-3">
@@ -520,12 +528,12 @@ export default function CheckoutPage() {
                   />
                   <div>
                     {settings?.labelSafepayTitle && (
-                      <span className="font-semibold text-xs text-[var(--color-text-primary)] block">
+                      <span className="font-medium text-sm text-[var(--color-text-primary)] block">
                         {settings.labelSafepayTitle}
                       </span>
                     )}
                     {settings?.labelSafepayDescription && (
-                      <span className="text-[11px] text-[var(--color-text-secondary)]">
+                      <span className="text-sm text-[var(--color-text-secondary)]">
                         {settings.labelSafepayDescription}
                       </span>
                     )}
@@ -535,10 +543,10 @@ export default function CheckoutPage() {
 
               {/* Stripe (International) */}
               <label
-                className={`block p-4 border rounded-xs cursor-pointer transition-colors ${
+                className={`block p-4 border rounded-lg cursor-pointer transition-colors ${
                   formData.paymentMethod === 'stripe'
-                    ? 'border-[var(--color-accent-tan)] bg-[var(--color-surface-subtle)]'
-                    : 'border-[var(--color-border-subtle)] hover:bg-stone-50'
+                    ? 'border-[var(--color-primary)] bg-[var(--color-surface-subtle)]'
+                    : 'border-[var(--color-border-subtle)] hover:bg-[var(--color-canvas-bg)]'
                 }`}
               >
                 <div className="flex items-center space-x-3">
@@ -551,12 +559,12 @@ export default function CheckoutPage() {
                   />
                   <div>
                     {settings?.labelStripeTitle && (
-                      <span className="font-semibold text-xs text-[var(--color-text-primary)] block">
+                      <span className="font-medium text-sm text-[var(--color-text-primary)] block">
                         {settings.labelStripeTitle}
                       </span>
                     )}
                     {settings?.labelStripeDescription && (
-                      <span className="text-[11px] text-[var(--color-text-secondary)]">
+                      <span className="text-sm text-[var(--color-text-secondary)]">
                         {settings.labelStripeDescription}
                       </span>
                     )}
@@ -567,9 +575,9 @@ export default function CheckoutPage() {
           </section>
 
           {/* Special Workshop Notes */}
-          <div className="bg-white p-6 sm:p-8 border border-[var(--color-border-subtle)] space-y-3">
+          <div className="space-y-3">
             {settings?.labelOrderNotes && (
-              <label className="block text-xs uppercase font-sans font-semibold tracking-wider text-[var(--color-text-primary)]">
+              <label className="block text-sm font-sans font-medium text-[var(--color-text-primary)]">
                 {settings.labelOrderNotes}
               </label>
             )}
@@ -578,18 +586,18 @@ export default function CheckoutPage() {
               placeholder={settings?.placeholderOrderNotes}
               value={formData.customerNotes}
               onChange={(e) => setFormData({ ...formData, customerNotes: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)] text-xs text-[var(--color-text-primary)]"
+              className="field"
             />
           </div>
         </div>
 
         {/* Right Sidebar: Order Summary & Placement */}
         <div className="w-full lg:w-96 shrink-0">
-          <div className="bg-white border border-[var(--color-border-subtle)] p-6 sm:p-8 space-y-6 sticky top-28 shadow-xs">
+          <div className="card-cream space-y-6 p-6 lg:sticky lg:top-40">
             {settings?.labelOrderSummary && (
-              <h3 className="font-sans text-xs uppercase font-semibold tracking-[0.2em] text-[var(--color-text-primary)] border-b border-[var(--color-border-subtle)] pb-4">
+              <h2 className="font-serif text-[1.75rem] italic">
                 {settings.labelOrderSummary} ({items.length})
-              </h3>
+              </h2>
             )}
 
             {/* Line items thumbnail stack */}
@@ -599,30 +607,30 @@ export default function CheckoutPage() {
                   typeof item.salePrice === 'number' && item.salePrice > 0 ? item.salePrice : item.price
 
                 return (
-                  <div key={item.id} className="flex items-center space-x-3 text-xs">
-                    <div className="relative w-14 h-14 bg-stone-100 border border-stone-200 shrink-0 overflow-hidden">
+                  <div key={item.id} className="flex items-center space-x-3 text-sm">
+                    <div className="relative w-14 h-14 bg-[var(--color-canvas-bg)] border border-[var(--color-border-subtle)] shrink-0 overflow-hidden">
                       {item.image && (
                         <Image src={item.image} alt={item.title} fill className="object-cover" />
                       )}
-                      <span className="absolute bottom-0 right-0 bg-stone-800 text-white text-[9px] px-1 font-bold">
+                      <span className="absolute bottom-0 right-0 bg-black text-white text-sm px-1 font-medium">
                         {item.quantity}x
                       </span>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-stone-900 truncate">{item.title}</p>
+                      <p className="font-medium text-[var(--color-text-primary)] truncate">{item.title}</p>
                       {item.inventoryType === 'made_to_order' && settings?.labelStockMadeToOrder && (
-                        <span className="text-[10px] text-[var(--color-accent-tan)] font-semibold block">
+                        <span className="text-sm text-[var(--color-accent-tan)] font-medium block">
                           {settings.labelStockMadeToOrder}
                         </span>
                       )}
                       {item.customNotes && (
-                        <p className="text-[10px] text-stone-500 italic truncate">
+                        <p className="text-sm text-[var(--color-text-secondary)] italic truncate">
                           &quot;{item.customNotes}&quot;
                         </p>
                       )}
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="font-semibold text-stone-900">
+                      <span className="font-medium text-[var(--color-text-primary)]">
                         {currency} {(effectivePrice * item.quantity).toLocaleString()}
                       </span>
                     </div>
@@ -634,7 +642,7 @@ export default function CheckoutPage() {
             {/* Coupon Code Input */}
             <div className="border-t border-[var(--color-border-subtle)] pt-4">
               {settings?.labelCouponCode && (
-                <label className="block text-[11px] font-sans font-medium text-[var(--color-text-secondary)] mb-2 flex items-center space-x-1.5">
+                <label className="block text-sm font-sans font-medium text-[var(--color-text-secondary)] mb-2 flex items-center space-x-1.5">
                   <Tag className="w-3.5 h-3.5" />
                   <span>{settings.labelCouponCode}</span>
                 </label>
@@ -645,14 +653,14 @@ export default function CheckoutPage() {
                   placeholder={settings?.placeholderCouponCode}
                   value={couponCode}
                   onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                  className="flex-1 px-3 py-2 bg-stone-50 border border-[var(--color-border-subtle)] rounded-xs uppercase text-xs text-[var(--color-text-primary)] focus:bg-white focus:outline-none focus:border-[var(--color-accent-tan)]"
+                  className="field flex-1 min-w-0 uppercase"
                 />
                 {settings?.labelApplyCoupon && (
                   <button
                     type="button"
                     onClick={handleApplyCoupon}
                     disabled={couponLoading || !couponCode.trim()}
-                    className="px-4 py-2 bg-[var(--color-accent-charcoal)] hover:bg-[var(--color-accent-charcoal-hover)] disabled:opacity-50 text-white text-xs uppercase font-sans font-medium tracking-wider transition-colors cursor-pointer"
+                    className="btn-primary disabled:opacity-50 cursor-pointer"
                   >
                     {couponLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : settings.labelApplyCoupon}
                   </button>
@@ -661,7 +669,7 @@ export default function CheckoutPage() {
 
               {couponMessage && (
                 <p
-                  className={`text-[11px] mt-1.5 font-medium ${
+                  className={`text-sm mt-1.5 font-medium ${
                     couponMessage.isError ? 'text-red-600' : 'text-emerald-700'
                   }`}
                 >
@@ -671,7 +679,7 @@ export default function CheckoutPage() {
             </div>
 
             {/* Calculations Breakdown */}
-            <div className="border-t border-[var(--color-border-subtle)] pt-4 space-y-2.5 text-xs font-sans">
+            <div className="border-t border-[var(--color-border-subtle)] pt-4 space-y-2.5 text-sm font-sans">
               {settings?.labelItemsSubtotal && (
                 <div className="flex justify-between text-[var(--color-text-secondary)]">
                   <span>{settings.labelItemsSubtotal}</span>
@@ -691,9 +699,9 @@ export default function CheckoutPage() {
                 </div>
               )}
               {settings?.labelTotalPayable && (
-                <div className="border-t border-dashed border-stone-200 pt-3 flex justify-between items-center text-sm font-semibold text-[var(--color-text-primary)]">
+                <div className="border-t border-dashed border-[var(--color-border-subtle)] pt-3 flex justify-between items-center text-sm font-medium text-[var(--color-text-primary)]">
                   <span>{settings.labelTotalPayable}</span>
-                  <span className="font-serif text-2xl font-bold text-[var(--color-accent-tan)]">
+                  <span className="font-serif text-2xl font-medium text-[var(--color-accent-tan)]">
                     {currency} {grandTotal.toLocaleString()}
                   </span>
                 </div>
@@ -702,7 +710,7 @@ export default function CheckoutPage() {
 
             {/* Error banner if submit fails */}
             {submitError && (
-              <div className="p-3 bg-red-50 border border-red-200 text-xs text-red-700 leading-relaxed rounded-xs">
+              <div className="p-3 bg-red-50 border border-red-200 text-sm text-red-700 leading-relaxed rounded-lg">
                 {submitError}
               </div>
             )}
@@ -712,7 +720,7 @@ export default function CheckoutPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-4 bg-[var(--color-accent-tan)] hover:bg-[var(--color-accent-tan-hover)] disabled:opacity-60 text-white text-xs uppercase font-sans font-semibold tracking-[0.2em] flex items-center justify-center space-x-2 shadow-sm transition-all duration-300 cursor-pointer"
+                className="btn-primary w-full disabled:opacity-60 flex items-center justify-center space-x-2 cursor-pointer"
               >
                 {isSubmitting ? (
                   <>
@@ -730,7 +738,7 @@ export default function CheckoutPage() {
 
             {/* Trust Badges */}
             {settings?.labelAuthenticBadge && (
-              <div className="pt-2 flex items-center justify-center space-x-2 text-[10px] text-stone-500 uppercase tracking-widest text-center">
+              <div className="pt-2 flex items-center justify-center space-x-2 text-sm text-[var(--color-text-secondary)] text-center">
                 <ShieldCheck className="w-4 h-4 text-emerald-600" />
                 <span>{settings.labelAuthenticBadge}</span>
               </div>

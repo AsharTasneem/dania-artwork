@@ -568,6 +568,18 @@ export interface Product {
       }[]
     | null;
   /**
+   * Small line under the name on product cards (e.g. size).
+   */
+  cardSubtitle?: string | null;
+  /**
+   * Product page "Details" panel. One point per line.
+   */
+  details?: string | null;
+  /**
+   * Product page "Care" panel. One point per line.
+   */
+  care?: string | null;
+  /**
    * Brief artisanal summary displayed on product cards and quick-view modals.
    */
   shortDescription?: string | null;
@@ -845,6 +857,16 @@ export interface Page {
    */
   slug?: string | null;
   /**
+   * Small capitals line above the page title.
+   */
+  kicker?: string | null;
+  /**
+   * If set, the text and this photo sit side by side.
+   */
+  coverImage?: (number | null) | Media;
+  coverButtonLabel?: string | null;
+  coverButtonUrl?: string | null;
+  /**
    * Main page content (WordPress-style rich text editor with headings, paragraphs, bullet lists, links, etc.).
    */
   content?: {
@@ -883,6 +905,315 @@ export interface Page {
    */
   layout?:
     | (
+        | {
+            image?: (number | null) | Media;
+            /**
+             * Press Enter to control line breaks.
+             */
+            headline: string;
+            text?: string | null;
+            button?: {
+              /**
+               * Display label for the link or CTA button.
+               */
+              label?: string | null;
+              /**
+               * Choose whether this links to an internal store item or an external web address.
+               */
+              linkType?: ('internal' | 'custom') | null;
+              /**
+               * Select any internal page, category, product type, or product.
+               */
+              internalDoc?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'categories';
+                    value: number | Category;
+                  } | null)
+                | ({
+                    relationTo: 'product-types';
+                    value: number | ProductType;
+                  } | null)
+                | ({
+                    relationTo: 'products';
+                    value: number | Product;
+                  } | null);
+              /**
+               * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+               */
+              url?: string | null;
+              /**
+               * Open link in a new browser tab
+               */
+              newTab?: boolean | null;
+            };
+            footnote?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'editorialHero';
+          }
+        | {
+            /**
+             * The sentence in order. Each part can be followed by a small photo.
+             */
+            parts?:
+              | {
+                  text: string;
+                  image?: (number | null) | Media;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Final words, shown in grey.
+             */
+            mutedText?: string | null;
+            button?: {
+              /**
+               * Display label for the link or CTA button.
+               */
+              label?: string | null;
+              /**
+               * Choose whether this links to an internal store item or an external web address.
+               */
+              linkType?: ('internal' | 'custom') | null;
+              /**
+               * Select any internal page, category, product type, or product.
+               */
+              internalDoc?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'categories';
+                    value: number | Category;
+                  } | null)
+                | ({
+                    relationTo: 'product-types';
+                    value: number | ProductType;
+                  } | null)
+                | ({
+                    relationTo: 'products';
+                    value: number | Product;
+                  } | null);
+              /**
+               * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+               */
+              url?: string | null;
+              /**
+               * Open link in a new browser tab
+               */
+              newTab?: boolean | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'statementText';
+          }
+        | {
+            title?: string | null;
+            description?: string | null;
+            source?: ('latest' | 'featured' | 'manual' | 'category') | null;
+            products?: (number | Product)[] | null;
+            category?: (number | null) | Category;
+            limit?: number | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'featuredProducts';
+          }
+        | {
+            items?:
+              | {
+                  icon?: ('gift' | 'truck' | 'lock' | 'chat' | 'box' | 'sparkle' | 'shield') | null;
+                  title: string;
+                  text?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'benefitCards';
+          }
+        | {
+            /**
+             * First tile is large, the next two are stacked beside it.
+             */
+            tiles?:
+              | {
+                  image?: (number | null) | Media;
+                  note?: string | null;
+                  /**
+                   * Display label for the link or CTA button.
+                   */
+                  label?: string | null;
+                  /**
+                   * Choose whether this links to an internal store item or an external web address.
+                   */
+                  linkType?: ('internal' | 'custom') | null;
+                  /**
+                   * Select any internal page, category, product type, or product.
+                   */
+                  internalDoc?:
+                    | ({
+                        relationTo: 'pages';
+                        value: number | Page;
+                      } | null)
+                    | ({
+                        relationTo: 'categories';
+                        value: number | Category;
+                      } | null)
+                    | ({
+                        relationTo: 'product-types';
+                        value: number | ProductType;
+                      } | null)
+                    | ({
+                        relationTo: 'products';
+                        value: number | Product;
+                      } | null);
+                  /**
+                   * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+                   */
+                  url?: string | null;
+                  /**
+                   * Open link in a new browser tab
+                   */
+                  newTab?: boolean | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'categoryMosaic';
+          }
+        | {
+            title?: string | null;
+            description?: string | null;
+            ratingText?: string | null;
+            pauseLabel?: string | null;
+            playLabel?: string | null;
+            avatars?: (number | Media)[] | null;
+            reviews?:
+              | {
+                  quote: string;
+                  author?: string | null;
+                  rating?: number | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'reviewCarousel';
+          }
+        | {
+            eyebrow?: string | null;
+            title?: string | null;
+            product?: (number | null) | Product;
+            /**
+             * Up to three. Leave empty to use the product photos.
+             */
+            images?: (number | Media)[] | null;
+            tag?: string | null;
+            description?: string | null;
+            viewProductLabel?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'productSpotlight';
+          }
+        | {
+            personImage?: (number | null) | Media;
+            personNote?: string | null;
+            signature?: string | null;
+            personLink?: {
+              /**
+               * Display label for the link or CTA button.
+               */
+              label?: string | null;
+              /**
+               * Choose whether this links to an internal store item or an external web address.
+               */
+              linkType?: ('internal' | 'custom') | null;
+              /**
+               * Select any internal page, category, product type, or product.
+               */
+              internalDoc?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'categories';
+                    value: number | Category;
+                  } | null)
+                | ({
+                    relationTo: 'product-types';
+                    value: number | ProductType;
+                  } | null)
+                | ({
+                    relationTo: 'products';
+                    value: number | Product;
+                  } | null);
+              /**
+               * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+               */
+              url?: string | null;
+              /**
+               * Open link in a new browser tab
+               */
+              newTab?: boolean | null;
+            };
+            eyebrow?: string | null;
+            title?: string | null;
+            faqs?:
+              | {
+                  title: string;
+                  description: string;
+                  id?: string | null;
+                }[]
+              | null;
+            button?: {
+              /**
+               * Display label for the link or CTA button.
+               */
+              label?: string | null;
+              /**
+               * Choose whether this links to an internal store item or an external web address.
+               */
+              linkType?: ('internal' | 'custom') | null;
+              /**
+               * Select any internal page, category, product type, or product.
+               */
+              internalDoc?:
+                | ({
+                    relationTo: 'pages';
+                    value: number | Page;
+                  } | null)
+                | ({
+                    relationTo: 'categories';
+                    value: number | Category;
+                  } | null)
+                | ({
+                    relationTo: 'product-types';
+                    value: number | ProductType;
+                  } | null)
+                | ({
+                    relationTo: 'products';
+                    value: number | Product;
+                  } | null);
+              /**
+               * Enter complete URL (e.g. https://www.instagram.com/daniaspaintbrush or https://...)
+               */
+              url?: string | null;
+              /**
+               * Open link in a new browser tab
+               */
+              newTab?: boolean | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'faqPanel';
+          }
         | {
             /**
              * Full-width editorial hero slides.
@@ -1333,6 +1664,12 @@ export interface Page {
              * Studio workshop location (e.g. Lahore, Punjab, Pakistan).
              */
             location?: string | null;
+            personImage?: (number | null) | Media;
+            personName?: string | null;
+            personRole?: string | null;
+            replyNote?: string | null;
+            studioHeading?: string | null;
+            quickHeading?: string | null;
             whatsappButtonLabel?: string | null;
             nameLabel?: string | null;
             namePlaceholder?: string | null;
@@ -1758,6 +2095,9 @@ export interface ProductsSelect<T extends boolean = true> {
         image?: T;
         id?: T;
       };
+  cardSubtitle?: T;
+  details?: T;
+  care?: T;
   shortDescription?: T;
   description?: T;
   dynamicAttributes?: T;
@@ -1921,6 +2261,10 @@ export interface ShippingMethodsSelect<T extends boolean = true> {
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
+  kicker?: T;
+  coverImage?: T;
+  coverButtonLabel?: T;
+  coverButtonUrl?: T;
   content?: T;
   faqs?:
     | T
@@ -1932,6 +2276,161 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
+        editorialHero?:
+          | T
+          | {
+              image?: T;
+              headline?: T;
+              text?: T;
+              button?:
+                | T
+                | {
+                    label?: T;
+                    linkType?: T;
+                    internalDoc?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              footnote?: T;
+              id?: T;
+              blockName?: T;
+            };
+        statementText?:
+          | T
+          | {
+              parts?:
+                | T
+                | {
+                    text?: T;
+                    image?: T;
+                    id?: T;
+                  };
+              mutedText?: T;
+              button?:
+                | T
+                | {
+                    label?: T;
+                    linkType?: T;
+                    internalDoc?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        featuredProducts?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              source?: T;
+              products?: T;
+              category?: T;
+              limit?: T;
+              id?: T;
+              blockName?: T;
+            };
+        benefitCards?:
+          | T
+          | {
+              items?:
+                | T
+                | {
+                    icon?: T;
+                    title?: T;
+                    text?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        categoryMosaic?:
+          | T
+          | {
+              tiles?:
+                | T
+                | {
+                    image?: T;
+                    note?: T;
+                    label?: T;
+                    linkType?: T;
+                    internalDoc?: T;
+                    url?: T;
+                    newTab?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        reviewCarousel?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              ratingText?: T;
+              pauseLabel?: T;
+              playLabel?: T;
+              avatars?: T;
+              reviews?:
+                | T
+                | {
+                    quote?: T;
+                    author?: T;
+                    rating?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        productSpotlight?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              product?: T;
+              images?: T;
+              tag?: T;
+              description?: T;
+              viewProductLabel?: T;
+              id?: T;
+              blockName?: T;
+            };
+        faqPanel?:
+          | T
+          | {
+              personImage?: T;
+              personNote?: T;
+              signature?: T;
+              personLink?:
+                | T
+                | {
+                    label?: T;
+                    linkType?: T;
+                    internalDoc?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              eyebrow?: T;
+              title?: T;
+              faqs?:
+                | T
+                | {
+                    title?: T;
+                    description?: T;
+                    id?: T;
+                  };
+              button?:
+                | T
+                | {
+                    label?: T;
+                    linkType?: T;
+                    internalDoc?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
         heroSlider?:
           | T
           | {
@@ -2081,6 +2580,12 @@ export interface PagesSelect<T extends boolean = true> {
               whatsappNumber?: T;
               hours?: T;
               location?: T;
+              personImage?: T;
+              personName?: T;
+              personRole?: T;
+              replyNote?: T;
+              studioHeading?: T;
+              quickHeading?: T;
               whatsappButtonLabel?: T;
               nameLabel?: T;
               namePlaceholder?: T;
@@ -2626,6 +3131,14 @@ export interface Header {
    */
   logo?: (number | null) | Media;
   /**
+   * Show the logo picture beside the handwritten brand name.
+   */
+  showLogoImage?: boolean | null;
+  /**
+   * Show the header see-through over the homepage hero.
+   */
+  overlayOnHome?: boolean | null;
+  /**
    * Toggle display of the top announcement bar.
    */
   showAnnouncement?: boolean | null;
@@ -2642,6 +3155,7 @@ export interface Footer {
     studioName?: string | null;
     supportPhone?: string | null;
     supportEmail?: string | null;
+    description?: string | null;
   };
   columnTwo?: {
     columnTitle?: string | null;
@@ -2739,6 +3253,10 @@ export interface Footer {
     youtubeUrl?: string | null;
     socialDescription?: string | null;
   };
+  /**
+   * Large faded wordmark at the bottom of the footer.
+   */
+  watermarkText?: string | null;
   copyrightText?: string | null;
   legalLinks?:
     | {
@@ -2834,6 +3352,18 @@ export interface Navigation {
      * Optional pill badge (e.g. "HOT", "NEW").
      */
     badgeText?: string | null;
+    /**
+     * Picture cards shown inside the dropdown.
+     */
+    featured?:
+      | {
+          image?: (number | null) | Media;
+          title: string;
+          subtitle?: string | null;
+          url?: string | null;
+          id?: string | null;
+        }[]
+      | null;
     /**
      * Optional nested dropdown links.
      */
@@ -3007,6 +3537,87 @@ export interface StoreSetting {
   labelCartButton?: string | null;
   labelBreadcrumbHome?: string | null;
   labelBreadcrumbShop?: string | null;
+  labelCartSubtotal?: string | null;
+  labelCartCheckout?: string | null;
+  labelSearching?: string | null;
+  labelSearchResultsTitle?: string | null;
+  labelSearchNoResults?: string | null;
+  labelSearchOpen?: string | null;
+  labelSearchClear?: string | null;
+  labelMenuToggle?: string | null;
+  labelCartOpen?: string | null;
+  labelCartClose?: string | null;
+  labelRemoveItem?: string | null;
+  labelDecreaseQty?: string | null;
+  labelIncreaseQty?: string | null;
+  labelDismiss?: string | null;
+  labelImagePlaceholder?: string | null;
+  labelBusinessDays?: string | null;
+  labelDays?: string | null;
+  labelSku?: string | null;
+  labelBadgeNewArrival?: string | null;
+  labelBank?: string | null;
+  labelAccountTitle?: string | null;
+  labelAccountNumber?: string | null;
+  labelRaastId?: string | null;
+  labelReference?: string | null;
+  labelStatus?: string | null;
+  labelPayment?: string | null;
+  labelErrorHeading?: string | null;
+  labelErrorDescription?: string | null;
+  labelTryAgain?: string | null;
+  defaultCountry?: string | null;
+  messageRequiredFields?: string | null;
+  messageRequiredAddress?: string | null;
+  messageCouponMissing?: string | null;
+  messageCouponNotFound?: string | null;
+  messageCouponNotActive?: string | null;
+  messageCouponExpired?: string | null;
+  messageCouponLimit?: string | null;
+  messageCouponMinimum?: string | null;
+  messageCouponApplied?: string | null;
+  messageCouponError?: string | null;
+  messageCartEmpty?: string | null;
+  messageShippingRequired?: string | null;
+  messageContactRequired?: string | null;
+  messageOrderError?: string | null;
+  labelViewBag?: string | null;
+  labelCartItem?: string | null;
+  labelCartItems?: string | null;
+  messageFreeShippingAway?: string | null;
+  messageFreeShippingDone?: string | null;
+  labelCartNote?: string | null;
+  labelDetails?: string | null;
+  labelCare?: string | null;
+  labelShippingReturns?: string | null;
+  labelPairsWell?: string | null;
+  labelMostLoved?: string | null;
+  labelAll?: string | null;
+  labelAllCategories?: string | null;
+  labelAnyPrice?: string | null;
+  labelUpTo?: string | null;
+  labelSortFeatured?: string | null;
+  labelSortPriceAsc?: string | null;
+  labelSortPriceDesc?: string | null;
+  labelPiece?: string | null;
+  labelPieces?: string | null;
+  labelCatalogKicker?: string | null;
+  labelCheckoutTitle?: string | null;
+  labelSectionContact?: string | null;
+  labelSectionDelivery?: string | null;
+  labelSectionShipping?: string | null;
+  labelSectionPayment?: string | null;
+  textShippingReturns?: string | null;
+  textShipNote?: string | null;
+  textCatalogIntro?: string | null;
+  /**
+   * Upper price limits for the shop filter, one per line.
+   */
+  priceOptions?: string | null;
+  /**
+   * One province per line.
+   */
+  provinceOptions?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -3239,6 +3850,8 @@ export interface HeaderSelect<T extends boolean = true> {
   brandName?: T;
   tagline?: T;
   logo?: T;
+  showLogoImage?: T;
+  overlayOnHome?: T;
   showAnnouncement?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -3255,6 +3868,7 @@ export interface FooterSelect<T extends boolean = true> {
         studioName?: T;
         supportPhone?: T;
         supportEmail?: T;
+        description?: T;
       };
   columnTwo?:
     | T
@@ -3296,6 +3910,7 @@ export interface FooterSelect<T extends boolean = true> {
         youtubeUrl?: T;
         socialDescription?: T;
       };
+  watermarkText?: T;
   copyrightText?: T;
   legalLinks?:
     | T
@@ -3325,6 +3940,15 @@ export interface NavigationSelect<T extends boolean = true> {
         url?: T;
         newTab?: T;
         badgeText?: T;
+        featured?:
+          | T
+          | {
+              image?: T;
+              title?: T;
+              subtitle?: T;
+              url?: T;
+              id?: T;
+            };
         children?:
           | T
           | {
@@ -3458,6 +4082,81 @@ export interface StoreSettingsSelect<T extends boolean = true> {
   labelCartButton?: T;
   labelBreadcrumbHome?: T;
   labelBreadcrumbShop?: T;
+  labelCartSubtotal?: T;
+  labelCartCheckout?: T;
+  labelSearching?: T;
+  labelSearchResultsTitle?: T;
+  labelSearchNoResults?: T;
+  labelSearchOpen?: T;
+  labelSearchClear?: T;
+  labelMenuToggle?: T;
+  labelCartOpen?: T;
+  labelCartClose?: T;
+  labelRemoveItem?: T;
+  labelDecreaseQty?: T;
+  labelIncreaseQty?: T;
+  labelDismiss?: T;
+  labelImagePlaceholder?: T;
+  labelBusinessDays?: T;
+  labelDays?: T;
+  labelSku?: T;
+  labelBadgeNewArrival?: T;
+  labelBank?: T;
+  labelAccountTitle?: T;
+  labelAccountNumber?: T;
+  labelRaastId?: T;
+  labelReference?: T;
+  labelStatus?: T;
+  labelPayment?: T;
+  labelErrorHeading?: T;
+  labelErrorDescription?: T;
+  labelTryAgain?: T;
+  defaultCountry?: T;
+  messageRequiredFields?: T;
+  messageRequiredAddress?: T;
+  messageCouponMissing?: T;
+  messageCouponNotFound?: T;
+  messageCouponNotActive?: T;
+  messageCouponExpired?: T;
+  messageCouponLimit?: T;
+  messageCouponMinimum?: T;
+  messageCouponApplied?: T;
+  messageCouponError?: T;
+  messageCartEmpty?: T;
+  messageShippingRequired?: T;
+  messageContactRequired?: T;
+  messageOrderError?: T;
+  labelViewBag?: T;
+  labelCartItem?: T;
+  labelCartItems?: T;
+  messageFreeShippingAway?: T;
+  messageFreeShippingDone?: T;
+  labelCartNote?: T;
+  labelDetails?: T;
+  labelCare?: T;
+  labelShippingReturns?: T;
+  labelPairsWell?: T;
+  labelMostLoved?: T;
+  labelAll?: T;
+  labelAllCategories?: T;
+  labelAnyPrice?: T;
+  labelUpTo?: T;
+  labelSortFeatured?: T;
+  labelSortPriceAsc?: T;
+  labelSortPriceDesc?: T;
+  labelPiece?: T;
+  labelPieces?: T;
+  labelCatalogKicker?: T;
+  labelCheckoutTitle?: T;
+  labelSectionContact?: T;
+  labelSectionDelivery?: T;
+  labelSectionShipping?: T;
+  labelSectionPayment?: T;
+  textShippingReturns?: T;
+  textShipNote?: T;
+  textCatalogIntro?: T;
+  priceOptions?: T;
+  provinceOptions?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

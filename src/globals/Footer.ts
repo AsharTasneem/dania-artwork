@@ -20,6 +20,7 @@ export const Footer: GlobalConfig = {
         { name: 'studioName', type: 'text', defaultValue: 'soul & lane / Dania Artwork' },
         { name: 'supportPhone', type: 'text', defaultValue: '+92 300 1234567' },
         { name: 'supportEmail', type: 'email', defaultValue: 'support@daniaartwork.com' },
+        { name: 'description', type: 'textarea' },
       ],
     },
     {
@@ -64,6 +65,11 @@ export const Footer: GlobalConfig = {
           defaultValue: 'Connect with our workshop community to see behind-the-scenes painting and crochet drops.',
         },
       ],
+    },
+    {
+      name: 'watermarkText',
+      type: 'text',
+      admin: { description: 'Large faded wordmark at the bottom of the footer.' },
     },
     {
       name: 'copyrightText',

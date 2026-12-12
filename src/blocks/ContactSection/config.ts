@@ -60,6 +60,12 @@ export const ContactSectionBlock: Block = {
         description: 'Studio workshop location (e.g. Lahore, Punjab, Pakistan).',
       },
     },
+    { name: 'personImage', type: 'upload', relationTo: 'media' },
+    { name: 'personName', type: 'text' },
+    { name: 'personRole', type: 'text' },
+    { name: 'replyNote', type: 'text' },
+    { name: 'studioHeading', type: 'text' },
+    { name: 'quickHeading', type: 'text' },
     {
       name: 'whatsappButtonLabel',
       type: 'text',

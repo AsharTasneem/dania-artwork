@@ -199,6 +199,9 @@ export const Products: CollectionConfig = {
         },
       ],
     },
+    { name: 'cardSubtitle', type: 'text', admin: { description: 'Small line under the name on product cards (e.g. size).' } },
+    { name: 'details', type: 'textarea', admin: { description: 'Product page "Details" panel. One point per line.' } },
+    { name: 'care', type: 'textarea', admin: { description: 'Product page "Care" panel. One point per line.' } },
     {
       name: 'shortDescription',
       type: 'textarea',

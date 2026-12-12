@@ -1,0 +1,48 @@
+import React from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
+import { getLinkHref } from '@/lib/get-link-href'
+
+export function CategoryMosaic({ data }: { data: any }) {
+  const tiles: any[] = data?.tiles || []
+  if (tiles.length === 0) return null
+
+  return (
+    <section className="editorial-section">
+      <div className="editorial-container grid gap-3 md:h-[860px] md:grid-cols-[1.12fr_1fr] md:grid-rows-2">
+        {tiles.map((tile, i) => (
+          <Link
+            key={tile.id || i}
+            href={getLinkHref(tile)}
+            className={`group relative block overflow-hidden rounded-[14px] bg-[var(--color-surface-overlay)] ${
+              i === 0 ? 'aspect-[4/5] md:row-span-2 md:aspect-auto' : 'aspect-[3/2] md:aspect-auto'
+            }`}
+          >
+            {tile.image?.url && (
+              <Image
+                src={tile.image.url}
+                alt={tile.image.alt || ''}
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+              />
+            )}
+            <span className="absolute inset-0 bg-gradient-to-t from-[rgba(30,22,19,0.7)] via-transparent to-transparent" />
+            <span className="absolute inset-x-0 bottom-0 px-6 py-6 text-white md:px-10 md:py-[34px]">
+              <span className="flex items-center justify-between gap-4 text-2xl md:text-[2.125rem]">
+                {tile.label}
+                <ArrowRight className="h-5 w-5 stroke-[1.5] transition-transform duration-500 group-hover:translate-x-1" aria-hidden="true" />
+              </span>
+              {tile.note && (
+                <span className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr]">
+                  <span className="overflow-hidden text-[0.9375rem] text-white/80">{tile.note}</span>
+                </span>
+              )}
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}

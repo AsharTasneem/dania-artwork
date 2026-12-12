@@ -1,4 +1,5 @@
 import React from 'react'
+import { GsapReveal } from '@/components/animation/GsapReveal'
 import { HeroSlider } from '@/components/cms/blocks/hero-slider'
 import { PromoSplitBanners } from '@/components/cms/blocks/promo-split-banner'
 import { CategoryQuadGrid, CategoryGrid } from '@/components/cms/blocks/category-grid'
@@ -9,6 +10,14 @@ import { RichTextSection } from '@/components/cms/blocks/rich-text-section'
 import { TestimonialsSection } from '@/components/cms/blocks/testimonials'
 import { ContactSection } from '@/components/cms/blocks/contact-section'
 import { FaqAccordion } from '@/components/cms/blocks/faq-accordion'
+import { EditorialHero } from '@/components/cms/blocks/editorial-hero'
+import { StatementText } from '@/components/cms/blocks/statement-text'
+import { FeaturedProducts } from '@/components/cms/blocks/featured-products'
+import { BenefitCards } from '@/components/cms/blocks/benefit-cards'
+import { CategoryMosaic } from '@/components/cms/blocks/category-mosaic'
+import { ReviewCarousel } from '@/components/cms/blocks/review-carousel'
+import { ProductSpotlight } from '@/components/cms/blocks/product-spotlight'
+import { FaqPanel } from '@/components/cms/blocks/faq-panel'
 
 // SINGLE SOURCE OF TRUTH: MAPPING PAYLOAD BLOCK SLUGS TO REACT COMPONENTS
 export const COMPONENT_REGISTRY: Record<string, React.ComponentType<any>> = {
@@ -22,6 +31,14 @@ export const COMPONENT_REGISTRY: Record<string, React.ComponentType<any>> = {
   testimonials: TestimonialsSection,
   contactSection: ContactSection,
   faqAccordion: FaqAccordion,
+  editorialHero: EditorialHero,
+  statementText: StatementText,
+  featuredProducts: FeaturedProducts,
+  benefitCards: BenefitCards,
+  categoryMosaic: CategoryMosaic,
+  reviewCarousel: ReviewCarousel,
+  productSpotlight: ProductSpotlight,
+  faqPanel: FaqPanel,
 }
 
 export interface BlockData {
@@ -61,7 +78,15 @@ export function ComponentGenerator({ blocks }: ComponentGeneratorProps) {
         }
 
         // Render component in the exact order received from Payload
-        return <Component key={block.id || index} data={block} />
+        // Editorial sections slide up as they enter; the hero and statement animate themselves
+        if (['editorialHero', 'statementText', 'heroSlider'].includes(block.blockType)) {
+          return <Component key={block.id || index} data={block} />
+        }
+        return (
+          <GsapReveal key={block.id || index} y={48} duration={1}>
+            <Component data={block} />
+          </GsapReveal>
+        )
       })}
     </>
   )

@@ -1,6 +1,6 @@
 import React from 'react'
 import type { Metadata } from 'next'
-import { Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google'
+import { Figtree, Instrument_Serif, Nothing_You_Could_Do } from 'next/font/google'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import '@/styles/globals.css'
@@ -11,18 +11,26 @@ import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { CartDrawer } from '@/components/layout/CartDrawer'
 
-const playfair = Playfair_Display({
+const heading = Instrument_Serif({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-playfair',
-  weight: ['400', '500', '600', '700'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-heading',
 })
 
-const jakarta = Plus_Jakarta_Sans({
+const body = Figtree({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-jakarta',
-  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-body',
+})
+
+// Handwritten face for the wordmark
+const script = Nothing_You_Could_Do({
+  subsets: ['latin'],
+  display: 'swap',
+  weight: '400',
+  variable: '--font-script',
 })
 
 export const dynamic = 'force-dynamic'
@@ -60,12 +68,13 @@ export default async function StorefrontLayout({
   try {
     const payload = await getPayload({ config: configPromise })
 
-    const [headerRes, navRes, announceRes, footerRes, settingsRes] = await Promise.all([
+    const [headerRes, navRes, announceRes, footerRes, settingsRes, shippingRes] = await Promise.all([
       payload.findGlobal({ slug: 'header', depth: 2 }).catch(() => null),
       payload.findGlobal({ slug: 'navigation', depth: 2 }).catch(() => null),
       payload.findGlobal({ slug: 'announcement-bar', depth: 1 }).catch(() => null),
       payload.findGlobal({ slug: 'footer', depth: 2 }).catch(() => null),
       payload.findGlobal({ slug: 'store-settings', depth: 1 }).catch(() => null),
+      payload.find({ collection: 'shipping-methods', where: { isActive: { equals: true } }, limit: 1 }).catch(() => null),
     ])
 
     headerData = headerRes
@@ -73,12 +82,14 @@ export default async function StorefrontLayout({
     announcementData = announceRes
     footerData = footerRes
     storeSettings = settingsRes
+      ? { ...settingsRes, freeShippingThreshold: shippingRes?.docs?.[0]?.freeShippingThreshold ?? null }
+      : null
   } catch (error) {
     console.warn('Storefront layout using default global state:', error)
   }
 
   return (
-    <html lang="en" className={`${playfair.variable} ${jakarta.variable}`}>
+    <html lang="en" className={`${heading.variable} ${body.variable} ${script.variable}`}>
       <body className="antialiased min-h-screen bg-[var(--color-canvas-bg)] text-[var(--color-text-primary)] font-sans">
         <LenisProvider>
           <StoreSettingsProvider settings={storeSettings}>

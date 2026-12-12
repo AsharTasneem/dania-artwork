@@ -92,6 +92,9 @@ export const useCartStore = create<CartStore>()(
     }),
     {
       name: 'dania_cart_store_v1',
+      // Keep only the items, so the drawer never reopens on reload
+      partialize: (state) => ({ items: state.items }),
+      merge: (saved: any, current) => ({ ...current, items: saved?.items || [] }),
     }
   )
 )

@@ -10,6 +10,14 @@ import { RichTextSectionBlock } from '../blocks/RichTextSection/config'
 import { TestimonialsBlock } from '../blocks/Testimonials/config'
 import { ContactSectionBlock } from '../blocks/ContactSection/config'
 import { FaqAccordionBlock } from '../blocks/FaqAccordion/config'
+import { EditorialHeroBlock } from '../blocks/EditorialHero/config'
+import { StatementTextBlock } from '../blocks/StatementText/config'
+import { FeaturedProductsBlock } from '../blocks/FeaturedProducts/config'
+import { BenefitCardsBlock } from '../blocks/BenefitCards/config'
+import { CategoryMosaicBlock } from '../blocks/CategoryMosaic/config'
+import { ReviewCarouselBlock } from '../blocks/ReviewCarousel/config'
+import { ProductSpotlightBlock } from '../blocks/ProductSpotlight/config'
+import { FaqPanelBlock } from '../blocks/FaqPanel/config'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -45,6 +53,10 @@ export const Pages: CollectionConfig = {
         beforeValidate: [formatSlug('title')],
       },
     },
+    { name: 'kicker', type: 'text', admin: { description: 'Small capitals line above the page title.' } },
+    { name: 'coverImage', type: 'upload', relationTo: 'media', admin: { description: 'If set, the text and this photo sit side by side.' } },
+    { name: 'coverButtonLabel', type: 'text' },
+    { name: 'coverButtonUrl', type: 'text' },
     {
       name: 'content',
       type: 'richText',
@@ -94,6 +106,14 @@ export const Pages: CollectionConfig = {
         description: 'Optional supplementary page blocks (such as hero sliders or product showcases).',
       },
       blocks: [
+        EditorialHeroBlock,
+        StatementTextBlock,
+        FeaturedProductsBlock,
+        BenefitCardsBlock,
+        CategoryMosaicBlock,
+        ReviewCarouselBlock,
+        ProductSpotlightBlock,
+        FaqPanelBlock,
         HeroSliderBlock,
         PromoSplitBannersBlock,
         CategoryQuadGridBlock,

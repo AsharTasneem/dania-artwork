@@ -1,206 +1,270 @@
 /* ==========================================================================
-   Dania's Paint Brush - Centralized Storefront Styles & Component Classes
+   Shared storefront classes
    ========================================================================== */
 
-/* 1. Global Section Containers */
-.editorial-section {
-  padding-top: 3.5rem;
-  padding-bottom: 3.5rem;
-  background-color: var(--color-canvas-bg);
-}
-
-@media (min-width: 768px) {
-  .editorial-section {
-    padding-top: 5.5rem;
-    padding-bottom: 5.5rem;
-  }
-}
-
+/* Full width up to 1440px with 3.6% side padding */
 .editorial-container {
+  width: 100%;
   max-width: var(--max-content-width);
   margin-left: auto;
   margin-right: auto;
-  padding-left: 1rem;
-  padding-right: 1rem;
+  padding-left: clamp(1rem, 3.6vw, 3.24rem);
+  padding-right: clamp(1rem, 3.6vw, 3.24rem);
 }
 
-@media (min-width: 640px) {
-  .editorial-container {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-  }
+.editorial-section {
+  padding-top: 4.5rem;
 }
-
 @media (min-width: 1024px) {
-  .editorial-container {
-    padding-left: 2rem;
-    padding-right: 2rem;
+  .editorial-section {
+    padding-top: 8.75rem;
   }
 }
 
-/* 2. Section Header & Sentence Case Titles */
-.section-header {
-  text-align: center;
-  margin-bottom: 2.5rem;
-}
-
-.section-subtitle {
-  display: block;
-  font-family: var(--font-sans-body);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: var(--color-secondary);
-  margin-bottom: 0.5rem;
-  text-transform: none; /* Sentence case: no forced uppercase */
-}
-
+/* Type */
+.hero-title,
+.page-title,
 .section-title {
   font-family: var(--font-serif-display);
-  font-size: 2rem;
-  line-height: 1.25;
+  font-style: italic;
   font-weight: 400;
-  color: var(--color-text-primary);
-  letter-spacing: 0.01em;
-  text-transform: none; /* Sentence case */
+  overflow-wrap: break-word;
+  white-space: pre-line;
+}
+.hero-title {
+  font-size: clamp(2.75rem, 8.4vw, 7.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+.page-title {
+  font-size: clamp(2.5rem, 4.8vw, 4.32rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+.section-title {
+  font-size: clamp(2.25rem, 4.45vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+.section-header {
+  max-width: 620px;
+  margin: 0 auto 2.75rem;
+  text-align: center;
+}
+.eyebrow,
+.section-subtitle {
+  display: block;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--color-text-muted);
+  margin-bottom: 0.625rem;
+}
+.wordmark {
+  font-family: var(--font-script), cursive;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
 }
 
-@media (min-width: 640px) {
-  .section-title {
-    font-size: 2.5rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .section-title {
-    font-size: 3rem;
-  }
-}
-
-.section-divider {
-  width: 3.5rem;
-  height: 2px;
-  background-color: var(--color-accent);
-  margin-left: auto;
-  margin-right: auto;
-  margin-top: 1rem;
-  margin-bottom: 1rem;
-  border-radius: 9999px;
-}
-
-/* 3. Reusable Call to Action (CTA) Buttons */
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.875rem 2rem;
-  background-color: var(--color-primary);
-  color: var(--color-primary-text, #2D2037) !important;
-  font-family: var(--font-sans-body);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  border-radius: 9999px;
-  box-shadow: 0 2px 8px rgba(197, 179, 211, 0.35);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  text-decoration: none;
-  cursor: pointer;
-  border: 1px solid transparent;
-}
-
-.btn-primary:hover {
-  background-color: var(--color-primary-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(197, 179, 211, 0.5);
-}
-
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.875rem 2rem;
-  background-color: var(--color-secondary);
-  color: #2D2037 !important;
-  font-family: var(--font-sans-body);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  border-radius: 9999px;
-  box-shadow: 0 2px 8px rgba(245, 203, 203, 0.35);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  text-decoration: none;
-  cursor: pointer;
-  border: 1px solid transparent;
-}
-
-.btn-secondary:hover {
-  background-color: var(--color-secondary-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(245, 203, 203, 0.5);
-}
-
+/* Buttons: small tracked capitals */
+.btn-primary,
+.btn-secondary,
+.btn-light,
 .btn-outline {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.875rem 2rem;
-  background-color: transparent;
-  color: var(--color-text-primary) !important;
-  font-family: var(--font-sans-body);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  border-radius: 9999px;
-  border: 1.5px solid var(--color-border-strong);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  text-decoration: none;
+  gap: 0.625rem;
+  min-height: 46px;
+  padding: 0 1.375rem;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: center;
   cursor: pointer;
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
 }
-
-.btn-outline:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary-text, #2D2037) !important;
-  background-color: rgba(197, 179, 211, 0.15);
-  transform: translateY(-2px);
+.btn-primary svg,
+.btn-secondary svg,
+.btn-light svg {
+  transition: transform 0.35s var(--ease-out-soft);
 }
-
-/* 4. Artisanal Cards */
-.card-editorial {
-  background-color: var(--color-surface-card);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 1rem;
-  overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+.btn-primary:hover svg,
+.btn-secondary:hover svg,
+.btn-light:hover svg {
+  transform: translateX(3px);
 }
-
-.card-editorial:hover {
+.btn-primary {
+  background-color: var(--color-dark);
+  color: #fff;
+}
+.btn-primary:hover {
+  background-color: var(--color-primary-hover);
+}
+.btn-secondary {
+  background-color: var(--color-surface-overlay);
+  color: var(--color-text-primary);
+}
+.btn-secondary:hover {
+  background-color: #e2dacf;
+}
+.btn-light {
+  background-color: #fff;
+  color: var(--color-text-primary);
+}
+.btn-light:hover {
+  background-color: var(--color-surface-subtle);
+}
+.btn-outline {
   border-color: var(--color-border-strong);
-  box-shadow: 0 10px 25px -5px rgba(45, 32, 55, 0.08);
-  transform: translateY(-4px);
+  color: var(--color-text-primary);
+}
+.btn-outline:hover {
+  border-color: var(--color-text-primary);
+}
+.btn-primary:disabled,
+.btn-secondary:disabled {
+  background-color: var(--color-surface-subtle);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
 }
 
-/* 5. Badges */
-.badge-hot {
-  display: inline-block;
-  padding: 0.2rem 0.5rem;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  background-color: var(--color-secondary);
-  color: #2D2037;
-  border-radius: 0.25rem;
+/* Surfaces and form controls */
+.card-cream {
+  background-color: var(--color-surface-subtle);
+  border-radius: 14px;
 }
-
-.badge-new {
-  display: inline-block;
-  padding: 0.2rem 0.5rem;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+.field {
+  width: 100%;
+  padding: 12px 14px;
+  background-color: #fff;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  font-size: 1rem;
+  color: var(--color-text-primary);
+}
+.field:focus {
+  border-color: var(--color-text-primary);
+}
+.field:disabled {
+  background-color: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+}
+.chip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 38px;
+  padding: 0 15px;
+  border-radius: 7px;
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-surface-subtle);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.chip[aria-current='page'],
+.chip[data-active='true'],
+.chip:has(input:checked) {
   background-color: var(--color-primary);
-  color: #2D2037;
-  border-radius: 0.25rem;
+  border-color: var(--color-primary);
+  color: #fff;
+}
+.badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  background-color: rgba(36, 29, 26, 0.72);
+  color: #fff;
+}
+
+/* Expanding panels */
+.panel > summary {
+  display: flex;
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.125rem 1.375rem;
+  font-size: 0.9375rem;
+}
+.panel > summary::-webkit-details-marker {
+  display: none;
+}
+.panel > summary::after {
+  content: '+';
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: transform 0.35s var(--ease-out-soft);
+}
+.panel[open] > summary::after {
+  transform: rotate(45deg);
+}
+
+/* Entrance used by drawers and menus */
+.slide-in {
+  animation: slide-in 0.45s var(--ease-out-soft) both;
+}
+.fade-down {
+  animation: fade-down 0.35s var(--ease-out-soft) both;
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes fade-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* Hero headline words rise into place */
+.hero-word {
+  display: inline-block;
+  animation: word-up 1s var(--ease-out-soft) both;
+}
+@keyframes word-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+}
+
+/* Review strip */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 46s linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track,
+.marquee[data-paused='true'] .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+  }
+  .marquee-track,
+  .hero-word,
+  .slide-in,
+  .fade-down {
+    animation: none;
+  }
 }

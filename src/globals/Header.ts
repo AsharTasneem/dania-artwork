@@ -36,6 +36,18 @@ export const Header: GlobalConfig = {
       },
     },
     {
+      name: 'showLogoImage',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { description: 'Show the logo picture beside the handwritten brand name.' },
+    },
+    {
+      name: 'overlayOnHome',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: { description: 'Show the header see-through over the homepage hero.' },
+    },
+    {
       name: 'showAnnouncement',
       type: 'checkbox',
       defaultValue: true,

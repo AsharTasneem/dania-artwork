@@ -24,6 +24,7 @@ export interface ProductCardData {
   inventoryType?: 'ready_to_ship' | 'made_to_order' | null
   prepTimeMinDays?: number | null
   prepTimeMaxDays?: number | null
+  subtitle?: string | null
 }
 
 interface ProductCardProps {
@@ -34,27 +35,17 @@ interface ProductCardProps {
 export function ProductCard({ product, currencySymbol }: ProductCardProps) {
   const addItem = useCartStore((state) => state.addItem)
   const settings = useStoreSettings()
-
-  const activeCurrency = currencySymbol || settings?.currencySymbol || ''
-  const labelSale = settings?.labelBadgeSale
-  const labelNew = settings?.labelBadgeNew
-  const labelMadeToOrder = settings?.labelStockMadeToOrder
-  const labelAddToCart = settings?.labelAddToCart
+  const currency = currencySymbol || settings?.currencySymbol || ''
 
   if (!product || !product.title || !product.slug) return null
 
-  // Resolve primary image URL
   const firstImage = product.images?.[0]?.image
   const imageUrl = typeof firstImage === 'object' ? firstImage?.url : null
   const imageAlt = typeof firstImage === 'object' ? firstImage?.alt : product.title
+  const hasDiscount = typeof product.salePrice === 'number' && product.salePrice > 0 && product.salePrice < product.price
+  const badge = hasDiscount ? settings?.labelBadgeSale : product.isNewArrival ? settings?.labelBadgeNew : null
 
-  const hasDiscount =
-    typeof product.salePrice === 'number' && product.salePrice > 0 && product.salePrice < product.price
-
-  const handleQuickAdd = (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-
+  const handleQuickAdd = () =>
     addItem({
       id: product.id,
       productId: product.id,
@@ -67,91 +58,59 @@ export function ProductCard({ product, currencySymbol }: ProductCardProps) {
       prepTimeMaxDays: product.prepTimeMaxDays,
       quantity: 1,
     })
-  }
+
+  const second = product.images?.[1]?.image
+  const altUrl = typeof second === 'object' ? second?.url : null
+  const zoom = 'object-cover transition-[transform,opacity] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]'
+  const sizes = '(max-width: 1024px) 50vw, 25vw'
 
   return (
-    <div className="group relative bg-white border border-[var(--color-border-subtle)] rounded-2xl flex flex-col justify-between overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_36px_-10px_rgba(22,78,116,0.14)] hover:border-[var(--color-primary)]/25">
-      {/* Media Container with 1:1 Aspect Ratio */}
-      <div className="relative aspect-square w-full overflow-hidden bg-[#FAF6F0]">
-        {/* Status Badges (Sentence Case & Dynamic from CMS) */}
-        <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5 items-start">
-          {hasDiscount && (
-            <span className="px-2.5 py-0.5 text-[11px] font-sans font-medium text-white bg-[var(--color-secondary)] rounded-full shadow-xs">
-              {labelSale}
-            </span>
-          )}
-          {!hasDiscount && product.isNewArrival && (
-            <span className="px-2.5 py-0.5 text-[11px] font-sans font-medium text-white bg-[#687A52] rounded-full shadow-xs">
-              {labelNew}
-            </span>
-          )}
-          {product.inventoryType === 'made_to_order' && (
-            <span className="px-2 py-0.5 text-[10px] font-sans font-medium text-stone-700 bg-white/90 backdrop-blur-xs rounded-full shadow-xs border border-stone-200/60">
-              {labelMadeToOrder}
-            </span>
-          )}
-        </div>
-
-        {/* Product Image Link */}
-        <Link href={`/products/${product.slug}`} className="block w-full h-full relative cursor-pointer">
+    <article className="group flex flex-col">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-[var(--color-surface-subtle)]">
+        <Link href={`/products/${product.slug}`} className="absolute inset-0 block">
           {imageUrl ? (
-            <Image
-              src={imageUrl}
-              alt={imageAlt || product.title}
-              fill
-              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-106"
-            />
+            <>
+              <Image src={imageUrl} alt={imageAlt || product.title} fill sizes={sizes} className={`${zoom} group-hover:scale-105`} />
+              {altUrl && <Image src={altUrl} alt="" fill sizes={sizes} className={`${zoom} opacity-0 group-hover:scale-105 group-hover:opacity-100`} />}
+            </>
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center text-[var(--color-text-muted)] text-xs p-4 bg-[#F5EFE6]">
-              <svg className="w-8 h-8 mb-2 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              <span className="font-serif italic text-stone-500">Handmade artwork</span>
-            </div>
+            <span className="flex h-full items-center justify-center p-4 font-serif italic text-[var(--color-text-muted)]">
+              {settings?.labelImagePlaceholder}
+            </span>
           )}
         </Link>
 
-        {/* Quick Add to Cart Button (Sentence Case & Clean Icon) */}
-        {labelAddToCart && (
-          <div className="absolute bottom-3 inset-x-3 translate-y-12 opacity-0 pointer-events-none group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 ease-out z-20">
-            <button
-              onClick={handleQuickAdd}
-              className="w-full py-2.5 px-4 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-sans font-medium rounded-xl shadow-lg flex items-center justify-center gap-2 transition-colors cursor-pointer"
-            >
-              <ShoppingBag className="w-3.5 h-3.5" />
-              <span>{labelAddToCart}</span>
-            </button>
-          </div>
+        {badge && <span className="badge pointer-events-none absolute right-2.5 top-2.5">{badge}</span>}
+
+        {settings?.labelAddToCart && (
+          <button
+            type="button"
+            onClick={handleQuickAdd}
+            className="absolute inset-x-2.5 bottom-2.5 flex h-[42px] translate-y-[calc(100%+12px)] cursor-pointer items-center justify-center gap-2 rounded-[7px] bg-white/95 text-xs uppercase tracking-[0.14em] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:translate-y-0 group-hover:translate-y-0 [@media(hover:none)]:left-auto [@media(hover:none)]:w-[42px] [@media(hover:none)]:translate-y-0"
+          >
+            <span className="[@media(hover:none)]:sr-only">{settings.labelAddToCart}</span>
+            <ShoppingBag className="h-4 w-4 shrink-0 stroke-[1.5]" />
+          </button>
         )}
       </div>
 
-      {/* Product Details Section (Sentence Case) */}
-      <Link href={`/products/${product.slug}`} className="p-4 sm:p-5 flex flex-col flex-1 justify-between text-left">
-        <div>
-          <h3 className="font-serif text-sm sm:text-base font-normal text-[var(--color-text-primary)] group-hover:text-[var(--color-primary)] transition-colors line-clamp-2 leading-snug mb-2">
-            {product.title}
-          </h3>
-        </div>
-
-        {/* Price Display */}
-        <div className="flex items-baseline gap-2 pt-2 border-t border-stone-100 mt-2">
-          {hasDiscount ? (
-            <>
-              <span className="font-serif text-base sm:text-lg font-semibold text-[var(--color-secondary)]">
-                {activeCurrency} {product.salePrice?.toLocaleString()}
-              </span>
-              <span className="text-xs line-through text-stone-400 font-sans">
-                {activeCurrency} {(product.price || 0).toLocaleString()}
-              </span>
-            </>
-          ) : (
-            <span className="font-serif text-base sm:text-lg font-medium text-[var(--color-primary)]">
-              {activeCurrency} {(product.price || 0).toLocaleString()}
+      <Link href={`/products/${product.slug}`} className="px-2 pt-3.5">
+        <h3 className="text-[0.9375rem] leading-snug">{product.title}</h3>
+        {product.subtitle && <p className="mt-0.5 text-[0.78rem] text-[var(--color-text-muted)]">{product.subtitle}</p>}
+        <p className="mt-2 flex flex-wrap gap-x-2.5 text-[0.9rem] text-[var(--color-text-secondary)]">
+          {hasDiscount && (
+            <span className="line-through opacity-70">
+              {currency} {(product.price || 0).toLocaleString()}
             </span>
           )}
-        </div>
+          <span>
+            {currency} {((hasDiscount ? product.salePrice : product.price) || 0).toLocaleString()}
+          </span>
+        </p>
+        {product.inventoryType === 'made_to_order' && settings?.labelStockMadeToOrder && (
+          <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">{settings.labelStockMadeToOrder}</p>
+        )}
       </Link>
-    </div>
+    </article>
   )
 }

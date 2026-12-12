@@ -95,15 +95,16 @@ function FaqRow({ faq, isOpen, onToggle }: FaqRowProps) {
   }, [isOpen])
 
   return (
-    <div className="w-full">
+    <div className="w-full rounded-[10px] bg-[var(--color-surface-subtle)] px-[22px]">
       {/* Header Button: Full-width, uppercase bold title on left, minimalist plus/minus SVG on right */}
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={isOpen}
-        className="w-full py-5 sm:py-6 flex items-center justify-between text-left gap-6 group cursor-pointer focus:outline-hidden select-none"
+        className="w-full py-4 flex items-center justify-between text-left gap-6 cursor-pointer select-none"
       >
-        <span className="font-sans font-bold text-xs sm:text-sm uppercase tracking-wider text-[var(--color-text-primary)] group-hover:text-[var(--color-primary)] transition-colors leading-relaxed">
+        <span className="text-[0.9375rem]">
+          
           {faq.title || faq.question}
         </span>
 
@@ -145,7 +146,7 @@ function FaqRow({ faq, isOpen, onToggle }: FaqRowProps) {
       >
         <div
           ref={innerRef}
-          className="pb-6 sm:pb-8 pt-1 pr-6 sm:pr-12 text-sm sm:text-base text-stone-700 font-sans leading-relaxed space-y-4"
+          className="pb-5 pr-8 text-sm leading-relaxed text-[var(--color-text-secondary)] space-y-4"
         >
           {faq.description ? (
             <p className="whitespace-pre-line">{faq.description}</p>
@@ -171,7 +172,7 @@ export function FaqAccordionClient({ faqs }: FaqAccordionClientProps) {
   }
 
   return (
-    <div className="w-full divide-y divide-[var(--color-border-subtle)] border-b border-[var(--color-border-subtle)]">
+    <div className="flex w-full flex-col gap-2.5">
       {faqs.map((faq, index) => (
         <FaqRow
           key={faq.id || index}

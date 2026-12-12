@@ -1,53 +1,39 @@
 :root {
-  /* ==========================================================================
-     Dania's Paint Brush - Pastel Blush & Lavender Theme
-     Palette Reference:
-     - #FBEFEF (Pale Whisper Blush Canvas)
-     - #FFE2E2 (Soft Petal Pink Surface)
-     - #F5CBCB (Dusty Rose Blush Accent & Borders)
-     - #C5B3D3 (Pastel Lilac Lavender Primary Action)
-     ========================================================================== */
+  --color-canvas-bg: #ffffff;
+  --color-surface-card: #ffffff;
+  --color-surface-subtle: #f6f2ec; /* cream panels */
+  --color-surface-overlay: #ece6dd; /* beige buttons */
+  --color-dark: #2f2521;
 
-  /* Canvas & Pastel Surfaces */
-  --color-canvas-bg: #FBEFEF;          /* Palette #1: Pale whisper blush canvas */
-  --color-surface-card: #FFFFFF;       /* Crisp card surface */
-  --color-surface-subtle: #FFE2E2;     /* Palette #2: Soft petal pink surface */
-  --color-surface-overlay: #F5CBCB;    /* Palette #3: Dusty rose blush overlay */
+  --color-primary: #241d1a;
+  --color-primary-hover: #3f332e;
+  --color-primary-text: #ffffff;
 
-  /* Primary Brand & Interactive Action Colors */
-  --color-primary: #C5B3D3;            /* Palette #4: Soft pastel lilac lavender */
-  --color-primary-hover: #B49FC4;      /* Richer lilac on interaction */
-  --color-primary-text: #2D2037;       /* Deep midnight plum text for high contrast */
-  
-  --color-secondary: #F5CBCB;          /* Palette #3: Dusty rose blush */
-  --color-secondary-hover: #E8B4B4;    /* Deeper rose on interaction */
+  --color-secondary: rgba(36, 29, 26, 0.64);
+  --color-secondary-hover: #241d1a;
+  --color-accent: #241d1a;
+  --color-accent-hover: #3f332e;
 
-  --color-accent: #C5B3D3;             /* Palette #4: Lilac accent */
-  --color-accent-hover: #B49FC4;
-
-  /* Backward Compatibility Tokens */
+  /* Backward compatibility tokens */
   --color-accent-tan: var(--color-accent);
   --color-accent-tan-hover: var(--color-accent-hover);
   --color-accent-coral: var(--color-secondary);
-  --color-accent-olive: #9E8BAE;       /* Soft heather slate */
-  --color-accent-charcoal: #2D2037;
-  --color-accent-charcoal-hover: #1E1525;
+  --color-accent-olive: #766b63;
+  --color-accent-charcoal: #2f2521;
+  --color-accent-charcoal-hover: #1e1714;
 
-  /* Text & Typographic Hierarchy */
-  --color-text-primary: #2D2037;       /* Deep midnight plum (soft on eyes, ultra-high contrast) */
-  --color-text-secondary: #6B5878;     /* Muted heather slate for descriptions */
-  --color-text-muted: #9E8BAE;         /* Soft lilac-gray for placeholders & captions */
+  --color-text-primary: #241d1a;
+  --color-text-secondary: rgba(36, 29, 26, 0.64);
+  --color-text-muted: rgba(36, 29, 26, 0.64);
 
-  /* Borders & Dividers */
-  --color-border-subtle: #F0D5D5;      /* Gentle blush border (soft tint of #F5CBCB) */
-  --color-border-strong: #C5B3D3;      /* Defined lilac border for active inputs & tabs */
+  --color-border-subtle: rgba(36, 29, 26, 0.12);
+  --color-border-strong: #dcd7d0;
 
-  /* Typography Families */
-  --font-serif-display: var(--font-playfair), "Playfair Display", "Cormorant Garamond", Georgia, serif;
-  --font-sans-body: var(--font-jakarta), "Plus Jakarta Sans", "Inter", -apple-system, sans-serif;
+  --font-serif-display: var(--font-heading), 'Instrument Serif', 'Times New Roman', serif;
+  --font-sans-body: var(--font-body), 'Figtree', 'Helvetica Neue', Arial, sans-serif;
 
-  /* Spatial Scale */
-  --spacing-section-desktop: 96px;
-  --spacing-section-mobile: 56px;
-  --max-content-width: 1320px;
+  --spacing-section-desktop: 140px;
+  --spacing-section-mobile: 72px;
+  --max-content-width: 1440px;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }

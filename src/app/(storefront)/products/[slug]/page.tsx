@@ -4,7 +4,9 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
-import { ShieldCheck, Truck, Sparkles, MessageCircle } from 'lucide-react'
+import { ProductGrid } from '@/components/product/ProductGrid'
+import { toCardData } from '@/components/product/card-data'
+import { BenefitCards } from '@/components/cms/blocks/benefit-cards'
 import { ProductGallery } from '@/components/product/ProductGallery'
 import { ProductPurchaseForm } from '@/components/product/ProductPurchaseForm'
 import { LexicalNodeRenderer } from '@/components/cms/blocks/rich-text-section'
@@ -57,164 +59,159 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const product = res.docs[0]
   if (!product) notFound()
 
-  const labelStoryHeading = storeSettings?.labelProductStoryHeading
-  const labelSpecsHeading = storeSettings?.labelArtisanalSpecsHeading
-  const labelTrust1 = storeSettings?.labelTrustHandmade
-  const labelTrust2 = storeSettings?.labelTrustDelivery
-  const labelTrust3 = storeSettings?.labelTrustGuarantee
-  const labelTrust4 = storeSettings?.labelTrustInquiries
+  const settings: any = storeSettings
+  const doc: any = product
+  const hasDiscount = typeof doc.salePrice === 'number' && doc.salePrice > 0 && typeof doc.price === 'number' && doc.salePrice < doc.price
+  const primaryImageUrl = doc.images?.[0]?.image?.url
+  const productType = typeof doc.productType === 'object' ? doc.productType : null
+  const dynamicAttributes = Array.isArray(doc.dynamicAttributes) ? doc.dynamicAttributes : []
+  const lines = (text?: string | null) => String(text || '').split('\n').map((l) => l.trim()).filter(Boolean)
 
-  const hasDiscount = typeof product.salePrice === 'number' && product.salePrice > 0 && typeof product.price === 'number' && product.salePrice < product.price
-  const images = (product.images || []) as Array<{ image: { url: string; alt?: string } }>
-  const primaryImageUrl = images[0]?.image?.url
-  const productType = typeof product.productType === 'object' ? product.productType : null
-  const dynamicAttributes = Array.isArray(product.dynamicAttributes) ? product.dynamicAttributes : []
+  const categoryIds = (doc.categories || []).map((c: any) => (typeof c === 'object' ? c.id : c))
+  const [relatedRes, reviewsRes, homeRes] = await Promise.all([
+    payload.find({
+      collection: 'products',
+      where: {
+        and: [
+          { status: { equals: 'published' } },
+          { id: { not_equals: doc.id } },
+          ...(categoryIds.length ? [{ categories: { in: categoryIds } }] : []),
+        ],
+      },
+      limit: 4,
+      depth: 1,
+    }),
+    payload.find({ collection: 'reviews', where: { and: [{ product: { equals: doc.id } }, { status: { equals: 'approved' } }] }, limit: 100, depth: 0 }),
+    payload.find({ collection: 'pages', where: { slug: { equals: 'home' } }, limit: 1, depth: 0 }),
+  ])
+  // Top up "Pairs well with" from the rest of the shop when the category is small
+  let related = relatedRes.docs as any[]
+  if (related.length < 4) {
+    const more = await payload.find({
+      collection: 'products',
+      where: { and: [{ status: { equals: 'published' } }, { id: { not_in: [doc.id, ...related.map((r) => r.id)] } }] },
+      limit: 4 - related.length,
+      depth: 1,
+    })
+    related = [...related, ...more.docs]
+  }
+  const hasDetails = Boolean(
+    lines(doc.details).length || dynamicAttributes.length || doc.sku || doc.description?.root?.children?.length,
+  )
+  const reviews = reviewsRes.docs as any[]
+  const rating = reviews.length ? reviews.reduce((sum, r) => sum + (r.rating || 0), 0) / reviews.length : 0
+  const benefits = (homeRes.docs[0] as any)?.layout?.find((b: any) => b.blockType === 'benefitCards')
+
+  // Internal figures must not reach the browser
+  const { costPrice: _cost, totalSales: _sales, ...publicProduct } = doc
 
   // Schema.org Structured Data
   const jsonLd = {
     '@context': 'https://schema.org/',
     '@type': 'Product',
-    name: product.title,
+    name: doc.title,
     image: primaryImageUrl ? [primaryImageUrl] : [],
-    description: product.shortDescription,
-    sku: product.sku,
+    description: doc.shortDescription,
+    sku: doc.sku,
     offers: {
       '@type': 'Offer',
       priceCurrency: 'PKR',
-      price: hasDiscount ? product.salePrice : (product.price || 0),
+      price: hasDiscount ? doc.salePrice : doc.price || 0,
       availability:
-        product.inventoryType === 'made_to_order' || (product.stockQuantity || 0) > 0
+        doc.inventoryType === 'made_to_order' || (doc.stockQuantity || 0) > 0
           ? 'https://schema.org/InStock'
           : 'https://schema.org/OutOfStock',
     },
   }
 
+  const crumb = 'transition-colors hover:text-[var(--color-text-primary)]'
+  const panel = 'panel rounded-[10px] bg-[var(--color-surface-subtle)]'
+  const panelBody = 'space-y-1.5 px-[22px] pb-5 text-sm leading-relaxed text-[var(--color-text-secondary)]'
+
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
 
-      <div className="py-8 md:py-14 max-w-[var(--max-content-width)] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Breadcrumb Navigation (Sentence Case) */}
-        <nav className="text-xs font-sans text-[var(--color-text-secondary)] mb-8 flex items-center flex-wrap gap-2">
-          <Link href="/" className="hover:text-[var(--color-primary)] transition-colors">Home</Link>
-          <span className="text-stone-300">/</span>
-          <Link href="/shop" className="hover:text-[var(--color-primary)] transition-colors">Shop</Link>
+      <div className="editorial-container pt-6">
+        <nav className="mb-6 flex flex-wrap gap-2 text-[0.8125rem] text-[var(--color-text-muted)]">
+          <Link href="/" className={crumb}>{settings?.labelBreadcrumbHome}</Link>
+          <span>/</span>
+          <Link href="/shop" className={crumb}>{settings?.labelBreadcrumbShop}</Link>
           {productType && (
             <>
-              <span className="text-stone-300">/</span>
-              <Link href={`/types/${productType.slug}`} className="hover:text-[var(--color-primary)] transition-colors">
-                {productType.name}
-              </Link>
+              <span>/</span>
+              <Link href={`/types/${productType.slug}`} className={crumb}>{productType.name}</Link>
             </>
           )}
-          <span className="text-stone-300">/</span>
-          <span className="text-[var(--color-text-primary)] font-medium line-clamp-1">{product.title}</span>
+          <span>/</span>
+          <span className="text-[var(--color-text-primary)]">{doc.title}</span>
         </nav>
 
-        {/* Product Details Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-start">
-          {/* Left: Interactive Imagery Gallery */}
-          <div className="lg:sticky lg:top-28">
-            <ProductGallery
-              images={product.images as any}
-              productTitle={product.title}
-              hasDiscount={hasDiscount}
-              isNewArrival={product.isNewArrival || false}
-              inventoryType={product.inventoryType}
-            />
-          </div>
+        <div className="grid items-start gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-[72px]">
+          <ProductGallery images={doc.images} productTitle={doc.title} />
 
-          {/* Right: Product Story, Pricing & Actions */}
-          <div className="flex flex-col space-y-6">
-            <div>
-              {productType && (
-                <span className="inline-block px-3 py-1 rounded-full text-xs font-sans font-medium text-[var(--color-primary)] bg-[var(--color-primary)]/10 mb-3">
-                  {productType.name}
-                </span>
+          <div className="pt-2 lg:sticky lg:top-40">
+            {productType && <span className="eyebrow">{productType.name}</span>}
+            <h1 className="page-title">{doc.title}</h1>
+            {rating > 0 && (
+              <p className="mt-4 text-[0.8125rem] text-[var(--color-text-muted)]">
+                <span className="tracking-[0.2em] text-[var(--color-text-primary)]">{'★'.repeat(Math.round(rating))}</span>{' '}
+                {rating.toFixed(1)} ({reviews.length})
+              </p>
+            )}
+
+            <ProductPurchaseForm product={publicProduct} />
+
+            <div className="mt-8 space-y-2.5">
+              {hasDetails && (
+              <details className={panel} open>
+                <summary>{settings?.labelDetails}</summary>
+                <div className={panelBody}>
+                  {lines(doc.details).map((l, i) => (
+                    <p key={i}>{l}</p>
+                  ))}
+                  {dynamicAttributes.map((attr: any, i: number) =>
+                    attr.attributeName && attr.value !== undefined && attr.value !== null ? (
+                      <p key={`a${i}`}>{attr.attributeName}: {String(attr.value)} {attr.unit || ''}</p>
+                    ) : null,
+                  )}
+                  {doc.sku && <p>{settings?.labelSku}: {doc.sku}</p>}
+                  {doc.description?.root?.children && <LexicalNodeRenderer nodes={doc.description.root.children} />}
+                </div>
+              </details>
               )}
-              {/* Product Title in Sentence Case (rendered exactly as in CMS, never uppercase) */}
-              <h1 className="font-serif text-2xl sm:text-3xl md:text-4xl font-normal text-[var(--color-text-primary)] leading-snug">
-                {product.title}
-              </h1>
-              {product.sku && (
-                <span className="text-xs font-sans text-[var(--color-text-muted)] block mt-2">
-                  SKU: {product.sku}
-                </span>
+              {lines(doc.care).length > 0 && (
+                <details className={panel}>
+                  <summary>{settings?.labelCare}</summary>
+                  <div className={panelBody}>
+                    {lines(doc.care).map((l, i) => (
+                      <p key={i}>{l}</p>
+                    ))}
+                  </div>
+                </details>
+              )}
+              {settings?.textShippingReturns && (
+                <details className={panel}>
+                  <summary>{settings.labelShippingReturns}</summary>
+                  <div className={panelBody}>
+                    <p className="whitespace-pre-line">{settings.textShippingReturns}</p>
+                  </div>
+                </details>
               )}
             </div>
-
-            {/* Interactive Purchase & Inscription Form (Contains Dynamic Price & Options) */}
-            <ProductPurchaseForm product={product as any} />
-
-            {/* Studio Trust & Quality Guarantee Banner */}
-            {(labelTrust1 || labelTrust2 || labelTrust3 || labelTrust4) && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-[var(--color-border-subtle)] text-xs text-[var(--color-text-secondary)]">
-                {labelTrust1 && (
-                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
-                    <Sparkles className="w-4 h-4 text-[var(--color-accent)] shrink-0" />
-                    <span>{labelTrust1}</span>
-                  </div>
-                )}
-                {labelTrust2 && (
-                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
-                    <Truck className="w-4 h-4 text-[var(--color-primary)] shrink-0" />
-                    <span>{labelTrust2}</span>
-                  </div>
-                )}
-                {labelTrust3 && (
-                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
-                    <ShieldCheck className="w-4 h-4 text-[#687A52] shrink-0" />
-                    <span>{labelTrust3}</span>
-                  </div>
-                )}
-                {labelTrust4 && (
-                  <div className="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-stone-100 shadow-2xs">
-                    <MessageCircle className="w-4 h-4 text-[var(--color-secondary)] shrink-0" />
-                    <span>{labelTrust4}</span>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Dynamic Specifications Table (If Configured) */}
-            {dynamicAttributes.length > 0 && (
-              <div className="pt-6 border-t border-[var(--color-border-subtle)] space-y-3">
-                <h3 className="font-sans text-xs font-semibold text-[var(--color-text-primary)]">
-                  {labelSpecsHeading}
-                </h3>
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-xs font-sans">
-                  {dynamicAttributes.map((attr: any, idx: number) => {
-                    if (!attr.attributeName || attr.value === undefined || attr.value === null) return null
-                    return (
-                      <div key={idx} className="flex justify-between border-b border-stone-100 pb-1.5">
-                        <dt className="text-[var(--color-text-secondary)]">{attr.attributeName}:</dt>
-                        <dd className="font-medium text-[var(--color-text-primary)] text-right">
-                          {String(attr.value)} {attr.unit ? ` ${attr.unit}` : ''}
-                        </dd>
-                      </div>
-                    )
-                  })}
-                </dl>
-              </div>
-            )}
-
-            {/* Full Rich Text Story */}
-            {product.description?.root?.children && (
-              <div className="pt-6 border-t border-[var(--color-border-subtle)] space-y-3">
-                <h3 className="font-sans text-xs font-semibold text-[var(--color-text-primary)]">
-                  {labelStoryHeading}
-                </h3>
-                <div className="prose prose-stone text-xs leading-relaxed max-w-none text-[var(--color-text-secondary)]">
-                  <LexicalNodeRenderer nodes={product.description.root.children} />
-                </div>
-              </div>
-            )}
+            {settings?.textShipNote && <p className="mt-4 text-[0.84rem] text-[var(--color-text-muted)]">{settings.textShipNote}</p>}
           </div>
         </div>
+
+        {related.length > 0 && (
+          <section className="editorial-section">
+            {settings?.labelPairsWell && <h2 className="section-title mb-9">{settings.labelPairsWell}</h2>}
+            <ProductGrid products={related.map(toCardData)} columns={4} />
+          </section>
+        )}
       </div>
+
+      {benefits && <BenefitCards data={benefits} />}
     </>
   )
 }

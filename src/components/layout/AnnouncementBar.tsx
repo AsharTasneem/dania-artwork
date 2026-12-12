@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { X } from 'lucide-react'
 import { getLinkHref } from '@/lib/get-link-href'
+import { useStoreSettings } from '@/providers/StoreSettingsProvider'
 
 interface AnnouncementBarProps {
   data?: {
@@ -23,6 +24,7 @@ interface AnnouncementBarProps {
 
 export function AnnouncementBar({ data }: AnnouncementBarProps) {
   const [dismissed, setDismissed] = useState(true)
+  const settings = useStoreSettings()
 
   useEffect(() => {
     const isDismissed = sessionStorage.getItem('dania_announcement_dismissed')
@@ -54,11 +56,13 @@ export function AnnouncementBar({ data }: AnnouncementBarProps) {
         color:
           data.textColor && data.textColor !== '#FFFFFF'
             ? data.textColor
-            : 'var(--color-primary-text, #2D2037)',
+            : data.backgroundColor && !data.backgroundColor.includes('--color-primary')
+            ? 'var(--color-text-primary)'
+            : 'var(--color-primary-text)',
       }}
-      className="relative z-50 text-xs font-sans font-medium py-2.5 px-4 text-center transition-all"
+      className="relative z-50 text-sm font-sans font-medium py-2.5 px-4 text-center transition-all"
     >
-      <div className="max-w-[var(--max-content-width)] mx-auto flex items-center justify-center relative">
+      <div className="max-w-[var(--max-content-width)] mx-auto flex items-center justify-center relative px-7">
         {href && href !== '#' ? (
           <Link href={href} target={target} rel={rel} className="hover:underline flex items-center gap-2">
             <span>{data.messageText}</span>
@@ -69,7 +73,7 @@ export function AnnouncementBar({ data }: AnnouncementBarProps) {
 
         <button
           onClick={handleDismiss}
-          aria-label="Dismiss Announcement"
+          aria-label={settings?.labelDismiss}
           className="absolute right-0 top-1/2 -translate-y-1/2 p-1 hover:opacity-75 transition-opacity cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />

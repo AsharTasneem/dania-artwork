@@ -1,159 +1,115 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { Sparkles, Check, Loader2 } from 'lucide-react'
+import { useRouter, useSearchParams } from 'next/navigation'
 
-interface CatalogItem {
+interface Option {
   id: string | number
   name: string
   slug: string
 }
 
 interface CatalogSidebarProps {
-  productTypes: CatalogItem[]
-  categories: CatalogItem[]
+  productTypes: Option[]
+  categories: Option[]
   activeCategorySlug?: string | null
   activeTypeSlug?: string | null
-  labels?: {
-    labelCatalogDisciplines?: string | null
-    labelCatalogCategories?: string | null
-    labelCatalogAllCreations?: string | null
-  }
+  labels?: any
 }
 
-export function CatalogSidebar({
-  productTypes = [],
-  categories = [],
-  activeCategorySlug = null,
-  activeTypeSlug = null,
-  labels,
-}: CatalogSidebarProps) {
-  const pathname = usePathname()
-  const [pendingHref, setPendingHref] = useState<string | null>(null)
+/** Search box, type chips and category / price / sort menus for the catalog. */
+export function CatalogSidebar({ productTypes = [], categories = [], activeCategorySlug, activeTypeSlug, labels }: CatalogSidebarProps) {
+  const router = useRouter()
+  const params = useSearchParams()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [query, setQuery] = useState(params.get('search') || '')
 
-  // Reset pending state whenever the route navigation successfully finishes
-  useEffect(() => {
-    setPendingHref(null)
-  }, [pathname])
+  const onSale = params.get('sale') === '1'
+  const category = activeCategorySlug || ''
+  const type = activeTypeSlug || ''
 
-  const handleLinkClick = (href: string, e: React.MouseEvent) => {
-    if (pathname === href) {
-      e.preventDefault()
-      return
+  // Build a /shop address from the current filters plus the change
+  const hrefFor = (changes: Record<string, string>) => {
+    const next = new URLSearchParams()
+    const current: Record<string, string> = {
+      search: params.get('search') || '',
+      sort: params.get('sort') || '',
+      price_max: params.get('price_max') || '',
+      sale: params.get('sale') || '',
+      category,
+      type,
+      ...changes,
     }
-    setPendingHref(href)
+    Object.entries(current).forEach(([key, value]) => value && next.set(key, value))
+    const qs = next.toString()
+    return qs ? `/shop?${qs}` : '/shop'
   }
 
-  const isAllPending = pendingHref === '/shop'
-  const isAllActive = (!activeCategorySlug && !activeTypeSlug && !pendingHref) || isAllPending
+  const go = (changes: Record<string, string>) => router.replace(hrefFor(changes), { scroll: false })
 
-  const disciplinesHeading = labels?.labelCatalogDisciplines
-  const categoriesHeading = labels?.labelCatalogCategories
-  const allCreationsLabel = labels?.labelCatalogAllCreations
+  useEffect(() => {
+    if (params.get('focus') === 'search') inputRef.current?.focus()
+  }, [params])
+
+  useEffect(() => {
+    const trimmed = query.trim()
+    if (trimmed === (params.get('search') || '')) return
+    const timer = setTimeout(() => go({ search: trimmed }), 300)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query])
+
+  const chip = (label: React.ReactNode, href: string, active: boolean, key: React.Key) => (
+    <Link key={key} href={href} scroll={false} aria-current={active ? 'page' : undefined} className="chip">
+      {label}
+    </Link>
+  )
+
+  const select = 'field min-w-0 !py-3 !px-2 text-sm cursor-pointer lg:!w-auto lg:!pl-3.5 lg:!pr-8'
+  const prices = String(labels?.priceOptions || '').split('\n').map((p) => p.trim()).filter(Boolean)
 
   return (
-    <aside
-      data-lenis-prevent
-      className="w-full lg:w-64 shrink-0 space-y-6 lg:space-y-8 border-b lg:border-b-0 lg:border-r border-[var(--color-border-subtle)] pb-6 lg:pb-0 lg:pr-8"
-    >
-      {/* 1. All Creations Link */}
-      <div>
-        <Link
-          href="/shop"
-          onClick={(e) => handleLinkClick('/shop', e)}
-          className={`flex items-center justify-between px-3.5 py-2.5 sm:py-2 min-h-[38px] sm:min-h-[34px] rounded-xl text-xs font-sans font-medium transition-all cursor-pointer ${
-            isAllActive
-              ? 'bg-[var(--color-surface-subtle)] text-[var(--color-primary)] font-semibold shadow-2xs'
-              : 'text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:bg-stone-50'
-          } ${isAllPending ? 'pointer-events-none opacity-80' : ''}`}
-        >
-          <div className="flex items-center gap-2">
-            <Sparkles className={`w-3.5 h-3.5 ${isAllActive ? 'text-[var(--color-primary)]' : 'text-stone-400'}`} />
-            <span>{allCreationsLabel}</span>
-          </div>
-          {isAllPending ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--color-primary)]" />
-          ) : isAllActive ? (
-            <Check className="w-3.5 h-3.5 text-[var(--color-primary)]" />
-          ) : null}
-        </Link>
+    <div>
+      <input
+        ref={inputRef}
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={labels?.labelSearchPlaceholder}
+        aria-label={labels?.labelSearchOpen}
+        className="field max-w-[680px]"
+      />
+
+      <div className="mt-7 flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
+        <div data-lenis-prevent className="flex min-w-0 gap-2 overflow-x-auto pb-1">
+          {labels?.labelAll && chip(labels.labelAll, '/shop', !category && !type && !onSale, 'all')}
+          {productTypes.map((t) => chip(t.name, hrefFor({ type: t.slug, category: '', sale: '' }), type === t.slug, t.id))}
+          {labels?.labelBadgeSale && chip(labels.labelBadgeSale, hrefFor({ sale: '1', type: '', category: '' }), onSale, 'sale')}
+        </div>
+
+        <div className="grid grid-cols-3 gap-2 lg:flex lg:shrink-0">
+          <select aria-label={labels?.labelCatalogCategories} value={category} onChange={(e) => go({ category: e.target.value })} className={select}>
+            <option value="">{labels?.labelAllCategories}</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.slug}>{c.name}</option>
+            ))}
+          </select>
+          <select aria-label={labels?.labelAnyPrice} value={params.get('price_max') || ''} onChange={(e) => go({ price_max: e.target.value })} className={select}>
+            <option value="">{labels?.labelAnyPrice}</option>
+            {prices.map((p) => (
+              <option key={p} value={p}>
+                {labels?.labelUpTo} {labels?.currencySymbol} {Number(p).toLocaleString()}
+              </option>
+            ))}
+          </select>
+          <select aria-label={labels?.labelSortFeatured} value={params.get('sort') || ''} onChange={(e) => go({ sort: e.target.value })} className={select}>
+            <option value="">{labels?.labelSortFeatured}</option>
+            <option value="price_asc">{labels?.labelSortPriceAsc}</option>
+            <option value="price_desc">{labels?.labelSortPriceDesc}</option>
+          </select>
+        </div>
       </div>
-
-      {/* 2. Craft Disciplines (Product Types) */}
-      {productTypes.length > 0 && (
-        <div>
-          <h3 className="font-sans text-xs font-semibold text-[var(--color-text-primary)] mb-3 uppercase tracking-wider text-[11px] text-stone-500">
-            {disciplinesHeading}
-          </h3>
-          <ul className="space-y-1 text-xs font-sans">
-            {productTypes.map((type) => {
-              const href = `/types/${type.slug}`
-              const isThisPending = pendingHref === href
-              const isActive = (activeTypeSlug === type.slug && !pendingHref) || isThisPending
-
-              return (
-                <li key={type.id}>
-                  <Link
-                    href={href}
-                    onClick={(e) => handleLinkClick(href, e)}
-                    className={`flex items-center justify-between px-3.5 py-2 sm:py-1.5 min-h-[36px] sm:min-h-[32px] rounded-lg transition-all cursor-pointer ${
-                      isActive
-                        ? 'bg-[var(--color-surface-subtle)] text-[var(--color-primary)] font-semibold'
-                        : 'text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:bg-stone-50'
-                    } ${isThisPending ? 'pointer-events-none opacity-80' : ''}`}
-                  >
-                    <span>{type.name}</span>
-                    {isThisPending ? (
-                      <Loader2 className="w-3 h-3 animate-spin text-[var(--color-primary)]" />
-                    ) : isActive ? (
-                      <div className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]" />
-                    ) : null}
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      )}
-
-      {/* 3. Categories */}
-      {categories.length > 0 && (
-        <div>
-          <h3 className="font-sans text-xs font-semibold text-[var(--color-text-primary)] mb-3 uppercase tracking-wider text-[11px] text-stone-500">
-            {categoriesHeading}
-          </h3>
-          <ul className="space-y-1 text-xs font-sans">
-            {categories.map((cat) => {
-              const href = `/category/${cat.slug}`
-              const isThisPending = pendingHref === href
-              const isActive = (activeCategorySlug === cat.slug && !pendingHref) || isThisPending
-
-              return (
-                <li key={cat.id}>
-                  <Link
-                    href={href}
-                    onClick={(e) => handleLinkClick(href, e)}
-                    className={`flex items-center justify-between px-3.5 py-2 sm:py-1.5 min-h-[36px] sm:min-h-[32px] rounded-lg transition-all cursor-pointer ${
-                      isActive
-                        ? 'bg-[var(--color-surface-subtle)] text-[var(--color-primary)] font-semibold'
-                        : 'text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:bg-stone-50'
-                    } ${isThisPending ? 'pointer-events-none opacity-80' : ''}`}
-                  >
-                    <span>{cat.name}</span>
-                    {isThisPending ? (
-                      <Loader2 className="w-3 h-3 animate-spin text-[var(--color-primary)]" />
-                    ) : isActive ? (
-                      <div className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]" />
-                    ) : null}
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      )}
-    </aside>
+    </div>
   )
 }

@@ -3,7 +3,10 @@ import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 
 export async function POST(request: Request) {
+  let labels: any = {}
   try {
+    const payload = await getPayload({ config: configPromise })
+    labels = await payload.findGlobal({ slug: 'store-settings' })
     const body = await request.json()
     const {
       guestInfo,
@@ -15,18 +18,16 @@ export async function POST(request: Request) {
     } = body
 
     if (!items || !Array.isArray(items) || items.length === 0) {
-      return NextResponse.json({ error: 'Your cart is empty.' }, { status: 400 })
+      return NextResponse.json({ error: labels.messageCartEmpty }, { status: 400 })
     }
 
     if (!shippingAddress || !shippingAddress.street || !shippingAddress.city || !shippingAddress.province) {
-      return NextResponse.json({ error: 'Complete shipping address is required.' }, { status: 400 })
+      return NextResponse.json({ error: labels.messageShippingRequired }, { status: 400 })
     }
 
     if (!guestInfo || !guestInfo.fullName || !guestInfo.phone) {
-      return NextResponse.json({ error: 'Full name and contact phone number are required.' }, { status: 400 })
+      return NextResponse.json({ error: labels.messageContactRequired }, { status: 400 })
     }
-
-    const payload = await getPayload({ config: configPromise })
 
     // 1. Calculate Items Subtotal & snapshot items
     let subtotal = 0
@@ -163,7 +164,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error('Order creation error:', error)
     return NextResponse.json(
-      { error: 'An unexpected error occurred while processing your order. Please try again.' },
+      { error: labels.messageOrderError },
       { status: 500 }
     )
   }

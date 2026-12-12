@@ -28,7 +28,7 @@ export function FaqAccordion({ data }: FaqAccordionProps) {
       {(title || description) && (
         <header className="w-full text-left pb-6 border-b border-[var(--color-border-subtle)]">
           {title && (
-            <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal text-[var(--color-text-primary)] leading-tight mb-3">
+            <h1 className="page-title mb-3">
               {title}
             </h1>
           )}

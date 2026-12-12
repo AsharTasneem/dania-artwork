@@ -41,8 +41,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        serif: ['var(--font-playfair)', 'var(--font-serif-display)', 'Playfair Display', 'Georgia', 'serif'],
-        sans: ['var(--font-jakarta)', 'var(--font-sans-body)', 'Plus Jakarta Sans', '-apple-system', 'sans-serif'],
+        serif: ['var(--font-heading)', 'Instrument Serif', 'Georgia', 'serif'],
+        sans: ['var(--font-body)', 'Figtree', 'system-ui', 'sans-serif'],
       },
       maxWidth: {
         container: 'var(--max-content-width)',

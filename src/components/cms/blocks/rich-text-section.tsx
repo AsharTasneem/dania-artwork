@@ -56,7 +56,7 @@ export function LexicalNodeRenderer({ nodes }: { nodes: any[] }) {
             if (!hasText) return null
 
             return (
-              <p key={index} className="mb-4 text-xs sm:text-sm leading-relaxed text-stone-700 font-sans">
+              <p key={index} className="mb-4 text-sm sm:text-sm leading-relaxed text-[var(--color-text-primary)] font-sans">
                 <LexicalNodeRenderer nodes={node.children} />
               </p>
             )
@@ -65,7 +65,7 @@ export function LexicalNodeRenderer({ nodes }: { nodes: any[] }) {
             const ListTag = node.listType === 'number' ? 'ol' : 'ul'
             const listClass = node.listType === 'number' ? 'list-decimal' : 'list-disc'
             return (
-              <ListTag key={index} className={`my-4 pl-6 space-y-1.5 text-xs sm:text-sm text-stone-700 ${listClass}`}>
+              <ListTag key={index} className={`my-4 pl-6 space-y-1.5 text-sm sm:text-sm text-[var(--color-text-primary)] ${listClass}`}>
                 <LexicalNodeRenderer nodes={node.children} />
               </ListTag>
             )
@@ -78,7 +78,7 @@ export function LexicalNodeRenderer({ nodes }: { nodes: any[] }) {
             )
           case 'quote':
             return (
-              <blockquote key={index} className="pl-4 border-l-2 border-[var(--color-accent-tan)] italic text-stone-600 my-6">
+              <blockquote key={index} className="pl-4 border-l-2 border-[var(--color-accent-tan)] italic text-[var(--color-text-secondary)] my-6">
                 <LexicalNodeRenderer nodes={node.children} />
               </blockquote>
             )

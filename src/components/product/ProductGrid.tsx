@@ -14,14 +14,14 @@ export function ProductGrid({ products, currencySymbol, columns = 4 }: ProductGr
   if (!products || products.length === 0) return null
 
   const colClasses = {
-    2: 'grid-cols-1 sm:grid-cols-2',
-    3: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
-    4: 'grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4',
+    2: 'grid-cols-2',
+    3: 'grid-cols-2 lg:grid-cols-3',
+    4: 'grid-cols-2 lg:grid-cols-4',
   }[columns]
 
   return (
     <GsapReveal stagger={0.08} staggerSelector=".product-card-wrap">
-      <div className={`grid ${colClasses} gap-4 sm:gap-6 lg:gap-8`}>
+      <div className={`grid ${colClasses} gap-x-1.5 gap-y-7`}>
         {products.map((product) => (
           <div key={product.id} className="product-card-wrap">
             <ProductCard product={product} currencySymbol={currencySymbol} />
