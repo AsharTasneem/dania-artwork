@@ -1,8 +1,8 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { Select } from '@/components/ui/Select'
 
 interface Option {
   id: string | number
@@ -60,17 +60,20 @@ export function CatalogSidebar({ productTypes = [], categories = [], activeCateg
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query])
 
-  const chip = (label: React.ReactNode, href: string, active: boolean, key: React.Key) => (
-    <Link key={key} href={href} scroll={false} aria-current={active ? 'page' : undefined} className="chip">
-      {label}
-    </Link>
-  )
-
-  const select = 'field min-w-0 !py-3 !px-2 text-sm cursor-pointer lg:!w-auto lg:!pl-3.5 lg:!pr-8'
+  // Desktop only (lg:): the search box and every dropdown share one height, font size and side padding
+  const field = '!py-3 !pl-3 !pr-2.5 text-sm lg:h-[46px] lg:min-w-[10.5rem] lg:!py-0 lg:!pl-3.5 lg:!pr-3'
   const prices = String(labels?.priceOptions || '').split('\n').map((p) => p.trim()).filter(Boolean)
 
+  // One menu for "All / each product type / Sale", since those are mutually exclusive
+  const kind = onSale ? 'sale' : type ? `type:${type}` : ''
+  const onKindChange = (value: string) => {
+    if (value === '') router.replace('/shop', { scroll: false })
+    else if (value === 'sale') go({ sale: '1', type: '', category: '' })
+    else go({ type: value.replace('type:', ''), category: '', sale: '' })
+  }
+
   return (
-    <div>
+    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-3">
       <input
         ref={inputRef}
         type="search"
@@ -78,37 +81,51 @@ export function CatalogSidebar({ productTypes = [], categories = [], activeCateg
         onChange={(e) => setQuery(e.target.value)}
         placeholder={labels?.labelSearchPlaceholder}
         aria-label={labels?.labelSearchOpen}
-        className="field max-w-[680px]"
+        className="field lg:h-[46px] lg:max-w-[420px] lg:flex-1 lg:!py-0 lg:!px-3.5 lg:text-sm"
       />
 
-      <div className="mt-7 flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
-        <div data-lenis-prevent className="flex min-w-0 gap-2 overflow-x-auto pb-1">
-          {labels?.labelAll && chip(labels.labelAll, '/shop', !category && !type && !onSale, 'all')}
-          {productTypes.map((t) => chip(t.name, hrefFor({ type: t.slug, category: '', sale: '' }), type === t.slug, t.id))}
-          {labels?.labelBadgeSale && chip(labels.labelBadgeSale, hrefFor({ sale: '1', type: '', category: '' }), onSale, 'sale')}
-        </div>
-
-        <div className="grid grid-cols-3 gap-2 lg:flex lg:shrink-0">
-          <select aria-label={labels?.labelCatalogCategories} value={category} onChange={(e) => go({ category: e.target.value })} className={select}>
-            <option value="">{labels?.labelAllCategories}</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.slug}>{c.name}</option>
-            ))}
-          </select>
-          <select aria-label={labels?.labelAnyPrice} value={params.get('price_max') || ''} onChange={(e) => go({ price_max: e.target.value })} className={select}>
-            <option value="">{labels?.labelAnyPrice}</option>
-            {prices.map((p) => (
-              <option key={p} value={p}>
-                {labels?.labelUpTo} {labels?.currencySymbol} {Number(p).toLocaleString()}
-              </option>
-            ))}
-          </select>
-          <select aria-label={labels?.labelSortFeatured} value={params.get('sort') || ''} onChange={(e) => go({ sort: e.target.value })} className={select}>
-            <option value="">{labels?.labelSortFeatured}</option>
-            <option value="price_asc">{labels?.labelSortPriceAsc}</option>
-            <option value="price_desc">{labels?.labelSortPriceDesc}</option>
-          </select>
-        </div>
+      <div className="grid grid-cols-2 gap-2 lg:ml-auto lg:flex lg:shrink-0">
+        <Select
+          ariaLabel={labels?.labelCatalogType || labels?.labelAll}
+          value={kind}
+          onChange={onKindChange}
+          className={field}
+          options={[
+            { value: '', label: labels?.labelAll },
+            ...productTypes.map((t) => ({ value: `type:${t.slug}`, label: t.name })),
+            ...(labels?.labelBadgeSale ? [{ value: 'sale', label: labels.labelBadgeSale }] : []),
+          ]}
+        />
+        <Select
+          ariaLabel={labels?.labelCatalogCategories}
+          value={category}
+          onChange={(v) => go({ category: v })}
+          className={field}
+          align="right"
+          options={[{ value: '', label: labels?.labelAllCategories }, ...categories.map((c) => ({ value: c.slug, label: c.name }))]}
+        />
+        <Select
+          ariaLabel={labels?.labelAnyPrice}
+          value={params.get('price_max') || ''}
+          onChange={(v) => go({ price_max: v })}
+          className={field}
+          options={[
+            { value: '', label: labels?.labelAnyPrice },
+            ...prices.map((p) => ({ value: p, label: `${labels?.labelUpTo} ${labels?.currencySymbol} ${Number(p).toLocaleString()}` })),
+          ]}
+        />
+        <Select
+          ariaLabel={labels?.labelSortFeatured}
+          value={params.get('sort') || ''}
+          onChange={(v) => go({ sort: v })}
+          className={field}
+          align="right"
+          options={[
+            { value: '', label: labels?.labelSortFeatured },
+            { value: 'price_asc', label: labels?.labelSortPriceAsc },
+            { value: 'price_desc', label: labels?.labelSortPriceDesc },
+          ]}
+        />
       </div>
     </div>
   )

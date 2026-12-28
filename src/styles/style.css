@@ -146,14 +146,44 @@
   border-radius: 8px;
   font-size: 1rem;
   color: var(--color-text-primary);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.25s ease;
 }
-.field:focus {
+.field::placeholder {
+  color: var(--color-text-muted);
+}
+.field:hover:not(:disabled) {
+  border-color: #c9c2b8;
+}
+/* A soft halo that hugs the rounded border, replacing the page-wide offset outline */
+.field:focus,
+.field:focus-visible {
+  outline: none;
   border-color: var(--color-text-primary);
+  box-shadow: 0 0 0 3px rgba(36, 29, 26, 0.09);
+}
+.field[aria-invalid='true'] {
+  border-color: #c2410c;
+}
+.field[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.14);
+}
+/* Only after the visitor has interacted, so empty required fields are not red on load.
+   Kept separate: a browser without :user-invalid would drop the whole rule. */
+.field:user-invalid {
+  border-color: #c2410c;
 }
 .field:disabled {
   background-color: var(--color-surface-subtle);
   color: var(--color-text-secondary);
   cursor: not-allowed;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 .chip {
   display: inline-flex;
@@ -167,6 +197,10 @@
   font-size: 0.875rem;
   cursor: pointer;
   transition: border-color 0.2s, background-color 0.2s;
+}
+.chip:has(input:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 .chip[aria-current='page'],
 .chip[data-active='true'],
@@ -205,7 +239,7 @@
   line-height: 1;
   transition: transform 0.35s var(--ease-out-soft);
 }
-.panel[open] > summary::after {
+.panel[open]:not([data-open='false']) > summary::after {
   transform: rotate(45deg);
 }
 
@@ -226,6 +260,81 @@
     opacity: 0;
     transform: translateY(-8px);
   }
+}
+
+/* Page content settles in on arrival. Pure CSS, so there is no flash before hydration.
+   "backwards" fill: the element is hidden only until its delay ends, then left alone. */
+.enter-up {
+  animation: enter-up 0.8s var(--ease-out-soft) backwards;
+  animation-delay: var(--enter-delay, 0ms);
+}
+.enter-fade {
+  animation: enter-fade 0.35s ease-out backwards;
+}
+.enter-d1 { --enter-delay: 80ms; }
+.enter-d2 { --enter-delay: 160ms; }
+.enter-d3 { --enter-delay: 240ms; }
+.enter-d4 { --enter-delay: 320ms; }
+.enter-d5 { --enter-delay: 400ms; }
+.enter-d6 { --enter-delay: 480ms; }
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Exits, so drawers and menus leave as smoothly as they arrive */
+.slide-out {
+  animation: slide-out 0.35s var(--ease-out-soft) both;
+}
+.fade-up-out {
+  animation: fade-up-out 0.25s ease-in both;
+}
+.fade-in {
+  animation: enter-fade 0.35s ease-out both;
+}
+.fade-out {
+  animation: fade-out 0.3s ease-in both;
+}
+@keyframes slide-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes fade-up-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Height grows and shrinks to fit (see components/ui/Collapse.tsx) */
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.45s var(--ease-out-soft),
+    opacity 0.3s ease;
+}
+.collapse[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.collapse-inner {
+  min-height: 0;
+  overflow: hidden;
 }
 
 /* Hero headline words rise into place */
@@ -264,7 +373,16 @@
   .marquee-track,
   .hero-word,
   .slide-in,
-  .fade-down {
+  .fade-down,
+  .enter-up,
+  .enter-fade,
+  .slide-out,
+  .fade-up-out,
+  .fade-in,
+  .fade-out {
     animation: none;
+  }
+  .collapse {
+    transition: none;
   }
 }

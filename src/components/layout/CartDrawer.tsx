@@ -1,16 +1,30 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { X, Plus, Minus, ArrowRight } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
 import { useStoreSettings } from '@/providers/StoreSettingsProvider'
+import { Collapse } from '@/components/ui/Collapse'
+import { usePresence } from '@/lib/use-presence'
 
 export function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, getSubtotal, getTotalCount } = useCartStore()
   const settings = useStoreSettings()
   const currency = settings?.currencySymbol || ''
+
+  // Stay mounted while the drawer slides out
+  const { mounted, closing } = usePresence(isOpen, 350)
+
+  // Lines being removed collapse first, then leave the store
+  const [leaving, setLeaving] = useState<string[]>([])
+  const remove = (id: string) => setLeaving((l) => (l.includes(id) ? l : [...l, id]))
+
+  // Lines already in the bag when the drawer opened just slide in with it; later additions grow in
+  const seen = useRef<Set<string> | null>(null)
+  if (isOpen && seen.current === null) seen.current = new Set(items.map((i) => i.id))
+  if (!isOpen && !mounted) seen.current = null
 
   // Prevent body scroll when drawer is open
   useEffect(() => {
@@ -24,7 +38,7 @@ export function CartDrawer() {
     }
   }, [isOpen, closeCart])
 
-  if (!isOpen) return null
+  if (!mounted) return null
 
   const subtotal = getSubtotal()
   const count = getTotalCount()
@@ -33,13 +47,21 @@ export function CartDrawer() {
   const hasMadeToOrder = items.some((item) => item.inventoryType === 'made_to_order')
 
   return (
-    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={settings?.labelCartHeading}>
-      <div onClick={closeCart} className="absolute inset-0 bg-[rgba(36,29,26,0.4)]" />
+    <div
+      className={`fixed inset-0 z-50 ${closing ? 'pointer-events-none' : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label={settings?.labelCartHeading}
+    >
+      <div onClick={closeCart} className={`absolute inset-0 bg-[rgba(36,29,26,0.4)] ${closing ? 'fade-out' : 'fade-in'}`} />
 
-      <div data-lenis-prevent className="slide-in absolute inset-y-0 right-0 flex w-full max-w-[29rem] flex-col bg-white">
+      <div
+        data-lenis-prevent
+        className={`${closing ? 'slide-out' : 'slide-in'} absolute inset-y-0 right-0 flex w-full max-w-[29rem] flex-col bg-white`}
+      >
         <div className="flex items-center justify-between px-7 pb-4 pt-5">
           <h2 className="flex items-baseline gap-3 font-serif text-4xl italic">
-            {settings?.labelCartHeading}
+            {settings?.labelCartHeading && <span>{settings.labelCartHeading}</span>}
             <span className="font-sans text-[0.8125rem] not-italic text-[var(--color-text-muted)]">
               {count} {count === 1 ? settings?.labelCartItem : settings?.labelCartItems}
             </span>
@@ -68,9 +90,9 @@ export function CartDrawer() {
           </div>
         )}
 
-        <div className="flex-1 space-y-6 overflow-y-auto px-7 py-6">
+        <div className="flex-1 overflow-y-auto px-7 pt-6">
           {items.length === 0 ? (
-            <div className="card-cream px-6 py-10 text-center">
+            <div className="card-cream enter-up mb-6 px-6 py-10 text-center">
               {settings?.labelCartEmptyHeading && <p className="font-serif text-2xl italic">{settings.labelCartEmptyHeading}</p>}
               {settings?.labelCartEmptySubtext && (
                 <p className="mt-2 text-sm text-[var(--color-text-secondary)]">{settings.labelCartEmptySubtext}</p>
@@ -85,13 +107,22 @@ export function CartDrawer() {
             items.map((item) => {
               const price = typeof item.salePrice === 'number' && item.salePrice > 0 ? item.salePrice : item.price
               return (
-                <div key={item.id} className="flex gap-4">
+                <Collapse
+                  key={item.id}
+                  open={!leaving.includes(item.id)}
+                  appear={Boolean(seen.current) && !seen.current!.has(item.id)}
+                  onClosed={() => {
+                    removeItem(item.id)
+                    setLeaving((l) => l.filter((x) => x !== item.id))
+                  }}
+                >
+                <div className="flex gap-4 pb-6">
                   <div className="relative h-24 w-[4.75rem] shrink-0 overflow-hidden rounded-lg bg-[var(--color-surface-subtle)]">
                     {item.image && <Image src={item.image} alt={item.title} fill sizes="80px" className="object-cover" />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex justify-between gap-3 text-sm">
-                      <h3 className="leading-snug">{item.title}</h3>
+                      {item.title && <h3 className="leading-snug">{item.title}</h3>}
                       <span className="shrink-0">{currency} {(price * item.quantity).toLocaleString()}</span>
                     </div>
                     <p className="mt-1 text-xs text-[var(--color-text-muted)]">
@@ -105,7 +136,7 @@ export function CartDrawer() {
                     )}
                     <div className="mt-3 flex items-center gap-4">
                       <div className="flex h-8 items-center rounded-[7px] border border-[var(--color-border-subtle)]">
-                        <button type="button" aria-label={settings?.labelDecreaseQty} onClick={() => updateQuantity(item.id, item.quantity - 1)} className="flex h-full w-8 items-center justify-center">
+                        <button type="button" aria-label={settings?.labelDecreaseQty} onClick={() => (item.quantity <= 1 ? remove(item.id) : updateQuantity(item.id, item.quantity - 1))} className="flex h-full w-8 items-center justify-center">
                           <Minus className="h-3 w-3" />
                         </button>
                         <span className="w-5 text-center text-[0.8125rem]">{item.quantity}</span>
@@ -113,12 +144,15 @@ export function CartDrawer() {
                           <Plus className="h-3 w-3" />
                         </button>
                       </div>
-                      <button type="button" onClick={() => removeItem(item.id)} className="text-xs text-[var(--color-text-muted)] underline underline-offset-4">
-                        {settings?.labelRemoveItem}
-                      </button>
+                      {settings?.labelRemoveItem && (
+                        <button type="button" onClick={() => remove(item.id)} className="text-xs text-[var(--color-text-muted)] underline underline-offset-4">
+                          {settings.labelRemoveItem}
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
+                </Collapse>
               )
             })
           )}
@@ -130,7 +164,7 @@ export function CartDrawer() {
               <p className="mb-3 text-xs text-[var(--color-text-secondary)]">{settings.labelCartMadeToOrderNotice}</p>
             )}
             <div className="flex justify-between text-[0.9375rem]">
-              <span>{settings?.labelCartSubtotal}</span>
+              {settings?.labelCartSubtotal && <span>{settings.labelCartSubtotal}</span>}
               <span>{currency} {subtotal.toLocaleString()}</span>
             </div>
             {settings?.labelCartNote && <p className="mt-2 text-xs text-[var(--color-text-muted)]">{settings.labelCartNote}</p>}

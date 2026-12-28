@@ -1,12 +1,20 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Lock, ArrowLeft, Loader2, Tag, ShieldCheck } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
 import { useStoreSettings } from '@/providers/StoreSettingsProvider'
+import { Select } from '@/components/ui/Select'
+import {
+  FALLBACK_STANDARD_FEE,
+  isPaymentEnabled,
+  shippingFeeFor,
+  type ShippingOption,
+  type ShippingSpeed,
+} from '@/lib/checkout/pricing'
 
 function SectionTitle({ step, label }: { step: string; label?: string | null }) {
   return label ? (
@@ -19,7 +27,7 @@ function SectionTitle({ step, label }: { step: string; label?: string | null }) 
 
 export default function CheckoutPage() {
   const router = useRouter()
-  const { items, getSubtotal, clearCart } = useCartStore()
+  const { items, getSubtotal, clearCart, applyServerPrices } = useCartStore()
   const settings = useStoreSettings()
 
   const currency = settings?.currencySymbol || ''
@@ -45,7 +53,17 @@ export default function CheckoutPage() {
   })
 
   // Shipping selection
-  const [shippingMethod, setShippingMethod] = useState<'standard' | 'express'>('standard')
+  const [shippingMethod, setShippingMethod] = useState<ShippingSpeed>('standard')
+  // Fees come from the CMS through /api/checkout/shipping; this is only the value shown until they load
+  const [shippingOptions, setShippingOptions] = useState<ShippingOption[]>([
+    { speed: 'standard', baseFee: FALLBACK_STANDARD_FEE, freeShippingThreshold: null },
+  ])
+  useEffect(() => {
+    fetch('/api/checkout/shipping')
+      .then((res) => res.json())
+      .then((data) => Array.isArray(data.options) && data.options.length && setShippingOptions(data.options))
+      .catch(() => {})
+  }, [])
 
   // Coupon state
   const [couponCode, setCouponCode] = useState('')
@@ -59,8 +77,20 @@ export default function CheckoutPage() {
   const [submitError, setSubmitError] = useState<string | null>(null)
 
   const subtotal = getSubtotal()
-  const shippingFee = subtotal >= 5000 ? 0 : shippingMethod === 'express' ? 450 : 250
+  const standardOption = shippingOptions.find((o) => o.speed === 'standard')
+  const expressOption = shippingOptions.find((o) => o.speed === 'express')
+  const activeOption = shippingOptions.find((o) => o.speed === shippingMethod) ?? standardOption
+  const shippingFee = activeOption ? shippingFeeFor(activeOption, subtotal) : 0
+  const feeLabel = (option?: ShippingOption) => {
+    const fee = option ? shippingFeeFor(option, subtotal) : 0
+    return fee === 0 ? settings?.labelFreeShipping : `${currency} ${fee.toLocaleString()}`
+  }
   const grandTotal = Math.max(0, subtotal + shippingFee - discountAmount)
+
+  // The bag lives in localStorage, so render after mount (the server cannot know what is in it)
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  if (!mounted) return <div className="min-h-[24rem]" />
 
   // Empty cart guard
   if (items.length === 0) {
@@ -157,21 +187,39 @@ export default function CheckoutPage() {
             country: formData.country,
           },
           paymentMethod: formData.paymentMethod,
+          shippingMethod,
           customerNotes: formData.customerNotes,
           appliedDiscountCode: appliedCoupon,
+          // What the customer saw. The server compares it with its own total before creating the order.
+          expectedTotal: grandTotal,
+          // Only what the customer chose. The server looks up prices, titles and stock itself.
           items: items.map((i) => ({
+            id: i.id,
             productId: i.productId ? Number(i.productId) : undefined,
-            title: i.title,
-            price: i.price,
-            salePrice: i.salePrice,
+            variantId: i.variantId ? Number(i.variantId) : undefined,
             quantity: i.quantity,
-            inventoryType: i.inventoryType,
             customNotes: i.customNotes,
           })),
         }),
       })
 
       const data = await res.json()
+
+      if (res.status === 409 && data.code === 'prices_changed') {
+        // Show the real prices and let the customer confirm again
+        applyServerPrices(data.items || [])
+        setDiscountAmount(Number(data.discountAmount) || 0)
+        setSubmitError(data.error)
+        setIsSubmitting(false)
+        return
+      }
+
+      if (res.status === 409 && data.code === 'unavailable') {
+        const names = items.filter((i) => (data.unavailableIds || []).includes(i.id)).map((i) => i.title)
+        setSubmitError(String(data.error || '').replace('{title}', names.join(', ')))
+        setIsSubmitting(false)
+        return
+      }
 
       if (!res.ok || !data.success) {
         throw new Error(data.error)
@@ -190,7 +238,7 @@ export default function CheckoutPage() {
   return (
     <div className="editorial-container pt-8">
       {/* Header */}
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div className="enter-up mb-8 flex flex-wrap items-end justify-between gap-4">
         {settings?.labelCheckoutTitle && <h1 className="page-title">{settings.labelCheckoutTitle}</h1>}
         {settings?.labelBackToCart && (
           <Link
@@ -207,7 +255,7 @@ export default function CheckoutPage() {
         {/* Left Form: Details */}
         <div className="flex-1 space-y-10">
           {/* Section 1: Contact Information */}
-          <section className="space-y-4">
+          <section className="enter-up enter-d1 space-y-4">
             <SectionTitle step="01" label={settings?.labelSectionContact} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm font-sans">
               <div className="sm:col-span-2">
@@ -272,7 +320,7 @@ export default function CheckoutPage() {
           </section>
 
           {/* Section 2: Delivery Address */}
-          <section className="space-y-4">
+          <section className="enter-up enter-d2 space-y-4">
             <SectionTitle step="02" label={settings?.labelSectionDelivery} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm font-sans">
               <div className="sm:col-span-2">
@@ -328,17 +376,12 @@ export default function CheckoutPage() {
                     {settings.labelProvince} <span className="text-red-500">*</span>
                   </label>
                 )}
-                <select
+                <Select
+                  ariaLabel={settings?.labelProvince}
                   value={formData.province}
-                  onChange={(e) => setFormData({ ...formData, province: e.target.value })}
-                  className="field"
-                >
-                  {provinces.map((prov) => (
-                    <option key={prov} value={prov}>
-                      {prov}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(province) => setFormData({ ...formData, province })}
+                  options={provinces.map((prov) => ({ value: prov, label: prov }))}
+                />
               </div>
 
               <div>
@@ -373,7 +416,7 @@ export default function CheckoutPage() {
           </section>
 
           {/* Section 3: Shipping Speed */}
-          <section className="space-y-4">
+          <section className="enter-up enter-d3 space-y-4">
             <SectionTitle step="03" label={settings?.labelSectionShipping} />
             <div className="space-y-3">
               <label
@@ -405,10 +448,11 @@ export default function CheckoutPage() {
                   </div>
                 </div>
                 <span className="text-sm font-medium text-[var(--color-text-primary)]">
-                  {subtotal >= 5000 ? settings?.labelFreeShipping : `${currency} 250`}
+                  {feeLabel(standardOption)}
                 </span>
               </label>
 
+              {expressOption && (
               <label
                 className={`flex items-center justify-between p-4 border rounded-lg cursor-pointer transition-colors ${
                   shippingMethod === 'express'
@@ -438,14 +482,15 @@ export default function CheckoutPage() {
                   </div>
                 </div>
                 <span className="text-sm font-medium text-[var(--color-text-primary)]">
-                  {currency} 450
+                  {feeLabel(expressOption)}
                 </span>
               </label>
+              )}
             </div>
           </section>
 
           {/* Section 4: Payment Methods */}
-          <section className="space-y-4">
+          <section className="enter-up enter-d4 space-y-4">
             <SectionTitle step="04" label={settings?.labelSectionPayment} />
             <div className="space-y-3">
               {/* Cash on Delivery */}
@@ -510,6 +555,9 @@ export default function CheckoutPage() {
                 </div>
               </label>
 
+              {/* Online gateways stay hidden until they are connected; the server only accepts the methods above */}
+              {isPaymentEnabled('safepay') && (
+              <>
               {/* Safepay (Cards & Digital Wallets) */}
               <label
                 className={`block p-4 border rounded-lg cursor-pointer transition-colors ${
@@ -571,6 +619,8 @@ export default function CheckoutPage() {
                   </div>
                 </div>
               </label>
+              </>
+              )}
             </div>
           </section>
 
@@ -593,7 +643,7 @@ export default function CheckoutPage() {
 
         {/* Right Sidebar: Order Summary & Placement */}
         <div className="w-full lg:w-96 shrink-0">
-          <div className="card-cream space-y-6 p-6 lg:sticky lg:top-40">
+          <div className="card-cream enter-up enter-d2 space-y-6 p-6 lg:sticky lg:top-40">
             {settings?.labelOrderSummary && (
               <h2 className="font-serif text-[1.75rem] italic">
                 {settings.labelOrderSummary} ({items.length})
@@ -669,7 +719,8 @@ export default function CheckoutPage() {
 
               {couponMessage && (
                 <p
-                  className={`text-sm mt-1.5 font-medium ${
+                  key={couponMessage.text}
+                  className={`enter-up text-sm mt-1.5 font-medium ${
                     couponMessage.isError ? 'text-red-600' : 'text-emerald-700'
                   }`}
                 >
@@ -693,7 +744,7 @@ export default function CheckoutPage() {
                 </div>
               )}
               {discountAmount > 0 && settings?.labelDiscount && (
-                <div className="flex justify-between text-emerald-700 font-medium">
+                <div className="enter-fade flex justify-between text-emerald-700 font-medium">
                   <span>{settings.labelDiscount} ({appliedCoupon})</span>
                   <span>- {currency} {discountAmount.toLocaleString()}</span>
                 </div>
@@ -710,7 +761,7 @@ export default function CheckoutPage() {
 
             {/* Error banner if submit fails */}
             {submitError && (
-              <div className="p-3 bg-red-50 border border-red-200 text-sm text-red-700 leading-relaxed rounded-lg">
+              <div key={submitError} className="enter-up p-3 bg-red-50 border border-red-200 text-sm text-red-700 leading-relaxed rounded-lg">
                 {submitError}
               </div>
             )}

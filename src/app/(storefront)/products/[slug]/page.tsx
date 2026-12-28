@@ -7,6 +7,8 @@ import configPromise from '@payload-config'
 import { ProductGrid } from '@/components/product/ProductGrid'
 import { toCardData } from '@/components/product/card-data'
 import { BenefitCards } from '@/components/cms/blocks/benefit-cards'
+import { AnimatedDetails } from '@/components/ui/AnimatedDetails'
+import { asArray, asDoc, hasText } from '@/lib/cms'
 import { ProductGallery } from '@/components/product/ProductGallery'
 import { ProductPurchaseForm } from '@/components/product/ProductPurchaseForm'
 import { LexicalNodeRenderer } from '@/components/cms/blocks/rich-text-section'
@@ -63,11 +65,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const doc: any = product
   const hasDiscount = typeof doc.salePrice === 'number' && doc.salePrice > 0 && typeof doc.price === 'number' && doc.salePrice < doc.price
   const primaryImageUrl = doc.images?.[0]?.image?.url
-  const productType = typeof doc.productType === 'object' ? doc.productType : null
+  const productType = asDoc(doc.productType)
   const dynamicAttributes = Array.isArray(doc.dynamicAttributes) ? doc.dynamicAttributes : []
   const lines = (text?: string | null) => String(text || '').split('\n').map((l) => l.trim()).filter(Boolean)
 
-  const categoryIds = (doc.categories || []).map((c: any) => (typeof c === 'object' ? c.id : c))
+  const categoryIds = asArray<any>(doc.categories).map((c) => (c && typeof c === 'object' ? c.id : c)).filter(Boolean)
   const [relatedRes, reviewsRes, homeRes] = await Promise.all([
     payload.find({
       collection: 'products',
@@ -98,8 +100,8 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const hasDetails = Boolean(
     lines(doc.details).length || dynamicAttributes.length || doc.sku || doc.description?.root?.children?.length,
   )
-  const reviews = reviewsRes.docs as any[]
-  const rating = reviews.length ? reviews.reduce((sum, r) => sum + (r.rating || 0), 0) / reviews.length : 0
+  const reviews = asArray<any>(reviewsRes.docs)
+  const rating = reviews.length ? Math.min(5, reviews.reduce((sum, r) => sum + (Number(r?.rating) || 0), 0) / reviews.length) : 0
   const benefits = (homeRes.docs[0] as any)?.layout?.find((b: any) => b.blockType === 'benefitCards')
 
   // Internal figures must not reach the browser
@@ -133,26 +135,34 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
 
       <div className="editorial-container pt-6">
-        <nav className="mb-6 flex flex-wrap gap-2 text-[0.8125rem] text-[var(--color-text-muted)]">
-          <Link href="/" className={crumb}>{settings?.labelBreadcrumbHome}</Link>
-          <span>/</span>
-          <Link href="/shop" className={crumb}>{settings?.labelBreadcrumbShop}</Link>
-          {productType && (
+        <nav className="enter-up mb-6 flex flex-wrap gap-2 text-[0.8125rem] text-[var(--color-text-muted)]">
+          {hasText(settings?.labelBreadcrumbHome) && (
             <>
+              <Link href="/" className={crumb}>{settings.labelBreadcrumbHome}</Link>
               <span>/</span>
-              <Link href={`/types/${productType.slug}`} className={crumb}>{productType.name}</Link>
             </>
           )}
-          <span>/</span>
-          <span className="text-[var(--color-text-primary)]">{doc.title}</span>
+          {hasText(settings?.labelBreadcrumbShop) && (
+            <>
+              <Link href="/shop" className={crumb}>{settings.labelBreadcrumbShop}</Link>
+              <span>/</span>
+            </>
+          )}
+          {productType && hasText(productType.slug) && hasText(productType.name) && (
+            <>
+              <Link href={`/types/${productType.slug}`} className={crumb}>{productType.name}</Link>
+              <span>/</span>
+            </>
+          )}
+          {hasText(doc.title) && <span className="text-[var(--color-text-primary)]">{doc.title}</span>}
         </nav>
 
         <div className="grid items-start gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-[72px]">
           <ProductGallery images={doc.images} productTitle={doc.title} />
 
-          <div className="pt-2 lg:sticky lg:top-40">
-            {productType && <span className="eyebrow">{productType.name}</span>}
-            <h1 className="page-title">{doc.title}</h1>
+          <div className="enter-up enter-d2 pt-2 lg:sticky lg:top-40">
+            {productType && hasText(productType.name) && <span className="eyebrow">{productType.name}</span>}
+            {hasText(doc.title) && <h1 className="page-title">{doc.title}</h1>}
             {rating > 0 && (
               <p className="mt-4 text-[0.8125rem] text-[var(--color-text-muted)]">
                 <span className="tracking-[0.2em] text-[var(--color-text-primary)]">{'★'.repeat(Math.round(rating))}</span>{' '}
@@ -164,8 +174,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
             <div className="mt-8 space-y-2.5">
               {hasDetails && (
-              <details className={panel} open>
-                <summary>{settings?.labelDetails}</summary>
+              <AnimatedDetails className={panel} defaultOpen summary={settings?.labelDetails}>
                 <div className={panelBody}>
                   {lines(doc.details).map((l, i) => (
                     <p key={i}>{l}</p>
@@ -178,25 +187,23 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   {doc.sku && <p>{settings?.labelSku}: {doc.sku}</p>}
                   {doc.description?.root?.children && <LexicalNodeRenderer nodes={doc.description.root.children} />}
                 </div>
-              </details>
+              </AnimatedDetails>
               )}
               {lines(doc.care).length > 0 && (
-                <details className={panel}>
-                  <summary>{settings?.labelCare}</summary>
+                <AnimatedDetails className={panel} summary={settings?.labelCare}>
                   <div className={panelBody}>
                     {lines(doc.care).map((l, i) => (
                       <p key={i}>{l}</p>
                     ))}
                   </div>
-                </details>
+                </AnimatedDetails>
               )}
               {settings?.textShippingReturns && (
-                <details className={panel}>
-                  <summary>{settings.labelShippingReturns}</summary>
+                <AnimatedDetails className={panel} summary={settings.labelShippingReturns}>
                   <div className={panelBody}>
                     <p className="whitespace-pre-line">{settings.textShippingReturns}</p>
                   </div>
-                </details>
+                </AnimatedDetails>
               )}
             </div>
             {settings?.textShipNote && <p className="mt-4 text-[0.84rem] text-[var(--color-text-muted)]">{settings.textShipNote}</p>}

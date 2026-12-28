@@ -37,6 +37,34 @@ export function GsapReveal({
 
     const el = containerRef.current
 
+    // Grids and rows: reveal each item as it scrolls in. Items already on screen at load are left
+    // alone (the page animates those in with CSS), so the first row never flashes.
+    if (staggerSelector) {
+      const items = Array.from(el.querySelectorAll<HTMLElement>(staggerSelector)).filter(
+        (item) => item.getBoundingClientRect().top >= window.innerHeight,
+      )
+      if (items.length === 0) return
+
+      const ctx = gsap.context(() => {
+        gsap.set(items, { opacity: 0, y })
+        ScrollTrigger.batch(items, {
+          start: 'top 92%',
+          once: true,
+          onEnter: (batch) =>
+            gsap.to(batch, {
+              opacity: 1,
+              y: 0,
+              duration,
+              delay,
+              stagger: stagger || 0.08,
+              ease: 'power3.out',
+              overwrite: true,
+            }),
+        })
+      }, el)
+      return () => ctx.revert()
+    }
+
     // If the element is already inside the viewport on initial page load / refresh,
     // do NOT hide it with opacity: 0 because that causes an ugly flash/flicker where
     // already-painted SSR content disappears and reappears!

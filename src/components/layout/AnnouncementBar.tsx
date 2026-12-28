@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { X } from 'lucide-react'
 import { getLinkHref } from '@/lib/get-link-href'
 import { useStoreSettings } from '@/providers/StoreSettingsProvider'
+import { Collapse } from '@/components/ui/Collapse'
 
 interface AnnouncementBarProps {
   data?: {
@@ -23,23 +24,21 @@ interface AnnouncementBarProps {
 }
 
 export function AnnouncementBar({ data }: AnnouncementBarProps) {
-  const [dismissed, setDismissed] = useState(true)
+  // pending: not checked yet. open: showing. closing: collapsing after dismiss. gone: removed.
+  const [status, setStatus] = useState<'pending' | 'open' | 'closing' | 'gone'>('pending')
   const settings = useStoreSettings()
 
   useEffect(() => {
-    const isDismissed = sessionStorage.getItem('dania_announcement_dismissed')
-    if (!isDismissed) {
-      setDismissed(false)
-    }
+    setStatus(sessionStorage.getItem('dania_announcement_dismissed') ? 'gone' : 'open')
   }, [])
 
-  if (!data || !data.isActive || !data.messageText || dismissed) {
+  if (!data || !data.isActive || !data.messageText || status === 'pending' || status === 'gone') {
     return null
   }
 
   const handleDismiss = (e: React.MouseEvent) => {
     e.preventDefault()
-    setDismissed(true)
+    setStatus('closing')
     sessionStorage.setItem('dania_announcement_dismissed', 'true')
   }
 
@@ -50,6 +49,7 @@ export function AnnouncementBar({ data }: AnnouncementBarProps) {
   const rel = isNewTab ? 'noopener noreferrer' : undefined
 
   return (
+    <Collapse open={status === 'open'} appear onClosed={() => setStatus('gone')}>
     <div
       style={{
         backgroundColor: data.backgroundColor || 'var(--color-primary)',
@@ -80,5 +80,6 @@ export function AnnouncementBar({ data }: AnnouncementBarProps) {
         </button>
       </div>
     </div>
+    </Collapse>
   )
 }

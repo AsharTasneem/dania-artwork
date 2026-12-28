@@ -19,6 +19,11 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* Never let the page grow wider than the screen. Phone browsers (iPhone Safari especially) would
+       otherwise zoom out to fit one wide element, pushing everything left with blank space on the right.
+       "clip" does not create a scroll container, so the sticky header keeps working. */
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   body {
@@ -26,6 +31,8 @@
     background-color: var(--color-canvas-bg);
     color: var(--color-text-primary);
     overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   :focus-visible {

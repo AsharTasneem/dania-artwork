@@ -8,6 +8,8 @@ import { ShoppingBag, Menu, X, Search, ChevronDown } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
 import { getLinkHref } from '@/lib/get-link-href'
 import { useStoreSettings } from '@/providers/StoreSettingsProvider'
+import { usePresence } from '@/lib/use-presence'
+import { asArray, withContent } from '@/lib/cms'
 
 interface HeaderProps {
   headerData?: any
@@ -21,13 +23,22 @@ const linkProps = (item: any) => ({
   rel: item?.newTab ? 'noopener noreferrer' : undefined,
 })
 
-const hasPanel = (item: any) => item?.children?.length > 0 || item?.featured?.length > 0
+const hasPanel = (item: any) => asArray(item?.children).length > 0 || asArray(item?.featured).length > 0
 
 export function Header({ headerData, navigationData, navigationItems }: HeaderProps) {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
   const [openPanel, setOpenPanel] = useState<number | null>(null)
   const [scrolled, setScrolled] = useState(false)
+
+  // Menus stay mounted briefly so they can animate out. The dropdown remembers its last panel for that.
+  const menu = usePresence(menuOpen, 250)
+  const [lastPanel, setLastPanel] = useState<number | null>(null)
+  useEffect(() => {
+    if (openPanel !== null) setLastPanel(openPanel)
+  }, [openPanel])
+  const dropdown = usePresence(openPanel !== null, 200)
+  const shownPanel = openPanel ?? lastPanel
 
   const storedCount = useCartStore((state) => state.getTotalCount())
   const toggleCart = useCartStore((state) => state.toggleCart)
@@ -62,7 +73,8 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
 
   const logo = typeof headerData?.logo === 'object' ? headerData?.logo : null
   const brandName = headerData?.brandName
-  const navLinks: any[] = navigationData?.items || navigationItems || []
+  // Menu entries need a label to be clickable; empty rows from the admin are skipped
+  const navLinks = withContent(navigationData?.items ?? navigationItems, ['label'])
   const iconButton = 'relative flex h-10 w-10 items-center justify-center rounded-lg cursor-pointer'
 
   const wordmark = (
@@ -138,13 +150,16 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
         </nav>
       )}
 
-      {openPanel !== null && navLinks[openPanel] && (
-        <div key={openPanel} className="fade-down absolute inset-x-0 top-full hidden justify-center px-6 text-[var(--color-text-primary)] lg:flex">
+      {dropdown.mounted && shownPanel !== null && navLinks[shownPanel] && (
+        <div
+          key={shownPanel}
+          className={`${dropdown.closing ? 'fade-up-out pointer-events-none' : 'fade-down'} absolute inset-x-0 top-full hidden justify-center px-6 text-[var(--color-text-primary)] lg:flex`}
+        >
           <div className="flex gap-6 rounded-[14px] bg-white p-7 shadow-[0_24px_60px_-20px_rgba(36,29,26,0.25)]">
             <div className="w-52">
-              <p className="mb-4 font-serif text-3xl italic">{navLinks[openPanel].label}</p>
+              <p className="mb-4 font-serif text-3xl italic">{navLinks[shownPanel].label}</p>
               <ul className="space-y-3 text-sm text-[var(--color-text-secondary)]">
-                {(navLinks[openPanel].children || []).map((child: any, i: number) => (
+                {withContent(navLinks[shownPanel].children, ['label']).map((child: any, i: number) => (
                   <li key={child.id || i}>
                     <Link {...linkProps(child)} onClick={() => setOpenPanel(null)} className="hover:text-[var(--color-text-primary)]">
                       {child.label}
@@ -153,7 +168,7 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
                 ))}
               </ul>
             </div>
-            {(navLinks[openPanel].featured || []).map((card: any, i: number) => (
+            {withContent(navLinks[shownPanel].featured, ['title', 'image']).map((card: any, i: number) => (
               <Link key={card.id || i} {...linkProps(card.cta)} onClick={() => setOpenPanel(null)} className="group w-60">
                 <span className="relative block aspect-[4/3] overflow-hidden rounded-[10px] bg-[var(--color-surface-subtle)]">
                   {card.image?.url && (
@@ -169,8 +184,11 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
         </div>
       )}
 
-      {menuOpen && (
-        <nav data-lenis-prevent className="fade-down fixed inset-0 z-50 overflow-y-auto bg-white px-4 pb-10 text-[var(--color-text-primary)] lg:hidden">
+      {menu.mounted && (
+        <nav
+          data-lenis-prevent
+          className={`${menu.closing ? 'fade-up-out pointer-events-none' : 'fade-down'} fixed inset-0 z-50 overflow-y-auto bg-white px-4 pb-10 text-[var(--color-text-primary)] lg:hidden`}
+        >
           <div className="flex h-16 items-center justify-between">
             <Link href="/" onClick={() => setMenuOpen(false)}>{wordmark}</Link>
             <button type="button" onClick={() => setMenuOpen(false)} aria-label={settings?.labelMenuToggle} className={iconButton}>
@@ -179,7 +197,7 @@ export function Header({ headerData, navigationData, navigationItems }: HeaderPr
           </div>
           <ul className="mt-4 space-y-2">
             {navLinks.map((item, index) => (
-              <li key={item.id || index}>
+              <li key={item.id || index} className="enter-up" style={{ '--enter-delay': `${index * 55 + 100}ms` } as React.CSSProperties}>
                 <Link {...linkProps(item)} onClick={() => setMenuOpen(false)} className="font-serif text-4xl italic">
                   {item.label}
                 </Link>

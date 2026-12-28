@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import Image from 'next/image'
 import { useStoreSettings } from '@/providers/StoreSettingsProvider'
+import { asArray } from '@/lib/cms'
 
 interface GalleryImage {
   image?: { url?: string | null; alt?: string | null } | string | null
@@ -12,7 +13,7 @@ export function ProductGallery({ images = [], productTitle }: { images?: Gallery
   const [selected, setSelected] = useState(0)
   const settings = useStoreSettings()
 
-  const list = (images || [])
+  const list = asArray<GalleryImage>(images)
     .map((row, i) => {
       const img = row?.image
       return typeof img === 'object' && img?.url ? { url: img.url, alt: img.alt || `${productTitle} ${i + 1}` } : null
@@ -21,7 +22,7 @@ export function ProductGallery({ images = [], productTitle }: { images?: Gallery
   const active = list[selected] || list[0]
 
   return (
-    <div className="flex flex-col gap-3 md:flex-row">
+    <div className="enter-up enter-d1 flex flex-col gap-3 md:flex-row">
       {list.length > 1 && (
         <div className="order-2 flex shrink-0 gap-2.5 overflow-x-auto md:order-1 md:w-[78px] md:flex-col md:overflow-visible">
           {list.map((img, i) => (
@@ -42,12 +43,28 @@ export function ProductGallery({ images = [], productTitle }: { images?: Gallery
       )}
 
       <div className="relative order-1 aspect-[4/5] min-w-0 flex-1 overflow-hidden rounded-xl bg-[var(--color-surface-subtle)] md:order-2">
-        {active ? (
-          <Image key={active.url} src={active.url} alt={active.alt} fill priority sizes="(max-width: 1024px) 100vw, 45vw" className="object-cover" />
+        {list.length > 0 ? (
+          // Every image sits in the stack, so they are already loaded and the change is a smooth crossfade
+          list.map((img, i) => (
+            <Image
+              key={img.url}
+              src={img.url}
+              alt={img.alt}
+              fill
+              priority={i === 0}
+              sizes="(max-width: 1024px) 100vw, 45vw"
+              aria-hidden={img.url !== active?.url}
+              className={`object-cover transition-[opacity,transform] duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                img.url === active?.url ? 'scale-100 opacity-100' : 'pointer-events-none scale-[1.03] opacity-0'
+              }`}
+            />
+          ))
         ) : (
-          <span className="flex h-full items-center justify-center font-serif italic text-[var(--color-text-muted)]">
-            {settings?.labelImagePlaceholder}
-          </span>
+          settings?.labelImagePlaceholder ? (
+            <span className="flex h-full items-center justify-center font-serif italic text-[var(--color-text-muted)]">
+              {settings.labelImagePlaceholder}
+            </span>
+          ) : null
         )}
       </div>
     </div>
