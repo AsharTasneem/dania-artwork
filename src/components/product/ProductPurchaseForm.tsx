@@ -96,6 +96,7 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
     addItem({
       id: itemUniqueId,
       productId: product.id,
+      variantId: selectedVariant ? String(selectedVariant.id) : null,
       title: product.title,
       variantTitle: selectedVariant?.title || null,
       price: activePrice,
@@ -124,7 +125,7 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
             {currency} {(product.price || 0).toLocaleString()}
           </span>
         )}
-        <span>{currency} {activePrice.toLocaleString()}</span>
+        <span key={activePrice} className="enter-fade">{currency} {activePrice.toLocaleString()}</span>
       </p>
 
       {product.shortDescription && (
@@ -145,7 +146,7 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
                     disabled={soldOut}
                     aria-pressed={selectedVariant?.id === v.id}
                     onClick={() => setSelectedVariant(v)}
-                    className={`h-[38px] cursor-pointer rounded-[7px] border bg-white px-3.5 text-sm disabled:cursor-not-allowed disabled:line-through disabled:opacity-50 ${
+                    className={`h-[38px] cursor-pointer rounded-[7px] border bg-white px-3.5 text-sm transition-[border-color,box-shadow] duration-300 disabled:cursor-not-allowed disabled:line-through disabled:opacity-50 ${
                       selectedVariant?.id === v.id ? 'border-[var(--color-primary)]' : 'border-[var(--color-border-subtle)]'
                     }`}
                   >
@@ -181,14 +182,18 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
               <Plus className="h-3.5 w-3.5" />
             </button>
           </div>
-          <button type="submit" disabled={isOutOfStock} className="btn-secondary !min-h-[52px] flex-1">
-            {isOutOfStock ? labelSoldOut : labelAddToCart}
-            <ShoppingBag className="h-4 w-4" />
-          </button>
+          {(isOutOfStock ? labelSoldOut : labelAddToCart) && (
+            <button type="submit" disabled={isOutOfStock} className="btn-secondary !min-h-[52px] flex-1">
+              {isOutOfStock ? labelSoldOut : labelAddToCart}
+              <ShoppingBag className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </form>
 
-      <p className="mt-4 text-[0.84rem] text-[var(--color-text-muted)]">{stockLine.filter(Boolean).join(' · ')}</p>
+      {stockLine.filter(Boolean).length > 0 && (
+        <p key={stockLine.join('|')} className="enter-fade mt-4 text-[0.84rem] text-[var(--color-text-muted)]">{stockLine.filter(Boolean).join(' · ')}</p>
+      )}
     </div>
   )
 }

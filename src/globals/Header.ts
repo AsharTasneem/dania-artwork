@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { isStaff } from '../lib/auth-utils'
 
 export const Header: GlobalConfig = {
   slug: 'header',
@@ -8,7 +9,7 @@ export const Header: GlobalConfig = {
   },
   access: {
     read: () => true,
-    update: ({ req: { user } }) => Boolean(user),
+    update: ({ req: { user } }) => isStaff(user),
   },
   fields: [
     {

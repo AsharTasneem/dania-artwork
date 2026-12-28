@@ -4,6 +4,8 @@ import { persist } from 'zustand/middleware'
 export interface CartItem {
   id: string // unique identifier (productId or variantId)
   productId: string
+  /** Chosen variant, if the product has options. The server re-checks it. */
+  variantId?: string | null
   title: string
   price: number
   salePrice?: number | null
@@ -22,6 +24,9 @@ interface CartStore {
   addItem: (item: Omit<CartItem, 'quantity'> & { quantity?: number }) => void
   removeItem: (id: string) => void
   updateQuantity: (id: string, quantity: number) => void
+  /** Replace stored prices with the ones the server calculated */
+  applyServerPrices: (prices: Array<{ id?: string; price: number; salePrice?: number | null }>) => void
+  removeItems: (ids: string[]) => void
   clearCart: () => void
   openCart: () => void
   closeCart: () => void
@@ -73,6 +78,17 @@ export const useCartStore = create<CartStore>()(
           }
         })
       },
+
+      applyServerPrices: (prices) => {
+        set((state) => ({
+          items: state.items.map((i) => {
+            const fresh = prices.find((p) => p.id === i.id)
+            return fresh ? { ...i, price: fresh.price, salePrice: fresh.salePrice ?? null } : i
+          }),
+        }))
+      },
+
+      removeItems: (ids) => set((state) => ({ items: state.items.filter((i) => !ids.includes(i.id)) })),
 
       clearCart: () => set({ items: [] }),
       openCart: () => set({ isOpen: true }),

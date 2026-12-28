@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff, isCustomer } from '../lib/auth-utils'
 
 export const Reviews: CollectionConfig = {
   slug: 'reviews',
@@ -8,9 +9,9 @@ export const Reviews: CollectionConfig = {
     defaultColumns: ['product', 'customerName', 'rating', 'status', 'createdAt'],
   },
   access: {
-    read: () => true,
+    read: ({ req: { user } }) => (isStaff(user) ? true : { status: { equals: 'approved' } }),
     create: () => true, // Submitted by customer
-    update: ({ req: { user } }) => Boolean(user), // Moderated by admin
+    update: ({ req: { user } }) => isStaff(user), // Moderated by staff
     delete: ({ req: { user } }) => (user as any)?.role === 'admin',
   },
   fields: [
@@ -46,11 +47,14 @@ export const Reviews: CollectionConfig = {
       name: 'isVerifiedPurchase',
       type: 'checkbox',
       defaultValue: false,
+      // Public submissions cannot mark themselves verified or approved
+      access: { create: ({ req: { user } }) => isStaff(user), update: ({ req: { user } }) => isStaff(user) },
     },
     {
       name: 'status',
       type: 'select',
       defaultValue: 'pending',
+      access: { create: ({ req: { user } }) => isStaff(user), update: ({ req: { user } }) => isStaff(user) },
       options: [
         { label: 'Pending Moderation', value: 'pending' },
         { label: 'Approved & Visible', value: 'approved' },

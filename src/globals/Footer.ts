@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { isStaff } from '../lib/auth-utils'
 import { linkFields } from '../fields/link'
 
 export const Footer: GlobalConfig = {
@@ -9,7 +10,7 @@ export const Footer: GlobalConfig = {
   },
   access: {
     read: () => true,
-    update: ({ req: { user } }) => Boolean(user),
+    update: ({ req: { user } }) => isStaff(user),
   },
   fields: [
     {

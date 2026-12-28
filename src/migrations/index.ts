@@ -4,6 +4,7 @@ import * as migration_20261212_135001_melora_match from './20261212_135001_melor
 import * as migration_20261212_150145_menu_card_cta from './20261212_150145_menu_card_cta';
 import * as migration_20261212_150213_drop_menu_card_url from './20261212_150213_drop_menu_card_url';
 import * as migration_20261212_151429_contact_messages from './20261212_151429_contact_messages';
+import * as migration_20261228_092330_checkout_hardening from './20261228_092330_checkout_hardening';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261212_151429_contact_messages.up,
     down: migration_20261212_151429_contact_messages.down,
-    name: '20261212_151429_contact_messages'
+    name: '20261212_151429_contact_messages',
+  },
+  {
+    up: migration_20261228_092330_checkout_hardening.up,
+    down: migration_20261228_092330_checkout_hardening.down,
+    name: '20261228_092330_checkout_hardening'
   },
 ];

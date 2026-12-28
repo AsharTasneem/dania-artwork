@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff, isCustomer } from '../lib/auth-utils'
 
 export const Customers: CollectionConfig = {
   slug: 'customers',
@@ -9,9 +10,10 @@ export const Customers: CollectionConfig = {
     defaultColumns: ['fullName', 'email', 'phone', 'createdAt'],
   },
   access: {
-    read: ({ req: { user } }) => Boolean(user),
+    // Staff see everyone; a customer sees only their own account
+    read: ({ req: { user } }) => (isStaff(user) ? true : isCustomer(user) ? { id: { equals: user!.id } } : false),
     create: () => true, // Public customer account registration
-    update: ({ req: { user } }) => Boolean(user),
+    update: ({ req: { user } }) => (isStaff(user) ? true : isCustomer(user) ? { id: { equals: user!.id } } : false),
     delete: ({ req: { user } }) => (user as any)?.role === 'admin',
   },
   fields: [

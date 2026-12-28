@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff } from '../lib/auth-utils'
 
 export const ShippingMethods: CollectionConfig = {
   slug: 'shipping-methods',
@@ -9,8 +10,8 @@ export const ShippingMethods: CollectionConfig = {
   },
   access: {
     read: () => true,
-    create: ({ req: { user } }) => Boolean(user),
-    update: ({ req: { user } }) => Boolean(user),
+    create: ({ req: { user } }) => isStaff(user),
+    update: ({ req: { user } }) => isStaff(user),
     delete: ({ req: { user } }) => (user as any)?.role === 'admin',
   },
   fields: [
@@ -20,6 +21,19 @@ export const ShippingMethods: CollectionConfig = {
       required: true,
       admin: {
         description: 'e.g. Standard Courier (Pakistan), Express Courier (Major Cities), International DHL.',
+      },
+    },
+    {
+      name: 'speed',
+      type: 'select',
+      required: true,
+      defaultValue: 'standard',
+      options: [
+        { label: 'Standard', value: 'standard' },
+        { label: 'Express', value: 'express' },
+      ],
+      admin: {
+        description: 'Checkout offers one active method per speed. If two are active for the same speed, the cheapest is used.',
       },
     },
     {

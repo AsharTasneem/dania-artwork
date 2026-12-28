@@ -4,16 +4,18 @@ import React, { useState } from 'react'
 import { Minus, Plus, ShoppingBag } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
 import { useStoreSettings } from '@/providers/StoreSettingsProvider'
+import { asArray } from '@/lib/cms'
 
 export function SpotlightBuy({ product }: { product: any }) {
   const addItem = useCartStore((state) => state.addItem)
   const settings = useStoreSettings()
-  const [variant, setVariant] = useState<any>(product.variants[0] || null)
+  const variants = asArray<any>(product?.variants)
+  const [variant, setVariant] = useState<any>(variants[0] || null)
   const [quantity, setQuantity] = useState(1)
 
   const currency = settings?.currencySymbol || ''
   const override = variant?.priceOverride > 0 ? variant.priceOverride : null
-  const price = override ?? (product.salePrice || product.price)
+  const price = Number(override ?? (product.salePrice || product.price)) || 0
   const stock = typeof variant?.stockQuantity === 'number' ? variant.stockQuantity : product.stockQuantity || 0
   const soldOut = product.inventoryType === 'ready_to_ship' && stock <= 0
 
@@ -21,6 +23,7 @@ export function SpotlightBuy({ product }: { product: any }) {
     addItem({
       id: variant ? `${product.id}-${variant.id}` : product.id,
       productId: product.id,
+      variantId: variant ? String(variant.id) : null,
       title: product.title,
       variantTitle: variant?.title || null,
       price,
@@ -36,9 +39,9 @@ export function SpotlightBuy({ product }: { product: any }) {
 
   return (
     <div className="mt-auto w-full pt-6">
-      {product.variants.length > 0 && (
+      {variants.length > 0 && (
         <div className="mb-4 flex flex-wrap gap-2">
-          {product.variants.map((v: any) => (
+          {variants.map((v: any) => (
             <button
               key={v.id}
               type="button"
@@ -64,10 +67,12 @@ export function SpotlightBuy({ product }: { product: any }) {
             <Plus className="h-3.5 w-3.5" />
           </button>
         </div>
-        <button type="button" onClick={add} disabled={soldOut} className="btn-secondary !min-h-[52px] flex-1">
-          {soldOut ? settings?.labelSoldOut : settings?.labelAddToCart}
-          <ShoppingBag className="h-4 w-4" />
-        </button>
+        {(soldOut ? settings?.labelSoldOut : settings?.labelAddToCart) && (
+          <button type="button" onClick={add} disabled={soldOut} className="btn-secondary !min-h-[52px] flex-1">
+            {soldOut ? settings?.labelSoldOut : settings?.labelAddToCart}
+            <ShoppingBag className="h-4 w-4" />
+          </button>
+        )}
       </div>
     </div>
   )

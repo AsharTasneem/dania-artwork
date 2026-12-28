@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { isStaff } from '../lib/auth-utils'
 import { HeroSliderBlock } from '../blocks/HeroSlider/config'
 import { PromoSplitBannersBlock } from '../blocks/PromoSplitBanners/config'
 import { CategoryQuadGridBlock } from '../blocks/CategoryQuadGrid/config'
@@ -16,7 +17,7 @@ export const HomepageLayout: GlobalConfig = {
   },
   access: {
     read: () => true,
-    update: ({ req: { user } }) => Boolean(user),
+    update: ({ req: { user } }) => isStaff(user),
   },
   fields: [
     {

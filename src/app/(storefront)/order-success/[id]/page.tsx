@@ -5,10 +5,12 @@ import Link from 'next/link'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { CheckCircle2, Package, Clock, Phone, MapPin, CreditCard, ArrowRight } from 'lucide-react'
+import { asArray } from '@/lib/cms'
 
 export const dynamic = 'force-dynamic'
 
 interface OrderSuccessPageProps {
+  // The folder is still called [id], but the value is the order's random access token, not its database id
   params: Promise<{ id: string }>
 }
 
@@ -19,15 +21,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function OrderSuccessPage({ params }: OrderSuccessPageProps) {
-  const { id } = await params
+  const { id: token } = await params
   const payload = await getPayload({ config: configPromise })
 
+  // Order ids are sequential and easy to guess; the token is not
+  const validToken = /^[A-Za-z0-9_-]{16,64}$/.test(token)
+
   const [orderRes, storeSettings] = await Promise.all([
-    payload.findByID({
-      collection: 'orders',
-      id: Number(id) || id,
-      depth: 2,
-    }).catch(() => null),
+    validToken
+      ? payload
+          .find({ collection: 'orders', where: { accessToken: { equals: token } }, limit: 1, depth: 1 })
+          .then((res) => res.docs[0] ?? null)
+          .catch(() => null)
+      : Promise.resolve(null),
     payload.findGlobal({ slug: 'store-settings', depth: 1 }).catch(() => null),
   ])
 
@@ -49,7 +55,7 @@ export default async function OrderSuccessPage({ params }: OrderSuccessPageProps
   return (
     <div className="py-12 md:py-16 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Success Header */}
-      <div className="text-center mb-12">
+      <div className="enter-up text-center mb-12">
         <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 border border-emerald-200">
           <CheckCircle2 className="w-10 h-10" />
         </div>
@@ -73,7 +79,7 @@ export default async function OrderSuccessPage({ params }: OrderSuccessPageProps
       <div className="space-y-8">
         {/* Payment Instructions Alert Box */}
         {isBankTransfer && (
-          <div className="card-cream p-6 rounded-lg space-y-3">
+          <div className="card-cream enter-up enter-d1 p-6 rounded-lg space-y-3">
             <div className="flex items-center space-x-2 text-[var(--color-text-primary)] font-medium text-sm ">
               <CreditCard className="w-4 h-4" />
               <span>{storeSettings?.labelBankTransferTitle}</span>
@@ -108,7 +114,7 @@ export default async function OrderSuccessPage({ params }: OrderSuccessPageProps
         )}
 
         {isCOD && storeSettings?.codNotice && (
-          <div className="bg-[var(--color-canvas-bg)] border border-[var(--color-border-subtle)] p-6 rounded-lg flex items-start space-x-4">
+          <div className="enter-up enter-d1 bg-[var(--color-canvas-bg)] border border-[var(--color-border-subtle)] p-6 rounded-lg flex items-start space-x-4">
             <Clock className="w-5 h-5 text-[var(--color-accent-tan)] shrink-0 mt-0.5" />
             <div className="text-sm font-sans space-y-1 text-[var(--color-text-primary)]">
               {storeSettings?.labelCodTitle && (
@@ -124,7 +130,7 @@ export default async function OrderSuccessPage({ params }: OrderSuccessPageProps
         )}
 
         {/* Order Details Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="enter-up enter-d2 grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Shipping Address */}
           <div className="bg-white border border-[var(--color-border-subtle)] p-6 space-y-3">
             <div className="flex items-center space-x-2 text-sm font-medium text-[var(--color-text-primary)] border-b border-[var(--color-border-subtle)] pb-3">
@@ -196,7 +202,7 @@ export default async function OrderSuccessPage({ params }: OrderSuccessPageProps
         </div>
 
         {/* Purchased Items List */}
-        <div className="bg-white border border-[var(--color-border-subtle)] p-6 space-y-4">
+        <div className="enter-up enter-d3 bg-white border border-[var(--color-border-subtle)] p-6 space-y-4">
           {storeSettings?.labelItemsInOrder && (
             <h3 className="font-sans text-sm font-medium text-[var(--color-text-primary)] border-b border-[var(--color-border-subtle)] pb-3">
               {storeSettings.labelItemsInOrder}
@@ -204,7 +210,7 @@ export default async function OrderSuccessPage({ params }: OrderSuccessPageProps
           )}
 
           <div className="divide-y divide-[var(--color-border-subtle)]">
-            {order.items?.map((item: any, idx: number) => (
+            {asArray<any>(order.items).map((item: any, idx: number) => (
               <div key={idx} className="py-4 first:pt-0 last:pb-0 flex items-center justify-between text-sm">
                 <div>
                   <p className="font-medium text-[var(--color-text-primary)] font-sans text-sm">
@@ -233,7 +239,7 @@ export default async function OrderSuccessPage({ params }: OrderSuccessPageProps
         </div>
 
         {/* Action Buttons */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <div className="enter-up enter-d4 pt-6 flex flex-col sm:flex-row items-center justify-center gap-4">
           {waPhone && storeSettings?.labelWhatsAppSupport && (
             <a
               href={`https://wa.me/${waPhone}?text=${waOrderText}`}

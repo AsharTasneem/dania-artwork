@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff } from '../lib/auth-utils'
 import { formatSlug } from '../lib/format-slug'
 
 export const ProductAttributes: CollectionConfig = {
@@ -10,8 +11,8 @@ export const ProductAttributes: CollectionConfig = {
   },
   access: {
     read: () => true,
-    create: ({ req: { user } }) => Boolean(user),
-    update: ({ req: { user } }) => Boolean(user),
+    create: ({ req: { user } }) => isStaff(user),
+    update: ({ req: { user } }) => isStaff(user),
     delete: ({ req: { user } }) => (user as any)?.role === 'admin',
   },
   fields: [

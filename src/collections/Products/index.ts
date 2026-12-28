@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff } from '../../lib/auth-utils'
 import { revalidateProduct } from './hooks/revalidateProduct'
 import { formatSlug } from '../../lib/format-slug'
 
@@ -10,9 +11,10 @@ export const Products: CollectionConfig = {
     defaultColumns: ['title', 'sku', 'productType', 'price', 'inventoryType', 'status'],
   },
   access: {
-    read: () => true,
-    create: ({ req: { user } }) => Boolean(user),
-    update: ({ req: { user } }) => Boolean(user),
+    // Drafts and archived items stay private; the storefront reads on the server
+    read: ({ req: { user } }) => (isStaff(user) ? true : { status: { equals: 'published' } }),
+    create: ({ req: { user } }) => isStaff(user),
+    update: ({ req: { user } }) => isStaff(user),
     delete: ({ req: { user } }) => (user as any)?.role === 'admin',
   },
   hooks: {
@@ -103,7 +105,7 @@ export const Products: CollectionConfig = {
       name: 'costPrice',
       type: 'number',
       access: {
-        read: ({ req: { user } }) => Boolean(user),
+        read: ({ req: { user } }) => isStaff(user),
       },
       admin: {
         description: 'Internal craft materials cost for studio accounting (hidden from public).',

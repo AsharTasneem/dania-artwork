@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { z } from 'zod'
+import { clientKey, isRateLimited } from '@/lib/rate-limit'
 
 const schema = z.object({
   name: z.string().trim().min(1).max(100),
@@ -15,16 +16,6 @@ const schema = z.object({
 // Basic flood protection, per server instance
 const WINDOW_MS = 10 * 60 * 1000
 const MAX_PER_WINDOW = 5
-const recent = new Map<string, number[]>()
-
-const tooMany = (key: string) => {
-  const now = Date.now()
-  const hits = (recent.get(key) || []).filter((t) => now - t < WINDOW_MS)
-  hits.push(now)
-  recent.set(key, hits)
-  if (recent.size > 5000) recent.clear()
-  return hits.length > MAX_PER_WINDOW
-}
 
 export async function POST(request: Request) {
   let labels: any = {}
@@ -47,8 +38,7 @@ export async function POST(request: Request) {
     const { website, ...data } = parsed.data
     if (website) return NextResponse.json({ success: true })
 
-    const client = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-    if (tooMany(client)) {
+    if (isRateLimited(`contact:${clientKey(request)}`, WINDOW_MS, MAX_PER_WINDOW)) {
       return NextResponse.json({ error: labels.messageContactTooMany }, { status: 429 })
     }
 

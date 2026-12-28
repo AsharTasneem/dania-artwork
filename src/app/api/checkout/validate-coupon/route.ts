@@ -1,79 +1,42 @@
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import { clientKey, isRateLimited } from '@/lib/rate-limit'
+import { couponFailureMessage } from '@/lib/checkout/coupon-messages'
+import { evaluateCoupon } from '@/lib/checkout/pricing'
 
+// Same rules as order creation. The subtotal sent here is only a preview; the order recalculates it.
 export async function POST(request: Request) {
   let labels: any = {}
   try {
-    const { code, subtotal } = await request.json()
     const payload = await getPayload({ config: configPromise })
     labels = await payload.findGlobal({ slug: 'store-settings' })
 
-    if (!code || typeof code !== 'string') {
-      return NextResponse.json(
-        { valid: false, message: labels.messageCouponMissing },
-        { status: 400 }
-      )
+    // Stops people guessing codes
+    if (isRateLimited(`coupon:${clientKey(request)}`, 10 * 60 * 1000, 20)) {
+      return NextResponse.json({ valid: false, message: labels.messageCheckoutTooMany }, { status: 429 })
     }
 
-    const normalizedCode = code.trim().toUpperCase()
+    const { code, subtotal } = await request.json()
 
-    const discountRes = await payload.find({
+    if (!code || typeof code !== 'string' || code.length > 60) {
+      return NextResponse.json({ valid: false, message: labels.messageCouponMissing }, { status: 400 })
+    }
+
+    const res = await payload.find({
       collection: 'discounts',
-      where: {
-        code: { equals: normalizedCode },
-        isActive: { equals: true },
-      },
+      where: { code: { equals: code.trim().toUpperCase() } },
       limit: 1,
+      depth: 0,
     })
+    const discount = res.docs[0]
 
-    if (!discountRes.docs || discountRes.docs.length === 0) {
+    const result = evaluateCoupon(discount, Math.max(0, Number(subtotal) || 0))
+    if (!result.ok) {
       return NextResponse.json(
-        { valid: false, message: labels.messageCouponNotFound },
-        { status: 404 }
+        { valid: false, message: couponFailureMessage(labels, result.reason, discount?.minOrderValue) },
+        { status: result.reason === 'notFound' ? 404 : 400 },
       )
-    }
-
-    const discount = discountRes.docs[0]
-    const now = new Date()
-
-    if (discount.validFrom && new Date(discount.validFrom) > now) {
-      return NextResponse.json(
-        { valid: false, message: labels.messageCouponNotActive },
-        { status: 400 }
-      )
-    }
-
-    if (discount.validUntil && new Date(discount.validUntil) < now) {
-      return NextResponse.json(
-        { valid: false, message: labels.messageCouponExpired },
-        { status: 400 }
-      )
-    }
-
-    if (discount.maxRedemptions && (discount.redemptionCount || 0) >= discount.maxRedemptions) {
-      return NextResponse.json(
-        { valid: false, message: labels.messageCouponLimit },
-        { status: 400 }
-      )
-    }
-
-    const orderSubtotal = Number(subtotal) || 0
-    if (discount.minOrderValue && orderSubtotal < discount.minOrderValue) {
-      return NextResponse.json(
-        {
-          valid: false,
-          message: String(labels.messageCouponMinimum || '').replace('{amount}', `${labels.currencySymbol} ${discount.minOrderValue.toLocaleString()}`),
-        },
-        { status: 400 }
-      )
-    }
-
-    let calculatedDiscount = 0
-    if (discount.type === 'percentage') {
-      calculatedDiscount = Math.round((orderSubtotal * discount.value) / 100)
-    } else {
-      calculatedDiscount = Math.min(discount.value, orderSubtotal)
     }
 
     return NextResponse.json({
@@ -81,17 +44,14 @@ export async function POST(request: Request) {
       code: discount.code,
       type: discount.type,
       value: discount.value,
-      discountAmount: calculatedDiscount,
+      discountAmount: result.amount,
       message: String(labels.messageCouponApplied || '').replace(
         '{discount}',
         discount.type === 'percentage' ? `${discount.value}%` : `${labels.currencySymbol} ${discount.value.toLocaleString()}`,
       ),
     })
   } catch (error) {
-    console.error('Coupon validation error:', error)
-    return NextResponse.json(
-      { valid: false, message: labels.messageCouponError },
-      { status: 500 }
-    )
+    console.error('Coupon validation error:', error instanceof Error ? error.message : 'unknown error')
+    return NextResponse.json({ valid: false, message: labels.messageCouponError }, { status: 500 })
   }
 }

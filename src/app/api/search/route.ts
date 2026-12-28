@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url)
-    const q = (searchParams.get('q') || '').trim()
+    const q = (searchParams.get('q') || '').trim().slice(0, 100)
 
     if (!q) {
       return NextResponse.json({ query: '', total: 0, products: [] })
@@ -18,6 +18,7 @@ export async function GET(request: Request) {
     const res = await payload.find({
       collection: 'products',
       where: {
+        status: { equals: 'published' },
         or: [
           { title: { like: q } },
           { slug: { like: q } },

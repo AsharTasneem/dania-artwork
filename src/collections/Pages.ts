@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff } from '../lib/auth-utils'
 import { formatSlug } from '../lib/format-slug'
 import { HeroSliderBlock } from '../blocks/HeroSlider/config'
 import { PromoSplitBannersBlock } from '../blocks/PromoSplitBanners/config'
@@ -28,8 +29,8 @@ export const Pages: CollectionConfig = {
   },
   access: {
     read: () => true,
-    create: ({ req: { user } }) => Boolean(user),
-    update: ({ req: { user } }) => Boolean(user),
+    create: ({ req: { user } }) => isStaff(user),
+    update: ({ req: { user } }) => isStaff(user),
     delete: ({ req: { user } }) => (user as any)?.role === 'admin',
   },
   fields: [

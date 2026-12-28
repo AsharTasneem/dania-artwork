@@ -694,6 +694,10 @@ export interface Order {
    */
   orderNumber: string;
   /**
+   * Random key in the confirmation page link. Whoever has the link can view this order.
+   */
+  accessToken?: string | null;
+  /**
    * Linked customer account if logged in.
    */
   customer?: (number | null) | Customer;
@@ -713,6 +717,10 @@ export interface Order {
     postalCode: string;
     country: string;
   };
+  /**
+   * Delivery speed chosen at checkout.
+   */
+  shippingMethod?: ('standard' | 'express') | null;
   status:
     | 'pending_payment'
     | 'in_crafting_queue'
@@ -753,6 +761,11 @@ export interface Order {
    */
   items: {
     product?: (number | null) | Product;
+    /**
+     * Option the customer picked, if the product has variants.
+     */
+    variant?: (number | null) | ProductVariant;
+    variantTitleSnapshot?: string | null;
     productTitleSnapshot: string;
     unitPriceSnapshot: number;
     quantity: number;
@@ -828,6 +841,10 @@ export interface ShippingMethod {
    * e.g. Standard Courier (Pakistan), Express Courier (Major Cities), International DHL.
    */
   name: string;
+  /**
+   * Checkout offers one active method per speed. If two are active for the same speed, the cheapest is used.
+   */
+  speed: 'standard' | 'express';
   /**
    * Fixed shipping fee charged at checkout.
    */
@@ -2180,6 +2197,7 @@ export interface CustomersSelect<T extends boolean = true> {
  */
 export interface OrdersSelect<T extends boolean = true> {
   orderNumber?: T;
+  accessToken?: T;
   customer?: T;
   guestInfo?:
     | T
@@ -2198,6 +2216,7 @@ export interface OrdersSelect<T extends boolean = true> {
         postalCode?: T;
         country?: T;
       };
+  shippingMethod?: T;
   status?: T;
   paymentStatus?: T;
   paymentMethod?: T;
@@ -2214,6 +2233,8 @@ export interface OrdersSelect<T extends boolean = true> {
     | T
     | {
         product?: T;
+        variant?: T;
+        variantTitleSnapshot?: T;
         productTitleSnapshot?: T;
         unitPriceSnapshot?: T;
         quantity?: T;
@@ -2268,6 +2289,7 @@ export interface ReviewsSelect<T extends boolean = true> {
  */
 export interface ShippingMethodsSelect<T extends boolean = true> {
   name?: T;
+  speed?: T;
   baseFee?: T;
   freeShippingThreshold?: T;
   estimatedDays?: T;
@@ -3654,6 +3676,11 @@ export interface StoreSetting {
   messageShippingRequired?: string | null;
   messageContactRequired?: string | null;
   messageOrderError?: string | null;
+  messageCheckoutPricesChanged?: string | null;
+  messageCheckoutUnavailable?: string | null;
+  messageCheckoutOutOfStock?: string | null;
+  messageCheckoutTooMany?: string | null;
+  messageCheckoutShippingUnavailable?: string | null;
   labelViewBag?: string | null;
   labelCartItem?: string | null;
   labelCartItems?: string | null;
@@ -4212,6 +4239,11 @@ export interface StoreSettingsSelect<T extends boolean = true> {
   messageShippingRequired?: T;
   messageContactRequired?: T;
   messageOrderError?: T;
+  messageCheckoutPricesChanged?: T;
+  messageCheckoutUnavailable?: T;
+  messageCheckoutOutOfStock?: T;
+  messageCheckoutTooMany?: T;
+  messageCheckoutShippingUnavailable?: T;
   labelViewBag?: T;
   labelCartItem?: T;
   labelCartItems?: T;

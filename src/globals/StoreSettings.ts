@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { isStaff } from '../lib/auth-utils'
 
 export const StoreSettings: GlobalConfig = {
   slug: 'store-settings',
@@ -8,7 +9,7 @@ export const StoreSettings: GlobalConfig = {
   },
   access: {
     read: () => true,
-    update: ({ req: { user } }) => Boolean(user),
+    update: ({ req: { user } }) => isStaff(user),
   },
   fields: [
     {
@@ -420,6 +421,11 @@ export const StoreSettings: GlobalConfig = {
             { name: 'messageShippingRequired', type: 'text', defaultValue: 'Complete shipping address is required.' },
             { name: 'messageContactRequired', type: 'text', defaultValue: 'Full name and contact phone number are required.' },
             { name: 'messageOrderError', type: 'text', defaultValue: 'An unexpected error occurred while processing your order. Please try again.' },
+            { name: 'messageCheckoutPricesChanged', type: 'text', defaultValue: 'Some prices changed since you added them. We updated your bag, please review the total and place your order again.' },
+            { name: 'messageCheckoutUnavailable', type: 'text', defaultValue: '{title} is no longer available. Please remove it from your bag.' },
+            { name: 'messageCheckoutOutOfStock', type: 'text', defaultValue: 'Only {count} of {title} left. Please lower the quantity.' },
+            { name: 'messageCheckoutTooMany', type: 'text', defaultValue: 'Too many attempts. Please wait a few minutes and try again.' },
+            { name: 'messageCheckoutShippingUnavailable', type: 'text', defaultValue: 'That delivery option is not available. Please choose another.' },
             { name: 'labelViewBag', type: 'text', defaultValue: 'View bag' },
             { name: 'labelCartItem', type: 'text', defaultValue: 'item' },
             { name: 'labelCartItems', type: 'text', defaultValue: 'items' },

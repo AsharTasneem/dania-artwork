@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isStaff, isCustomer } from '../../lib/auth-utils'
 import { updateProductSalesTotals } from './hooks/updateProductSalesTotals'
 
 export const Orders: CollectionConfig = {
@@ -9,9 +10,10 @@ export const Orders: CollectionConfig = {
     defaultColumns: ['orderNumber', 'status', 'paymentStatus', 'totalAmount', 'createdAt'],
   },
   access: {
-    read: ({ req: { user } }) => Boolean(user),
-    create: () => true, // Created via checkout Server Action / API
-    update: ({ req: { user } }) => Boolean(user),
+    // Staff see every order; a signed-in customer sees only their own
+    read: ({ req: { user } }) => (isStaff(user) ? true : isCustomer(user) ? { customer: { equals: user!.id } } : false),
+    create: ({ req: { user } }) => isStaff(user), // checkout creates orders on the server (/api/checkout/create-order)
+    update: ({ req: { user } }) => isStaff(user),
     delete: ({ req: { user } }) => (user as any)?.role === 'admin',
   },
   hooks: {
@@ -26,6 +28,18 @@ export const Orders: CollectionConfig = {
       index: true,
       admin: {
         description: 'Formatted tracking order identifier (e.g. DAN-2026-1042).',
+      },
+    },
+    {
+      name: 'accessToken',
+      type: 'text',
+      unique: true,
+      index: true,
+      access: { read: ({ req: { user } }) => isStaff(user), update: () => false },
+      admin: {
+        readOnly: true,
+        position: 'sidebar',
+        description: 'Random key in the confirmation page link. Whoever has the link can view this order.',
       },
     },
     {
@@ -60,6 +74,16 @@ export const Orders: CollectionConfig = {
         { name: 'postalCode', type: 'text', required: true },
         { name: 'country', type: 'text', required: true, defaultValue: 'Pakistan' },
       ],
+    },
+    {
+      name: 'shippingMethod',
+      type: 'select',
+      defaultValue: 'standard',
+      options: [
+        { label: 'Standard', value: 'standard' },
+        { label: 'Express', value: 'express' },
+      ],
+      admin: { description: 'Delivery speed chosen at checkout.' },
     },
     {
       name: 'status',
@@ -157,6 +181,16 @@ export const Orders: CollectionConfig = {
           name: 'product',
           type: 'relationship',
           relationTo: 'products',
+        },
+        {
+          name: 'variant',
+          type: 'relationship',
+          relationTo: 'product-variants',
+          admin: { description: 'Option the customer picked, if the product has variants.' },
+        },
+        {
+          name: 'variantTitleSnapshot',
+          type: 'text',
         },
         {
           name: 'productTitleSnapshot',
