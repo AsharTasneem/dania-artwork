@@ -2,12 +2,13 @@ import React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { getLinkHref } from '@/lib/get-link-href'
+import { withContent } from '@/lib/cms'
 import { FaqAccordionClient } from './FaqAccordionClient'
 
 export function FaqPanel({ data }: { data: any }) {
-  const faqs: any[] = data?.faqs || []
+  const faqs = withContent(data?.faqs, ['title', 'question'])
   if (faqs.length === 0) return null
-  const image = typeof data.personImage === 'object' ? data.personImage : null
+  const image = data.personImage && typeof data.personImage === 'object' ? data.personImage : null
 
   return (
     <section className="editorial-section">

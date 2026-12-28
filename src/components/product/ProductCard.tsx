@@ -74,9 +74,11 @@ export function ProductCard({ product, currencySymbol }: ProductCardProps) {
               {altUrl && <Image src={altUrl} alt="" fill sizes={sizes} className={`${zoom} opacity-0 group-hover:scale-105 group-hover:opacity-100`} />}
             </>
           ) : (
-            <span className="flex h-full items-center justify-center p-4 font-serif italic text-[var(--color-text-muted)]">
-              {settings?.labelImagePlaceholder}
-            </span>
+            settings?.labelImagePlaceholder ? (
+              <span className="flex h-full items-center justify-center p-4 font-serif italic text-[var(--color-text-muted)]">
+                {settings.labelImagePlaceholder}
+              </span>
+            ) : null
           )}
         </Link>
 
@@ -95,7 +97,7 @@ export function ProductCard({ product, currencySymbol }: ProductCardProps) {
       </div>
 
       <Link href={`/products/${product.slug}`} className="px-2 pt-3.5">
-        <h3 className="text-[0.9375rem] leading-snug">{product.title}</h3>
+        {product.title && <h3 className="text-[0.9375rem] leading-snug">{product.title}</h3>}
         {product.subtitle && <p className="mt-0.5 text-[0.78rem] text-[var(--color-text-muted)]">{product.subtitle}</p>}
         <p className="mt-2 flex flex-wrap gap-x-2.5 text-[0.9rem] text-[var(--color-text-secondary)]">
           {hasDiscount && (

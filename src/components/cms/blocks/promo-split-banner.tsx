@@ -5,6 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { getLinkHref } from '@/lib/get-link-href'
 import { GsapReveal } from '@/components/animation/GsapReveal'
+import { withContent } from '@/lib/cms'
 
 interface BannerItem {
   tagline?: string | null
@@ -29,12 +30,9 @@ interface PromoSplitBannersProps {
 }
 
 export function PromoSplitBanners({ data }: PromoSplitBannersProps) {
-  const left = data?.bannerLeft
-  const right = data?.bannerRight
-
-  if (!left && !right) return null
-
-  const banners = [left, right].filter(Boolean) as BannerItem[]
+  // An empty group in the admin arrives as an object with no content, so check for real content
+  const banners = withContent<BannerItem>([data?.bannerLeft, data?.bannerRight], ['headline', 'image'])
+  if (banners.length === 0) return null
 
   return (
     <section className="editorial-section">
@@ -51,7 +49,7 @@ export function PromoSplitBanners({ data }: PromoSplitBannersProps) {
 
               const imageUrl = banner.image?.url
               const linkObj = banner.cta || banner
-              const label = (banner.label || banner.cta?.label || banner.buttonLabel || '').trim()
+              const label = String(banner.label || banner.cta?.label || banner.buttonLabel || '').trim()
               const href = getLinkHref(linkObj) || '#'
               const isNewTab = Boolean(banner.newTab || banner.cta?.newTab)
               const target = isNewTab ? '_blank' : undefined
@@ -67,7 +65,7 @@ export function PromoSplitBanners({ data }: PromoSplitBannersProps) {
                     <>
                       <Image
                         src={imageUrl}
-                        alt={banner.image?.alt || banner.headline}
+                        alt={banner.image?.alt || banner.headline || ''}
                         fill
                         sizes="(max-width: 768px) 100vw, 50vw"
                         className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105 opacity-80"
@@ -83,9 +81,11 @@ export function PromoSplitBanners({ data }: PromoSplitBannersProps) {
                         {banner.tagline}
                       </span>
                     )}
-                    <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl font-normal text-white leading-tight">
-                      {banner.headline}
-                    </h3>
+                    {banner.headline && (
+                      <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl font-normal text-white leading-tight">
+                        {banner.headline}
+                      </h3>
+                    )}
                   </div>
 
                   {Boolean(label) && (

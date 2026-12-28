@@ -14,10 +14,14 @@ The design source is https://melora-drinkware-shop-v1.21st.app/ (a demo storefro
 
 - **All visible text comes from the CMS.** Block content lives in block fields; interface labels and messages live in Store Settings (tab "Interface Text & Messages"). Do not hardcode strings. Exception: `app/global-error.tsx`, which must render without the CMS.
 - New homepage sections are a schema in `src/blocks/<Name>/config.ts`, registered in `collections/Pages.ts`, plus a component in `components/cms/blocks/` registered in `components/cms/component-generation.tsx`.
+- **Never trust CMS data.** Editors can leave anything empty and relations can arrive as bare ids. Use the helpers in `src/lib/cms.ts`: `asArray()` instead of `|| []`, `withContent(list, ['field'])` before mapping (drops null and blank rows), `hasText()` and `asDoc()` for text and populated relations. Render a label, heading or button only when its text exists (`label && <el>`); an empty field hides its element. Clamp numbers (ratings) before using them with `repeat()`, and never put CMS URLs into `href` without checking the scheme.
 - Send only public fields to client components (see `components/product/card-data.ts`).
 - Label invented demo content "Placeholder". No newsletter section.
 
 ## Database
+
+- Postgres 18 runs in Docker: `docker compose up -d db` (container `dania-postgres`, port 5435, data in the `dania-pgdata` volume). `DATABASE_URI` in `.env.local` points at it. Back up with `docker exec dania-postgres pg_dump -U postgres -Fc dania_artwork > D:\dania-db-backups\<name>.dump`.
+- The old Windows PostgreSQL 18 service (port 5432) is no longer used. Its last copy of the data is `D:\dania-db-backups\before-checkout-hardening-20261228.dump`.
 
 - Schema changes go through migrations in `src/migrations/`. Never use Payload dev push: the local database has leftover tables that a push would drop.
 - `pnpm payload migrate:create <name>`, check the SQL for `DROP` or `ALTER COLUMN`, back up, then `pnpm payload migrate`.

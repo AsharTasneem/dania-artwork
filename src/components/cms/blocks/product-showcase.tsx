@@ -5,6 +5,7 @@ import configPromise from '@payload-config'
 import { ProductGrid } from '@/components/product/ProductGrid'
 import type { ProductCardData } from '@/components/product/ProductCard'
 import { getLinkHref } from '@/lib/get-link-href'
+import { asArray } from '@/lib/cms'
 
 interface ProductShowcaseBlockProps {
   data: {
@@ -32,10 +33,13 @@ export async function ProductShowcase({ data }: ProductShowcaseBlockProps) {
 
   try {
     const payload = await getPayload({ config: configPromise })
-    const limit = data.displayLimit || data.limit || 8
+    const limit = Number(data?.displayLimit || data?.limit) > 0 ? Number(data.displayLimit || data.limit) : 8
 
-    if (data.selectionType === 'curated' && data.curatedProducts && data.curatedProducts.length > 0) {
-      products = data.curatedProducts as unknown as ProductCardData[]
+    // Hand-picked products: only loaded, published ones (a relation can arrive as a bare id, or as a draft)
+    const curated = asArray<any>(data?.curatedProducts).filter((p) => p && typeof p === 'object' && p.status === 'published')
+
+    if (data?.selectionType === 'curated' && asArray(data?.curatedProducts).length > 0) {
+      products = curated as unknown as ProductCardData[]
     } else {
       const where: any = {
         status: { equals: 'published' },
@@ -55,17 +59,17 @@ export async function ProductShowcase({ data }: ProductShowcaseBlockProps) {
         limit,
         depth: 1,
       })
-      products = res.docs as unknown as ProductCardData[]
+      products = asArray(res.docs) as unknown as ProductCardData[]
     }
   } catch (error) {
     console.error('Failed to query products for showcase block:', error)
   }
 
-  if (!products || products.length === 0) return null
+  if (products.length === 0) return null
 
   // Unified CTA resolution: Render ONLY IF label is provided
   const linkObj = data.cta || data
-  const label = (data.label || data.actionButtonLabel || data.cta?.label || '').trim()
+  const label = String(data?.label || data?.actionButtonLabel || data?.cta?.label || '').trim()
   const href = getLinkHref(linkObj) || data.actionButtonUrl || '#'
   const isNewTab = Boolean(data.newTab || data.cta?.newTab)
   const target = isNewTab ? '_blank' : undefined

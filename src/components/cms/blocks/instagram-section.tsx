@@ -1,6 +1,7 @@
 import React from 'react'
 import Image from 'next/image'
 import { Instagram } from 'lucide-react'
+import { asArray } from '@/lib/cms'
 
 interface InstagramPhotoItem {
   image?: { url: string; alt?: string | null } | null
@@ -17,8 +18,9 @@ interface InstagramSectionProps {
 }
 
 export function InstagramCommunity({ data }: InstagramSectionProps) {
-  const photos = data?.photos || []
-  if (!photos || photos.length === 0) return null
+  // Only photos that actually have an uploaded image
+  const photos = asArray<InstagramPhotoItem>(data?.photos).filter((p) => p?.image?.url)
+  if (photos.length === 0) return null
 
   return (
     <section className="py-12 md:py-20 bg-[var(--color-canvas-bg)]">
@@ -51,8 +53,7 @@ export function InstagramCommunity({ data }: InstagramSectionProps) {
         {/* 5-Column x 2-Row Lifestyle Photo Grid (Reference Design) */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3">
           {photos.map((item, index) => {
-            const imageUrl = item.image?.url
-            if (!imageUrl) return null
+            const imageUrl = item.image?.url as string
 
             return (
               <a

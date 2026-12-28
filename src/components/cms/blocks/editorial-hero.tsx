@@ -5,10 +5,11 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { getLinkHref } from '@/lib/get-link-href'
+import { asDoc, hasText } from '@/lib/cms'
 
 export function EditorialHero({ data }: { data: any }) {
   const mediaRef = useRef<HTMLDivElement>(null)
-  const image = typeof data?.image === 'object' ? data.image : null
+  const image = asDoc(data?.image)
   const button = data?.button
 
   // Gentle parallax: the photo moves slower than the page
@@ -31,10 +32,10 @@ export function EditorialHero({ data }: { data: any }) {
     }
   }, [])
 
-  if (!image?.url && !data?.headline) return null
+  if (!image?.url && !hasText(data?.headline)) return null
 
   let index = 0
-  const lines = String(data.headline || '').split('\n')
+  const lines: string[] = hasText(data?.headline) ? data.headline.split('\n') : []
 
   return (
     <section className="relative flex h-[100svh] min-h-[560px] w-full flex-col items-center justify-center overflow-hidden bg-[var(--color-dark)] text-white">
@@ -52,7 +53,7 @@ export function EditorialHero({ data }: { data: any }) {
       />
 
       <div className="relative z-10 flex max-w-[1180px] flex-col items-center px-5 pb-16 pt-24 text-center">
-        {data.headline && (
+        {lines.length > 0 && (
           <h1 className="hero-title">
             {lines.map((line, l) => (
               <span key={l} className="block">
@@ -68,7 +69,7 @@ export function EditorialHero({ data }: { data: any }) {
             ))}
           </h1>
         )}
-        {data.text && <p className="mt-6 max-w-[440px] text-base leading-relaxed text-white/85 sm:text-lg">{data.text}</p>}
+        {hasText(data?.text) && <p className="mt-6 max-w-[440px] text-base leading-relaxed text-white/85 sm:text-lg">{data.text}</p>}
         {button?.label && (
           <Link
             href={getLinkHref(button)}
@@ -82,7 +83,7 @@ export function EditorialHero({ data }: { data: any }) {
         )}
       </div>
 
-      {data.footnote && <p className="absolute bottom-5 z-10 px-5 text-center text-[0.8125rem] text-white/70">{data.footnote}</p>}
+      {hasText(data?.footnote) && <p className="absolute bottom-5 z-10 px-5 text-center text-[0.8125rem] text-white/70">{data.footnote}</p>}
     </section>
   )
 }

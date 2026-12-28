@@ -1,5 +1,6 @@
 import React from 'react'
 import { FaqAccordionClient } from '@/components/cms/blocks/FaqAccordionClient'
+import { withContent } from '@/lib/cms'
 
 interface FaqAccordionProps {
   data: {
@@ -14,10 +15,9 @@ interface FaqAccordionProps {
 }
 
 export function FaqAccordion({ data }: FaqAccordionProps) {
-  const faqs = data?.faqs || []
-
-  // Strict No-Fallback: If no FAQs in CMS, do not render dummy entries
-  if (!faqs || faqs.length === 0) return null
+  // Strict No-Fallback: only entries that have a question are shown, and nothing renders if there are none
+  const faqs = withContent(data?.faqs, ['title', 'question'])
+  if (faqs.length === 0) return null
 
   const title = data?.title
   const description = data?.description

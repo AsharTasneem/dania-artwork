@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { ContactForm } from './contact-form'
+import { asArray, asDoc } from '@/lib/cms'
 
 /** Contact page: enquiry form beside cards for the person, the studio and quick answers. */
 export async function ContactSection({ data }: { data: any }) {
@@ -11,15 +12,15 @@ export async function ContactSection({ data }: { data: any }) {
   try {
     const payload = await getPayload({ config: configPromise })
     const res = await payload.find({ collection: 'pages', where: { slug: { equals: 'faq' } }, limit: 1, depth: 0 })
-    faqs = ((res.docs[0] as any)?.faqs || []).slice(0, 4)
+    faqs = asArray((res.docs[0] as any)?.faqs).filter((f: any) => f?.title || f?.question).slice(0, 4)
   } catch (error) {
     console.error('Failed to load quick answers:', error)
   }
 
   const phone = data?.phone
   const email = data?.email
-  const whatsapp = (data?.whatsappNumber || data?.phone || '').replace(/[^0-9]/g, '')
-  const image = typeof data?.personImage === 'object' ? data.personImage : null
+  const whatsapp = String(data?.whatsappNumber || data?.phone || '').replace(/[^0-9]/g, '')
+  const image = asDoc(data?.personImage)
   const link = 'underline underline-offset-4'
 
   return (

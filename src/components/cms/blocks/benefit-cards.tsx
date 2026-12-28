@@ -1,10 +1,11 @@
 import React from 'react'
+import { withContent } from '@/lib/cms'
 import { Gift, Truck, Lock, MessageCircle, Package, Sparkles, ShieldCheck } from 'lucide-react'
 
 const ICONS = { gift: Gift, truck: Truck, lock: Lock, chat: MessageCircle, box: Package, sparkle: Sparkles, shield: ShieldCheck }
 
 export function BenefitCards({ data }: { data: any }) {
-  const items: any[] = data?.items || []
+  const items = withContent(data?.items, ['title', 'text'])
   if (items.length === 0) return null
 
   return (
@@ -15,7 +16,7 @@ export function BenefitCards({ data }: { data: any }) {
           return (
             <li key={item.id || i} className="card-cream flex flex-col items-center px-[22px] py-11 text-center">
               <Icon className="mb-5 h-6 w-6 stroke-[1.25]" aria-hidden="true" />
-              <h3 className="text-base">{item.title}</h3>
+              {item.title && <h3 className="text-base">{item.title}</h3>}
               {item.text && <p className="mt-2.5 max-w-[15rem] text-[0.84rem] leading-relaxed text-[var(--color-text-secondary)]">{item.text}</p>}
             </li>
           )

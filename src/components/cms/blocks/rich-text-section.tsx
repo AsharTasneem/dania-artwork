@@ -1,4 +1,11 @@
 import React from 'react'
+import { asArray } from '@/lib/cms'
+
+// Only web, mail and phone links, or addresses on this site. Blocks scripts such as "javascript:".
+const safeHref = (url: unknown) =>
+  typeof url === 'string' && /^(https?:|mailto:|tel:|\/|#)/i.test(url.trim()) ? url.trim() : '#'
+
+const HEADING_TAGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6']
 
 interface RichTextProps {
   data: {
@@ -8,7 +15,8 @@ interface RichTextProps {
 }
 
 export function RichTextSection({ data }: RichTextProps) {
-  if (!data?.content) return null
+  const children = asArray(data?.content?.root?.children)
+  if (children.length === 0) return null
 
   const widthClass = {
     narrow: 'max-w-2xl',
@@ -19,21 +27,23 @@ export function RichTextSection({ data }: RichTextProps) {
   return (
     <section className="py-10 md:py-16 bg-[var(--color-canvas-bg)]">
       <div className={`${widthClass} mx-auto px-4 prose prose-stone prose-headings:font-serif leading-relaxed text-left`}>
-        <LexicalNodeRenderer nodes={data.content.root?.children || []} />
+        <LexicalNodeRenderer nodes={children} />
       </div>
     </section>
   )
 }
 
 export function LexicalNodeRenderer({ nodes }: { nodes: any[] }) {
-  if (!nodes || nodes.length === 0) return null
+  const list = asArray(nodes)
+  if (list.length === 0) return null
 
   return (
     <>
-      {nodes.map((node, index) => {
+      {list.map((node, index) => {
+        if (!node || typeof node !== 'object') return null
         switch (node.type) {
           case 'heading': {
-            const Tag = (node.tag || 'h2') as keyof React.JSX.IntrinsicElements
+            const Tag = (HEADING_TAGS.includes(node.tag) ? node.tag : 'h2') as keyof React.JSX.IntrinsicElements
             const sizeClass =
               node.tag === 'h1'
                 ? 'text-2xl sm:text-3xl font-serif font-normal'
@@ -51,8 +61,9 @@ export function LexicalNodeRenderer({ nodes }: { nodes: any[] }) {
             )
           }
           case 'paragraph': {
-            if (!node.children || node.children.length === 0) return null
-            const hasText = node.children.some((c: any) => c.text && c.text.trim().length > 0)
+            const kids = asArray(node.children)
+            if (kids.length === 0) return null
+            const hasText = kids.some((c: any) => typeof c?.text === 'string' && c.text.trim().length > 0)
             if (!hasText) return null
 
             return (
@@ -83,6 +94,7 @@ export function LexicalNodeRenderer({ nodes }: { nodes: any[] }) {
               </blockquote>
             )
           case 'text': {
+            if (typeof node.text !== 'string') return null
             let textElement: React.ReactNode = node.text
             if (node.format & 1) textElement = <strong key="b">{textElement}</strong>
             if (node.format & 2) textElement = <em key="i">{textElement}</em>
@@ -92,7 +104,7 @@ export function LexicalNodeRenderer({ nodes }: { nodes: any[] }) {
             return (
               <a
                 key={index}
-                href={node.fields?.url || '#'}
+                href={safeHref(node.fields?.url)}
                 target={node.fields?.newTab ? '_blank' : '_self'}
                 rel={node.fields?.newTab ? 'noopener noreferrer' : undefined}
                 className="text-[var(--color-accent-tan)] underline hover:text-[var(--color-accent-tan-hover)] transition-colors"

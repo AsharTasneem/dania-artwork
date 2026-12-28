@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { SpotlightBuy } from './spotlight-buy'
+import { asArray, hasText } from '@/lib/cms'
 
 export async function ProductSpotlight({ data }: { data: any }) {
   const id = typeof data?.product === 'object' ? data.product?.id : data?.product
@@ -16,10 +17,10 @@ export async function ProductSpotlight({ data }: { data: any }) {
   } catch (error) {
     console.error('Failed to load spotlight product:', error)
   }
-  if (!product || product.status !== 'published') return null
+  if (!product || product.status !== 'published' || !hasText(product.slug)) return null
 
-  const chosen = (data.images || []).filter((m: any) => m?.url)
-  const own = (product.images || []).map((row: any) => row.image).filter((m: any) => m?.url)
+  const chosen = asArray(data?.images).filter((m: any) => m?.url)
+  const own = asArray(product.images).map((row: any) => row?.image).filter((m: any) => m?.url)
   const images = (chosen.length ? chosen : own).slice(0, 5)
   const [main, ...thumbs] = images
 
@@ -35,8 +36,8 @@ export async function ProductSpotlight({ data }: { data: any }) {
     prepTimeMaxDays: product.prepTimeMaxDays,
     image: own[0]?.url || null,
     variants: product.hasVariants
-      ? (product.variants || [])
-          .filter((v: any) => v && typeof v === 'object')
+      ? asArray(product.variants)
+          .filter((v: any) => v && typeof v === 'object' && v.title)
           .map((v: any) => ({ id: v.id, title: v.title, priceOverride: v.priceOverride, stockQuantity: v.stockQuantity }))
       : [],
   }
@@ -44,8 +45,8 @@ export async function ProductSpotlight({ data }: { data: any }) {
   return (
     <section className="editorial-section">
       <div className="editorial-container">
-        {data.eyebrow && <span className="eyebrow">{data.eyebrow}</span>}
-        {data.title && <h2 className="section-title mb-8">{data.title}</h2>}
+        {hasText(data?.eyebrow) && <span className="eyebrow">{data.eyebrow}</span>}
+        {hasText(data?.title) && <h2 className="section-title mb-8">{data.title}</h2>}
 
         <div className="grid gap-3 lg:grid-cols-[421fr_405fr_486fr]">
           <div className="relative aspect-[4/5] overflow-hidden rounded-[10px] bg-[var(--color-surface-subtle)] lg:aspect-auto lg:h-[580px]">
@@ -60,15 +61,15 @@ export async function ProductSpotlight({ data }: { data: any }) {
           </div>
 
           <div className="flex flex-col items-start rounded-xl bg-[var(--color-surface-subtle)] p-7 lg:h-[580px] lg:p-[46px]">
-            {data.tag && <span className="mb-5 rounded-md bg-[var(--color-surface-overlay)] px-3 py-[7px] text-[0.6875rem] uppercase tracking-[0.16em] text-[var(--color-text-muted)]">{data.tag}</span>}
+            {hasText(data?.tag) && <span className="mb-5 rounded-md bg-[var(--color-surface-overlay)] px-3 py-[7px] text-[0.6875rem] uppercase tracking-[0.16em] text-[var(--color-text-muted)]">{data.tag}</span>}
             <h3 className="font-serif text-[2.5rem] italic leading-[1.05]">
               <Link href={`/products/${product.slug}`}>{product.title}</Link>
             </h3>
-            {(data.description || product.shortDescription) && (
-              <p className="mt-[22px] text-[0.9375rem] leading-[1.65] text-[var(--color-text-secondary)]">{data.description || product.shortDescription}</p>
+            {(hasText(data?.description) || hasText(product.shortDescription)) && (
+              <p className="mt-[22px] text-[0.9375rem] leading-[1.65] text-[var(--color-text-secondary)]">{hasText(data?.description) ? data.description : product.shortDescription}</p>
             )}
             <SpotlightBuy product={buyable} />
-            {data.viewProductLabel && (
+            {hasText(data?.viewProductLabel) && (
               <Link href={`/products/${product.slug}`} className="mt-[18px] self-center text-[0.8125rem] text-[var(--color-text-muted)] underline underline-offset-4">
                 {data.viewProductLabel}
               </Link>

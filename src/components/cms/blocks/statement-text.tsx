@@ -7,12 +7,13 @@ import { ShoppingBag } from 'lucide-react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { getLinkHref } from '@/lib/get-link-href'
+import { hasText, withContent } from '@/lib/cms'
 
 if (typeof window !== 'undefined') gsap.registerPlugin(ScrollTrigger)
 
 export function StatementText({ data }: { data: any }) {
   const textRef = useRef<HTMLParagraphElement>(null)
-  const parts: any[] = data?.parts || []
+  const parts = withContent(data?.parts, ['text', 'image'])
   const button = data?.button
 
   // Words brighten as the section scrolls into view
@@ -44,7 +45,7 @@ export function StatementText({ data }: { data: any }) {
         <p ref={textRef} className="max-w-[1120px] font-serif text-[2.125rem] leading-[1.1] tracking-[-0.015em] sm:text-[clamp(3rem,5.14vw,4.625rem)]">
           {parts.map((part, i) => (
             <React.Fragment key={part.id || i}>
-              {words(part.text || '', String(i))}
+              {hasText(part.text) && words(part.text, String(i))}
               {part.image?.url && (
                 <span data-word className="relative mx-[0.12em] inline-block h-[0.42em] w-[0.86em] overflow-hidden rounded-[10px] bg-[var(--color-surface-subtle)] align-baseline">
                   <Image src={part.image.url} alt="" fill sizes="96px" className="object-cover" />
@@ -52,7 +53,7 @@ export function StatementText({ data }: { data: any }) {
               )}{' '}
             </React.Fragment>
           ))}
-          {data.mutedText && <span className="text-[rgba(36,29,26,0.5)]">{words(data.mutedText, 'muted')}</span>}
+          {hasText(data?.mutedText) && <span className="text-[rgba(36,29,26,0.5)]">{words(data.mutedText, 'muted')}</span>}
         </p>
 
         {button?.label && (

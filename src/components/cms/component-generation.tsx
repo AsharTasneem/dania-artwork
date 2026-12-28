@@ -53,14 +53,16 @@ interface ComponentGeneratorProps {
 
 export function ComponentGenerator({ blocks }: ComponentGeneratorProps) {
   // STRICT NO-FALLBACK: If blocks array is empty or undefined, render nothing
-  if (!blocks || !Array.isArray(blocks) || blocks.length === 0) {
+  // Skip empty or malformed entries so one bad row cannot take the whole page down
+  const valid = Array.isArray(blocks) ? blocks.filter((b) => b && typeof b === 'object' && typeof b.blockType === 'string') : []
+  if (valid.length === 0) {
     return null
   }
 
   return (
     <>
-      {blocks.map((block, index) => {
-        const Component = COMPONENT_REGISTRY[block.blockType]
+      {valid.map((block, index) => {
+        const Component = Object.hasOwn(COMPONENT_REGISTRY, block.blockType) ? COMPONENT_REGISTRY[block.blockType] : undefined
 
         if (!Component) {
           // Development warning; gracefully omitted in production

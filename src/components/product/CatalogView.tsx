@@ -5,6 +5,7 @@ import configPromise from '@payload-config'
 import { ProductGrid } from './ProductGrid'
 import { CatalogSidebar } from './CatalogSidebar'
 import { toCardData } from './card-data'
+import { asArray, withContent } from '@/lib/cms'
 
 export interface CatalogFilters {
   type?: string
@@ -30,8 +31,9 @@ export async function CatalogView({ filters, kicker, title, intro }: CatalogView
     payload.find({ collection: 'product-types', where: { isActive: { equals: true } }, limit: 30, depth: 0 }),
     payload.find({ collection: 'categories', where: { isVisible: { equals: true } }, limit: 50, depth: 0 }),
   ])
-  const types = typesRes.docs as any[]
-  const categories = categoriesRes.docs as any[]
+  // Only entries with a name and an address can be listed or filtered by
+  const types = withContent(typesRes.docs, ['name']).filter((t) => t.slug)
+  const categories = withContent(categoriesRes.docs, ['name']).filter((c) => c.slug)
 
   const and: any[] = [{ status: { equals: 'published' } }]
   const category = categories.find((c) => c.slug === filters.category)
@@ -54,11 +56,11 @@ export async function CatalogView({ filters, kicker, title, intro }: CatalogView
     limit: 48,
     depth: 1,
   })
-  const products = res.docs.map(toCardData)
+  const products = asArray(res.docs).map(toCardData)
 
   return (
     <div className="editorial-container pt-6">
-      <div className="mb-5 max-w-[680px]">
+      <div className="enter-up mb-5 max-w-[680px]">
         {(kicker || settings?.labelCatalogKicker) && <span className="eyebrow">{kicker || settings.labelCatalogKicker}</span>}
         {title && <h1 className="page-title">{title}</h1>}
         <div className="mt-2 text-[0.9375rem] text-[var(--color-text-secondary)]">{intro || settings?.textCatalogIntro}</div>
@@ -74,12 +76,12 @@ export async function CatalogView({ filters, kicker, title, intro }: CatalogView
         />
       </Suspense>
 
-      <p className="mb-5 mt-6 text-[0.8125rem] text-[var(--color-text-muted)]" aria-live="polite">
+      <p className="enter-up enter-d2 mb-5 mt-6 text-[0.8125rem] text-[var(--color-text-muted)]" aria-live="polite">
         {res.totalDocs} {res.totalDocs === 1 ? settings?.labelPiece : settings?.labelPieces}
       </p>
 
       {products.length === 0 ? (
-        <div className="card-cream px-6 py-16 text-center">
+        <div className="card-cream enter-up enter-d2 px-6 py-16 text-center">
           {settings?.labelCatalogNoProducts && <p className="font-serif text-2xl italic">{settings.labelCatalogNoProducts}</p>}
           {settings?.labelCatalogNoCreationsDescription && (
             <p className="mt-2 text-sm text-[var(--color-text-secondary)]">{settings.labelCatalogNoCreationsDescription}</p>

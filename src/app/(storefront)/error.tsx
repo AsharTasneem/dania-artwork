@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect } from 'react'
+import { RotateCcw } from 'lucide-react'
 import { useStoreSettings } from '@/providers/StoreSettingsProvider'
 
 export default function StorefrontError({
@@ -22,17 +23,23 @@ export default function StorefrontError({
         <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center font-medium text-xl">
           !
         </div>
-        <h2 className="text-xl font-serif font-medium text-[var(--color-primary)] mb-2">
-          {settings?.labelErrorHeading}
-        </h2>
-        <p className="text-sm text-[var(--color-text-secondary)] mb-6">
-          {settings?.labelErrorDescription}
-        </p>
+        {settings?.labelErrorHeading && (
+          <h2 className="text-xl font-serif font-medium text-[var(--color-primary)] mb-2">
+            {settings.labelErrorHeading}
+          </h2>
+        )}
+        {settings?.labelErrorDescription && (
+          <p className="text-sm text-[var(--color-text-secondary)] mb-6">
+            {settings.labelErrorDescription}
+          </p>
+        )}
+        {/* Always keep a way to retry, even if the label is missing: fall back to an icon */}
         <button
           onClick={() => reset()}
+          aria-label={settings?.labelTryAgain || undefined}
           className="btn-primary"
         >
-          {settings?.labelTryAgain}
+          {settings?.labelTryAgain || <RotateCcw className="h-4 w-4" aria-hidden="true" />}
         </button>
       </div>
     </div>

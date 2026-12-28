@@ -3,9 +3,11 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { getLinkHref } from '@/lib/get-link-href'
+import { withContent } from '@/lib/cms'
 
 export function CategoryMosaic({ data }: { data: any }) {
-  const tiles: any[] = data?.tiles || []
+  // A tile needs a name or a picture to be worth showing
+  const tiles = withContent(data?.tiles, ['label', 'image'])
   if (tiles.length === 0) return null
 
   return (
@@ -31,7 +33,7 @@ export function CategoryMosaic({ data }: { data: any }) {
             <span className="absolute inset-0 bg-gradient-to-t from-[rgba(30,22,19,0.7)] via-transparent to-transparent" />
             <span className="absolute inset-x-0 bottom-0 px-6 py-6 text-white md:px-10 md:py-[34px]">
               <span className="flex items-center justify-between gap-4 text-2xl md:text-[2.125rem]">
-                {tile.label}
+                {tile.label && <span>{tile.label}</span>}
                 <ArrowRight className="h-5 w-5 stroke-[1.5] transition-transform duration-500 group-hover:translate-x-1" aria-hidden="true" />
               </span>
               {tile.note && (

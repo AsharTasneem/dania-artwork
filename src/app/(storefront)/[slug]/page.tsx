@@ -8,6 +8,7 @@ import configPromise from '@payload-config'
 import { ComponentGenerator } from '@/components/cms/component-generation'
 import { LexicalNodeRenderer } from '@/components/cms/blocks/rich-text-section'
 import { FaqAccordionClient } from '@/components/cms/blocks/FaqAccordionClient'
+import { asArray, hasText, withContent } from '@/lib/cms'
 
 export const dynamic = 'force-dynamic'
 
@@ -64,27 +65,27 @@ export default async function CMSPage({ params }: CMSPageProps) {
   if (!page) notFound()
 
   const isFaqPage = page.slug === 'faq'
-  const pageFaqs = page.faqs
-  const hasPageFaqs = Boolean(pageFaqs && Array.isArray(pageFaqs) && pageFaqs.length > 0)
-  const hasContent = Boolean(!isFaqPage && page.content?.root?.children && page.content.root.children.length > 0)
-  const hasBlocks = Boolean(!isFaqPage && page.layout && Array.isArray(page.layout) && page.layout.length > 0)
+  const pageFaqs = withContent(page.faqs, ['title', 'question'])
+  const hasPageFaqs = pageFaqs.length > 0
+  const hasContent = Boolean(!isFaqPage && asArray(page.content?.root?.children).length > 0)
+  const hasBlocks = Boolean(!isFaqPage && asArray(page.layout).length > 0)
   const cover = typeof page.coverImage === 'object' ? page.coverImage : null
   // A contact block brings its own heading
   const ownHeading = hasBlocks && page.layout.some((b: any) => b.blockType === 'contactSection')
 
   const header = (
     <>
-      {page.kicker && <span className="eyebrow">{page.kicker}</span>}
-      <h1 className="page-title">{page.title}</h1>
+      {hasText(page.kicker) && <span className="eyebrow enter-up">{page.kicker}</span>}
+      {hasText(page.title) && <h1 className="page-title enter-up enter-d1">{page.title}</h1>}
     </>
   )
   const body = hasContent && (
-    <div className="mt-5 space-y-4 text-[0.9375rem] leading-[1.7]">
+    <div className="enter-up enter-d2 mt-5 space-y-4 text-[0.9375rem] leading-[1.7]">
       <LexicalNodeRenderer nodes={page.content.root.children} />
     </div>
   )
   const button = page.coverButtonLabel && (
-    <Link href={page.coverButtonUrl || '/shop'} className="btn-secondary mt-7">
+    <Link href={page.coverButtonUrl || '/shop'} className="btn-secondary enter-up enter-d3 mt-7">
       {page.coverButtonLabel}
     </Link>
   )
@@ -98,7 +99,7 @@ export default async function CMSPage({ params }: CMSPageProps) {
             {body}
             {button}
           </div>
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[14px] bg-[var(--color-surface-subtle)]">
+          <div className="enter-up enter-d2 relative aspect-[4/5] overflow-hidden rounded-[14px] bg-[var(--color-surface-subtle)]">
             <Image src={cover.url} alt={cover.alt || ''} fill priority sizes="(max-width: 1024px) 100vw, 45vw" className="object-cover" />
           </div>
         </article>

@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { getLinkHref } from '@/lib/get-link-href'
 import gsap from 'gsap'
+import { withContent } from '@/lib/cms'
 
 interface SlideItem {
   headline: string
@@ -28,7 +29,8 @@ interface HeroSliderProps {
 }
 
 export function HeroSlider({ data }: HeroSliderProps) {
-  const slides = data?.slides || []
+  // A slide with neither a headline nor a picture is an empty row in the admin, so skip it
+  const slides = withContent<SlideItem>(data?.slides, ['headline', 'image'])
   const [current, setCurrent] = useState(0)
   const isFirstMount = useRef(true)
   const leftContentRef = useRef<HTMLDivElement>(null)
@@ -99,7 +101,7 @@ export function HeroSlider({ data }: HeroSliderProps) {
   const imageUrl = activeSlide?.image?.url
 
   const linkObj = activeSlide?.cta || activeSlide
-  const label = (activeSlide?.label || activeSlide?.cta?.label || activeSlide?.buttonLabel || '').trim()
+  const label = String(activeSlide?.label || activeSlide?.cta?.label || activeSlide?.buttonLabel || '').trim()
   const href = getLinkHref(linkObj) || '#'
   const isNewTab = Boolean(activeSlide?.newTab || activeSlide?.cta?.newTab)
   const target = isNewTab ? '_blank' : undefined
@@ -118,9 +120,11 @@ export function HeroSlider({ data }: HeroSliderProps) {
               </span>
             )}
             
-            <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl font-normal text-[var(--color-text-primary)] leading-[1.15]">
-              {activeSlide.headline}
-            </h1>
+            {activeSlide?.headline && (
+              <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl font-normal text-[var(--color-text-primary)] leading-[1.15]">
+                {activeSlide.headline}
+              </h1>
+            )}
 
             {Boolean(label) && (
               <div className="pt-2">
@@ -142,7 +146,7 @@ export function HeroSlider({ data }: HeroSliderProps) {
               <div className="relative w-full h-full">
                 <Image
                   src={imageUrl}
-                  alt={activeSlide?.image?.alt || activeSlide.headline}
+                  alt={activeSlide?.image?.alt || activeSlide?.headline || ''}
                   fill
                   priority
                   className="object-contain object-center"

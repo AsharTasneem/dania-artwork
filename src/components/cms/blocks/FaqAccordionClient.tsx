@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { LexicalNodeRenderer } from '@/components/cms/blocks/rich-text-section'
+import { hasText, withContent } from '@/lib/cms'
 
 export interface FaqItem {
   id?: string | number
@@ -148,13 +149,13 @@ function FaqRow({ faq, isOpen, onToggle }: FaqRowProps) {
           ref={innerRef}
           className="pb-5 pr-8 text-sm leading-relaxed text-[var(--color-text-secondary)] space-y-4"
         >
-          {faq.description ? (
+          {hasText(faq.description) ? (
             <p className="whitespace-pre-line">{faq.description}</p>
-          ) : faq.answer?.root?.children ? (
+          ) : Array.isArray(faq.answer?.root?.children) && faq.answer.root.children.length > 0 ? (
             <LexicalNodeRenderer nodes={faq.answer.root.children} />
-          ) : (
-            <p>{String(faq.answer || '')}</p>
-          )}
+          ) : hasText(faq.answer) ? (
+            <p>{faq.answer}</p>
+          ) : null}
         </div>
       </div>
     </div>
@@ -165,7 +166,9 @@ export function FaqAccordionClient({ faqs }: FaqAccordionClientProps) {
   // Only the first FAQ is opened on initial load
   const [openIndex, setOpenIndex] = useState<number | null>(0)
 
-  if (!faqs || faqs.length === 0) return null
+  // Rows with no question are skipped, so there is never an empty clickable bar
+  const rows = withContent<FaqItem>(faqs, ['title', 'question'])
+  if (rows.length === 0) return null
 
   const toggle = (index: number) => {
     setOpenIndex((current) => (current === index ? null : index))
@@ -173,7 +176,7 @@ export function FaqAccordionClient({ faqs }: FaqAccordionClientProps) {
 
   return (
     <div className="flex w-full flex-col gap-2.5">
-      {faqs.map((faq, index) => (
+      {rows.map((faq, index) => (
         <FaqRow
           key={faq.id || index}
           faq={faq}

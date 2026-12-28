@@ -8,7 +8,7 @@ export function toCardData(doc: any): ProductCardData {
     slug: doc.slug,
     price: doc.price,
     salePrice: doc.salePrice,
-    images: (doc.images || []).slice(0, 2),
+    images: (Array.isArray(doc.images) ? doc.images : []).slice(0, 2),
     isNewArrival: doc.isNewArrival,
     inventoryType: doc.inventoryType,
     prepTimeMinDays: doc.prepTimeMinDays,

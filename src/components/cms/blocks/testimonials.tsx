@@ -1,6 +1,7 @@
 import React from 'react'
 import Image from 'next/image'
 import { Star } from 'lucide-react'
+import { withContent } from '@/lib/cms'
 
 interface TestimonialItem {
   id: string
@@ -20,8 +21,8 @@ interface TestimonialsProps {
 }
 
 export function TestimonialsSection({ data }: TestimonialsProps) {
-  const items = data?.items || []
-  if (!items || items.length === 0) return null
+  const items = withContent<TestimonialItem>(data?.items, ['quote'])
+  if (items.length === 0) return null
 
   return (
     <section className="py-14 md:py-24 bg-[var(--color-surface-subtle)] border-y border-[var(--color-border-subtle)]">
@@ -42,8 +43,7 @@ export function TestimonialsSection({ data }: TestimonialsProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {items.map((item, index) => {
-            if (!item || !item.quote) return null
-            const rating = item.rating || 5
+            const rating = Math.min(5, Math.max(0, Math.round(Number(item.rating ?? 5)) || 0))
 
             return (
               <div
@@ -71,18 +71,20 @@ export function TestimonialsSection({ data }: TestimonialsProps) {
                 <div className="flex items-center space-x-3 pt-4 border-t border-[var(--color-border-subtle)]">
                   {item.avatar?.url ? (
                     <div className="relative w-10 h-10 rounded-full overflow-hidden shrink-0 border border-stone-200">
-                      <Image src={item.avatar.url} alt={item.author} fill className="object-cover" />
+                      <Image src={item.avatar.url} alt={item.author || ''} fill className="object-cover" />
                     </div>
                   ) : (
                     <div className="w-10 h-10 rounded-full bg-[var(--color-surface-overlay)] flex items-center justify-center font-serif text-sm font-semibold text-[var(--color-text-primary)]">
-                      {item.author.charAt(0)}
+                      {String(item.author || '').charAt(0)}
                     </div>
                   )}
 
                   <div>
-                    <h4 className="text-xs uppercase font-sans font-semibold tracking-wider text-[var(--color-text-primary)]">
-                      {item.author}
-                    </h4>
+                    {item.author && (
+                      <h4 className="text-xs uppercase font-sans font-semibold tracking-wider text-[var(--color-text-primary)]">
+                        {item.author}
+                      </h4>
+                    )}
                     {item.authorTitle && (
                       <span className="text-[10px] text-[var(--color-text-secondary)] block">
                         {item.authorTitle}

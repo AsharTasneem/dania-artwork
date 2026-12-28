@@ -2,12 +2,14 @@ import React from 'react'
 import Link from 'next/link'
 import { Instagram, Youtube, Facebook } from 'lucide-react'
 import { getLinkHref } from '@/lib/get-link-href'
+import { withContent } from '@/lib/cms'
 
 interface FooterProps {
   data?: any
 }
 
-const FooterLink = ({ link }: { link: any }) => (
+const FooterLink = ({ link }: { link: any }) =>
+  !link?.label ? null : (
   <Link
     href={getLinkHref(link)}
     target={link?.newTab ? '_blank' : undefined}
@@ -16,19 +18,19 @@ const FooterLink = ({ link }: { link: any }) => (
   >
     {link.label}
   </Link>
-)
+  )
 
 const heading = 'mb-6 text-xs uppercase tracking-[0.22em] text-[var(--color-text-primary)]'
 
 export function Footer({ data }: FooterProps) {
   const colOne = data?.columnOne
   const colFour = data?.columnFour
-  const legalLinks = data?.legalLinks || []
+  const legalLinks = withContent(data?.legalLinks, ['label'])
   const socials = [
     { url: colFour?.instagramUrl, label: 'Instagram', Icon: Instagram },
     { url: colFour?.youtubeUrl, label: 'YouTube', Icon: Youtube },
     { url: colFour?.facebookUrl, label: 'Facebook', Icon: Facebook },
-  ].filter((s) => s.url)
+  ].filter((s) => typeof s.url === 'string' && /^https?:\/\//i.test(s.url.trim()))
 
   return (
     <footer className="mt-20 overflow-hidden bg-[var(--color-surface-subtle)] pb-9 pt-16 text-[var(--color-text-secondary)] lg:mt-28 lg:pt-[7.5rem]">
@@ -39,20 +41,21 @@ export function Footer({ data }: FooterProps) {
             {colOne?.description && <p className="max-w-xs leading-[1.7]">{colOne.description}</p>}
           </div>
 
-          {[data?.columnTwo, data?.columnThree].map((column, i) =>
-            column?.links?.length > 0 ? (
+          {[data?.columnTwo, data?.columnThree].map((column, i) => {
+            const links = withContent(column?.links, ['label'])
+            return links.length > 0 ? (
               <div key={i}>
                 {column.columnTitle && <h2 className={heading}>{column.columnTitle}</h2>}
                 <ul className="space-y-3">
-                  {column.links.map((link: any, idx: number) => (
+                  {links.map((link: any, idx: number) => (
                     <li key={idx}>
                       <FooterLink link={link} />
                     </li>
                   ))}
                 </ul>
               </div>
-            ) : null,
-          )}
+            ) : null
+          })}
 
           <div className="col-span-2 lg:col-span-1">
             {colFour?.columnTitle && <h2 className={heading}>{colFour.columnTitle}</h2>}

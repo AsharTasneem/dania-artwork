@@ -27,10 +27,10 @@ export function ImageTextSection({ data }: ImageTextSectionProps) {
 
   const isLeft = data.imagePosition === 'left'
   const imageUrl = data.image?.url
-  const contentChildren = data.content?.root?.children
+  const contentChildren = Array.isArray(data.content?.root?.children) ? data.content.root.children : undefined
 
   const linkObj = data.cta || data
-  const label = (data.label || data.cta?.label || data.buttonLabel || '').trim()
+  const label = String(data.label || data.cta?.label || data.buttonLabel || '').trim()
   const href = getLinkHref(linkObj) || '#'
   const isNewTab = Boolean(data.newTab || data.cta?.newTab)
   const target = isNewTab ? '_blank' : undefined

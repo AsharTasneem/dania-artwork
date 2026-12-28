@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { ProductGrid } from '@/components/product/ProductGrid'
 import { toCardData } from '@/components/product/card-data'
+import { asArray, hasText } from '@/lib/cms'
 
 const idOf = (value: any) => (value && typeof value === 'object' ? value.id : value)
 
@@ -11,11 +12,12 @@ export async function FeaturedProducts({ data }: { data: any }) {
   try {
     const payload = await getPayload({ config: configPromise })
     const where: any = { status: { equals: 'published' } }
-    if (data.source === 'manual') where.id = { in: (data.products || []).map(idOf) }
-    if (data.source === 'featured') where.isFeatured = { equals: true }
-    if (data.source === 'category' && data.category) where.categories = { contains: idOf(data.category) }
-    const res = await payload.find({ collection: 'products', where, limit: data.limit || 8, depth: 1, sort: '-createdAt' })
-    docs = res.docs
+    if (data?.source === 'manual') where.id = { in: asArray(data.products).map(idOf).filter(Boolean) }
+    if (data?.source === 'featured') where.isFeatured = { equals: true }
+    if (data?.source === 'category' && data.category) where.categories = { contains: idOf(data.category) }
+    const limit = Number(data?.limit) > 0 ? Number(data.limit) : 8
+    const res = await payload.find({ collection: 'products', where, limit, depth: 1, sort: '-createdAt' })
+    docs = asArray(res.docs)
   } catch (error) {
     console.error('Failed to query products for grid block:', error)
   }
@@ -25,8 +27,8 @@ export async function FeaturedProducts({ data }: { data: any }) {
     <section className="editorial-section">
       <div className="editorial-container">
         <div className="section-header">
-          {data.title && <h2 className="section-title">{data.title}</h2>}
-          {data.description && (
+          {hasText(data?.title) && <h2 className="section-title">{data.title}</h2>}
+          {hasText(data?.description) && (
             <p className="mt-3 text-base leading-[1.65] text-[var(--color-text-secondary)]">{data.description}</p>
           )}
         </div>
