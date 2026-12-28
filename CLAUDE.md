@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Handmade art and crafts store. Next.js 15 (App Router), React 19, Payload CMS 3 with Postgres, Tailwind CSS 3, Zustand (cart), GSAP and Lenis.
+Handmade art and crafts store. Package manager: **pnpm** (`pnpm install`, `pnpm dev`); do not use npm, and do not commit a `package-lock.json`. Next.js 15 (App Router), React 19, Payload CMS 3 with Postgres, Tailwind CSS 3, Zustand (cart), GSAP and Lenis.
 
 ## Design direction
 
@@ -20,10 +20,10 @@ The design source is https://melora-drinkware-shop-v1.21st.app/ (a demo storefro
 ## Database
 
 - Schema changes go through migrations in `src/migrations/`. Never use Payload dev push: the local database has leftover tables that a push would drop.
-- `npx payload migrate:create <name>`, check the SQL for `DROP` or `ALTER COLUMN`, back up, then `npx payload migrate`.
+- `pnpm payload migrate:create <name>`, check the SQL for `DROP` or `ALTER COLUMN`, back up, then `pnpm payload migrate`.
 - A new database runs `baseline` first, then the later migrations.
 - Backup from before the redesign: `D:\dania-db-backups\` (outside the repository; contains customer data).
-- Demo content: `npx payload run src/scripts/seed-reference-home.ts`, then `seed-reference-match.ts` (set `HERO_FILE` if the hero image is not in Media yet).
+- Demo content: `pnpm payload run src/scripts/seed-reference-home.ts`, then `seed-reference-match.ts` (set `HERO_FILE` if the hero image is not in Media yet).
 
 ## Homepage blocks
 
@@ -31,7 +31,7 @@ The design source is https://melora-drinkware-shop-v1.21st.app/ (a demo storefro
 
 ## Checks
 
-`npx tsc --noEmit`, `npm run build` (stop the dev server first). There are no tests and no ESLint config.
+`pnpm exec tsc --noEmit`, `pnpm build` (stop the dev server first). There are no tests and no ESLint config.
 
 ## Known issues, outside the redesign
 
