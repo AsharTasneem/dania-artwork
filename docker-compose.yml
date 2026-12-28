@@ -1,0 +1,24 @@
+# Local database for development: `docker compose up -d db`
+# Same major version as the Windows install it replaces (PostgreSQL 18), so existing dumps restore cleanly.
+services:
+  db:
+    image: postgres:18
+    container_name: dania-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DANIA_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DANIA_DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DANIA_DB_NAME:-dania_artwork}
+    ports:
+      # Bound to this machine only. 5432 is taken by the Windows service, 5433 and 5434 by other projects.
+      - '127.0.0.1:5435:5432'
+    volumes:
+      - dania-pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DANIA_DB_USER:-postgres} -d ${DANIA_DB_NAME:-dania_artwork}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  dania-pgdata:
