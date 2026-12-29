@@ -1,5 +1,36 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { MAX_QUANTITY, cartUnitPrice } from '@/lib/checkout/pricing'
+
+const clampQuantity = (value: unknown) => Math.min(MAX_QUANTITY, Math.max(1, Math.floor(Number(value)) || 1))
+
+// Short, stable fingerprint of a custom note, so two notes on one product are two separate lines
+const noteKey = (notes: string) => {
+  let hash = 5381
+  for (let i = 0; i < notes.length; i++) hash = ((hash << 5) + hash + notes.charCodeAt(i)) | 0
+  return (hash >>> 0).toString(36)
+}
+
+/**
+ * One tidy cart line, or null if the saved data is unusable. Ids are always strings (older saves held
+ * numbers), quantities are whole numbers within the order limit.
+ */
+const cleanLine = (raw: any): CartItem | null => {
+  if (!raw || typeof raw !== 'object') return null
+  const id = String(raw.id ?? '')
+  const productId = String(raw.productId ?? '')
+  const price = Number(raw.price)
+  if (!id || !productId || !Number.isFinite(price)) return null
+  return {
+    ...raw,
+    id,
+    productId,
+    variantId: raw.variantId != null && raw.variantId !== '' ? String(raw.variantId) : null,
+    title: String(raw.title ?? ''),
+    price,
+    quantity: clampQuantity(raw.quantity),
+  }
+}
 
 export interface CartItem {
   id: string // unique identifier (productId or variantId)
@@ -42,21 +73,17 @@ export const useCartStore = create<CartStore>()(
       isOpen: false,
 
       addItem: (newItem) => {
+        // A line with a custom note gets its own id, so changing or removing it never touches the plain one
+        const notes = (newItem.customNotes || '').trim()
+        const line = cleanLine({ ...newItem, id: notes ? `${newItem.id}#${noteKey(notes)}` : newItem.id, customNotes: notes || null })
+        if (!line) return
+
         set((state) => {
-          const existingIndex = state.items.findIndex(
-            (i) => i.id === newItem.id && (i.customNotes || '') === (newItem.customNotes || '')
-          )
-
-          const addQuantity = newItem.quantity || 1
-
-          if (existingIndex > -1) {
-            const updated = [...state.items]
-            updated[existingIndex].quantity += addQuantity
-            return { items: updated, isOpen: true }
-          }
-
+          const exists = state.items.some((i) => i.id === line.id)
           return {
-            items: [...state.items, { ...newItem, quantity: addQuantity }],
+            items: exists
+              ? state.items.map((i) => (i.id === line.id ? { ...i, quantity: clampQuantity(i.quantity + line.quantity) } : i))
+              : [...state.items, line],
             isOpen: true,
           }
         })
@@ -74,7 +101,7 @@ export const useCartStore = create<CartStore>()(
             return { items: state.items.filter((i) => i.id !== id) }
           }
           return {
-            items: state.items.map((i) => (i.id === id ? { ...i, quantity } : i)),
+            items: state.items.map((i) => (i.id === id ? { ...i, quantity: clampQuantity(quantity) } : i)),
           }
         })
       },
@@ -97,7 +124,7 @@ export const useCartStore = create<CartStore>()(
 
       getSubtotal: () => {
         return get().items.reduce((sum, item) => {
-          const effectivePrice = typeof item.salePrice === 'number' && item.salePrice > 0 ? item.salePrice : item.price
+          const effectivePrice = cartUnitPrice(item)
           return sum + effectivePrice * item.quantity
         }, 0)
       },
@@ -110,7 +137,11 @@ export const useCartStore = create<CartStore>()(
       name: 'dania_cart_store_v1',
       // Keep only the items, so the drawer never reopens on reload
       partialize: (state) => ({ items: state.items }),
-      merge: (saved: any, current) => ({ ...current, items: saved?.items || [] }),
+      // Saved carts can be old or damaged; keep only lines that are still valid
+      merge: (saved: any, current) => ({
+        ...current,
+        items: Array.isArray(saved?.items) ? saved.items.map(cleanLine).filter(Boolean) : [],
+      }),
     }
   )
 )

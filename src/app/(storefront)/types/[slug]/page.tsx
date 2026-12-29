@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { cache } from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
@@ -12,7 +12,8 @@ interface PageProps {
   searchParams: Promise<CatalogFilters>
 }
 
-const find = async (slug: string) => {
+// Cached for the request: the page title and the page itself both look the record up
+const find = cache(async (slug: string) => {
   const payload = await getPayload({ config: configPromise })
   const res = await payload.find({
     collection: 'product-types',
@@ -20,13 +21,13 @@ const find = async (slug: string) => {
     limit: 1,
   })
   return res.docs[0] as any
-}
+})
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const doc = await find((await params).slug)
-  if (!doc) return { title: 'Craft Type Not Found | Dania Artwork' }
+  if (!doc) return {}
   return {
-    title: doc.seo?.metaTitle || `${doc.name} | Dania's Paint Brush`,
+    title: doc.seo?.metaTitle || doc.name,
     description: doc.seo?.metaDescription || doc.description,
   }
 }
@@ -36,5 +37,5 @@ export default async function Page({ params, searchParams }: PageProps) {
   const doc = await find(slug)
   if (!doc) notFound()
 
-  return <CatalogView filters={{ ...filters, type: slug }} title={doc.name} intro={doc.description} />
+  return <CatalogView basePath={`/types/${slug}`} filters={{ ...filters, type: slug }} title={doc.name} intro={doc.description} />
 }

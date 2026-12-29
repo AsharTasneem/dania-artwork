@@ -30,11 +30,8 @@ export async function generateMetadata({ params }: CMSPageProps): Promise<Metada
     const page = res.docs[0]
     if (!page) return {}
 
-    const storeSettings = await payload.findGlobal({ slug: 'store-settings' }).catch(() => null)
-    const siteTitle = storeSettings?.storeName || ''
-
     return {
-      title: page.seo?.metaTitle || (page.title ? (siteTitle ? `${page.title} | ${siteTitle}` : page.title) : undefined),
+      title: page.seo?.metaTitle || page.title || undefined,
       description: page.seo?.metaDescription || undefined,
     }
   } catch {
@@ -45,6 +42,7 @@ export async function generateMetadata({ params }: CMSPageProps): Promise<Metada
 export default async function CMSPage({ params }: CMSPageProps) {
   const { slug } = await params
   let page: any = null
+  let lookupFailed = false
 
   try {
     const payload = await getPayload({ config: configPromise })
@@ -60,8 +58,11 @@ export default async function CMSPage({ params }: CMSPageProps) {
     page = res.docs[0]
   } catch (error) {
     console.warn('Could not query CMS page record:', error)
+    lookupFailed = true
   }
 
+  // A database problem is an error page, not a 404: visitors should not think the page was removed
+  if (!page && lookupFailed) throw new Error('Could not load the page')
   if (!page) notFound()
 
   const isFaqPage = page.slug === 'faq'

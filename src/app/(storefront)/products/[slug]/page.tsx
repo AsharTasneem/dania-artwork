@@ -26,15 +26,16 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const payload = await getPayload({ config: configPromise })
   const res = await payload.find({
     collection: 'products',
-    where: { slug: { equals: slug } },
+    // Only published products: a draft's name must not leak into the page title
+    where: { and: [{ slug: { equals: slug } }, { status: { equals: 'published' } }] },
     limit: 1,
   })
   const product = res.docs[0]
 
-  if (!product) return { title: 'Product Not Found | Dania Artwork' }
+  if (!product) return {}
 
   return {
-    title: product.seo?.metaTitle || `${product.title} | Dania's Paint Brush`,
+    title: product.seo?.metaTitle || product.title,
     description: product.seo?.metaDescription || product.shortDescription,
   }
 }
@@ -83,7 +84,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       limit: 4,
       depth: 1,
     }),
-    payload.find({ collection: 'reviews', where: { and: [{ product: { equals: doc.id } }, { status: { equals: 'approved' } }] }, limit: 100, depth: 0 }),
+    payload.find({ collection: 'reviews', where: { and: [{ product: { equals: doc.id } }, { status: { equals: 'approved' } }] }, pagination: false, depth: 0 }),
     payload.find({ collection: 'pages', where: { slug: { equals: 'home' } }, limit: 1, depth: 0 }),
   ])
   // Top up "Pairs well with" from the rest of the shop when the category is small
@@ -105,9 +106,34 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const benefits = (homeRes.docs[0] as any)?.layout?.find((b: any) => b.blockType === 'benefitCards')
 
   // Internal figures must not reach the browser
-  const { costPrice: _cost, totalSales: _sales, ...publicProduct } = doc
+  const publicProduct = {
+    id: doc.id,
+    title: doc.title,
+    price: doc.price,
+    salePrice: doc.salePrice,
+    shortDescription: doc.shortDescription,
+    inventoryType: doc.inventoryType,
+    stockQuantity: doc.stockQuantity,
+    prepTimeMinDays: doc.prepTimeMinDays,
+    prepTimeMaxDays: doc.prepTimeMaxDays,
+    allowCustomNotes: doc.allowCustomNotes,
+    customNotesPrompt: doc.customNotesPrompt,
+    maxCustomChars: doc.maxCustomChars,
+    hasVariants: doc.hasVariants,
+    variants: asArray<any>(doc.variants)
+      .filter((v) => v && typeof v === 'object')
+      .map((v) => ({ id: v.id, title: v.title, sku: v.sku, priceOverride: v.priceOverride, stockQuantity: v.stockQuantity, image: v.image ? { url: v.image.url } : null })),
+    images: asArray<any>(doc.images).map((row) => ({ image: row?.image && typeof row.image === 'object' ? { url: row.image.url, alt: row.image.alt } : null })),
+  }
+  const galleryImages = publicProduct.images
 
   // Schema.org Structured Data
+  // Available when made to order, or when the product (or any of its options) is in stock
+  const inStock =
+    doc.inventoryType === 'made_to_order' ||
+    (publicProduct.hasVariants && publicProduct.variants.length > 0
+      ? publicProduct.variants.some((v) => (v.stockQuantity || 0) > 0)
+      : (doc.stockQuantity || 0) > 0)
   const jsonLd = {
     '@context': 'https://schema.org/',
     '@type': 'Product',
@@ -117,12 +143,9 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     sku: doc.sku,
     offers: {
       '@type': 'Offer',
-      priceCurrency: 'PKR',
+      priceCurrency: settings?.baseCurrency || undefined,
       price: hasDiscount ? doc.salePrice : doc.price || 0,
-      availability:
-        doc.inventoryType === 'made_to_order' || (doc.stockQuantity || 0) > 0
-          ? 'https://schema.org/InStock'
-          : 'https://schema.org/OutOfStock',
+      availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
     },
   }
 
@@ -135,7 +158,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
 
       <div className="editorial-container pt-6">
-        <nav className="enter-up mb-6 flex flex-wrap gap-2 text-[0.8125rem] text-[var(--color-text-muted)]">
+        <nav aria-label={settings?.labelBreadcrumb || undefined} className="enter-up mb-6 flex flex-wrap gap-2 text-[0.8125rem] text-[var(--color-text-muted)]">
           {hasText(settings?.labelBreadcrumbHome) && (
             <>
               <Link href="/" className={crumb}>{settings.labelBreadcrumbHome}</Link>
@@ -158,7 +181,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         </nav>
 
         <div className="grid items-start gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-[72px]">
-          <ProductGallery images={doc.images} productTitle={doc.title} />
+          <ProductGallery images={galleryImages} productTitle={doc.title} />
 
           <div className="enter-up enter-d2 pt-2 lg:sticky lg:top-40">
             {productType && hasText(productType.name) && <span className="eyebrow">{productType.name}</span>}

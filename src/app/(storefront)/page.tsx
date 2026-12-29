@@ -12,18 +12,14 @@ export async function generateMetadata(): Promise<Metadata> {
     const homePageRes = await payload.find({
       collection: 'pages',
       where: {
-        or: [
-          { slug: { equals: 'home' } },
-          { slug: { equals: '' } },
-          { id: { equals: 1 } },
-        ],
+        slug: { equals: 'home' },
       },
       limit: 1,
     })
     const homePage = homePageRes.docs[0]
     if (homePage?.seo?.metaTitle) {
       return {
-        title: homePage.seo.metaTitle,
+        title: { absolute: homePage.seo.metaTitle }, // the home page's own title, without the store name added again
         description: homePage.seo.metaDescription || undefined,
       }
     }
@@ -50,11 +46,7 @@ export default async function HomePage() {
     const homePageRes = await payload.find({
       collection: 'pages',
       where: {
-        or: [
-          { slug: { equals: 'home' } },
-          { slug: { equals: '' } },
-          { id: { equals: 1 } },
-        ],
+        slug: { equals: 'home' },
       },
       depth: 2,
       limit: 1,

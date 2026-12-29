@@ -19,12 +19,13 @@ export interface ProductCardData {
       alt?: string | null
     } | string | null
   }> | null
-  isFeatured?: boolean | null
   isNewArrival?: boolean | null
   inventoryType?: 'ready_to_ship' | 'made_to_order' | null
   prepTimeMinDays?: number | null
   prepTimeMaxDays?: number | null
   subtitle?: string | null
+  needsOptions?: boolean
+  soldOut?: boolean
 }
 
 interface ProductCardProps {
@@ -43,7 +44,13 @@ export function ProductCard({ product, currencySymbol }: ProductCardProps) {
   const imageUrl = typeof firstImage === 'object' ? firstImage?.url : null
   const imageAlt = typeof firstImage === 'object' ? firstImage?.alt : product.title
   const hasDiscount = typeof product.salePrice === 'number' && product.salePrice > 0 && product.salePrice < product.price
-  const badge = hasDiscount ? settings?.labelBadgeSale : product.isNewArrival ? settings?.labelBadgeNew : null
+  const badge = product.soldOut
+    ? settings?.labelSoldOut
+    : hasDiscount
+      ? settings?.labelBadgeSale
+      : product.isNewArrival
+        ? settings?.labelBadgeNew
+        : null
 
   const handleQuickAdd = () =>
     addItem({
@@ -84,15 +91,27 @@ export function ProductCard({ product, currencySymbol }: ProductCardProps) {
 
         {badge && <span className="badge pointer-events-none absolute right-2.5 top-2.5">{badge}</span>}
 
-        {settings?.labelAddToCart && (
-          <button
-            type="button"
-            onClick={handleQuickAdd}
-            className="absolute inset-x-2.5 bottom-2.5 flex h-[42px] translate-y-[calc(100%+12px)] cursor-pointer items-center justify-center gap-2 rounded-[7px] bg-white/95 text-xs uppercase tracking-[0.14em] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:translate-y-0 group-hover:translate-y-0 [@media(hover:none)]:left-auto [@media(hover:none)]:w-[42px] [@media(hover:none)]:translate-y-0"
-          >
-            <span className="[@media(hover:none)]:sr-only">{settings.labelAddToCart}</span>
-            <ShoppingBag className="h-4 w-4 shrink-0 stroke-[1.5]" />
-          </button>
+        {/* Sold out: no button. Needs a choice (option or note): the button opens the product page instead. */}
+        {!product.soldOut && (product.needsOptions ? settings?.labelSelectOption : settings?.labelAddToCart) && (
+          (() => {
+            const className =
+              'absolute inset-x-2.5 bottom-2.5 flex h-[42px] translate-y-[calc(100%+12px)] cursor-pointer items-center justify-center gap-2 rounded-[7px] bg-white/95 text-xs uppercase tracking-[0.14em] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:translate-y-0 group-hover:translate-y-0 [@media(hover:none)]:left-auto [@media(hover:none)]:w-[42px] [@media(hover:none)]:translate-y-0'
+            const inner = (
+              <>
+                <span className="[@media(hover:none)]:sr-only">{product.needsOptions ? settings.labelSelectOption : settings.labelAddToCart}</span>
+                <ShoppingBag className="h-4 w-4 shrink-0 stroke-[1.5]" />
+              </>
+            )
+            return product.needsOptions ? (
+              <Link href={`/products/${product.slug}`} className={className}>
+                {inner}
+              </Link>
+            ) : (
+              <button type="button" onClick={handleQuickAdd} className={className}>
+                {inner}
+              </button>
+            )
+          })()
         )}
       </div>
 
@@ -102,11 +121,11 @@ export function ProductCard({ product, currencySymbol }: ProductCardProps) {
         <p className="mt-2 flex flex-wrap gap-x-2.5 text-[0.9rem] text-[var(--color-text-secondary)]">
           {hasDiscount && (
             <span className="line-through opacity-70">
-              {currency} {(product.price || 0).toLocaleString()}
+              {currency} {(product.price || 0).toLocaleString('en-US')}
             </span>
           )}
           <span>
-            {currency} {((hasDiscount ? product.salePrice : product.price) || 0).toLocaleString()}
+            {currency} {((hasDiscount ? product.salePrice : product.price) || 0).toLocaleString('en-US')}
           </span>
         </p>
         {product.inventoryType === 'made_to_order' && settings?.labelStockMadeToOrder && (

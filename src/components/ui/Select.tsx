@@ -30,8 +30,9 @@ interface SelectProps {
 export function Select({ options: rawOptions, value, onChange, ariaLabel, name, className = '', align = 'left' }: SelectProps) {
   // Options need a text label; a blank row in the admin would be an invisible, unclickable gap
   const options = asArray<SelectOption>(rawOptions)
-    .filter((o) => o && typeof o.value === 'string' && typeof o.label === 'string' && o.label.trim() !== '')
-    .map((o) => ({ ...o, label: o.label.trim() }))
+    .filter((o) => o && typeof o.value === 'string')
+    // A blank label would make an invisible, unclickable row (and a filter that cannot be cleared): show a dash
+    .map((o) => ({ ...o, label: typeof o.label === 'string' && o.label.trim() !== '' ? o.label.trim() : '\u2014' }))
 
   const id = useId()
   const root = useRef<HTMLDivElement>(null)

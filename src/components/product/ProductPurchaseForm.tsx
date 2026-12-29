@@ -4,6 +4,8 @@ import React, { useState } from 'react'
 import { Plus, Minus, ShoppingBag } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
 import { useStoreSettings } from '@/providers/StoreSettingsProvider'
+import { MAX_QUANTITY } from '@/lib/checkout/pricing'
+import { prepRange } from '@/lib/prep-time'
 
 interface ProductVariantItem {
   id: string | number
@@ -47,7 +49,9 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
   const hasVariants = Boolean(product.hasVariants) && validVariants.length > 0
 
   const [selectedVariant, setSelectedVariant] = useState<ProductVariantItem | null>(
-    hasVariants ? validVariants[0] : null
+    hasVariants
+      ? validVariants.find((v) => !(product.inventoryType === 'ready_to_ship' && typeof v.stockQuantity === 'number' && v.stockQuantity <= 0)) ?? validVariants[0]
+      : null
   )
   const [quantity, setQuantity] = useState(1)
   const [customNotes, setCustomNotes] = useState('')
@@ -68,7 +72,9 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
   const isSelectedVariantOverridden = typeof selectedVariant?.priceOverride === 'number' && selectedVariant.priceOverride > 0
   const activePrice = isSelectedVariantOverridden
     ? (selectedVariant!.priceOverride as number)
-    : (product.salePrice || product.price)
+    : typeof product.salePrice === 'number' && product.salePrice > 0 && product.salePrice < product.price
+      ? product.salePrice
+      : product.price
 
   const hasDiscount = !isSelectedVariantOverridden && typeof product.salePrice === 'number' && product.salePrice > 0 && typeof product.price === 'number' && product.salePrice < product.price
 
@@ -78,6 +84,8 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
 
   const isOutOfStock = product.inventoryType === 'ready_to_ship' && activeStock <= 0
   const maxChars = product.maxCustomChars || 150
+  // Never more than the order limit, and for ready-to-ship items never more than is in stock
+  const maxQuantity = isMadeToOrder ? MAX_QUANTITY : Math.max(1, Math.min(MAX_QUANTITY, activeStock))
 
   const primaryImage = product.images?.[0]?.image
   const productImageUrl = typeof primaryImage === 'object' ? primaryImage?.url : null
@@ -91,11 +99,11 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
       : null
 
     const finalImage = variantImageUrl || productImageUrl
-    const itemUniqueId = selectedVariant ? `${product.id}-${selectedVariant.id}` : product.id
+    const itemUniqueId = selectedVariant ? `${product.id}-${selectedVariant.id}` : String(product.id)
 
     addItem({
       id: itemUniqueId,
-      productId: product.id,
+      productId: String(product.id),
       variantId: selectedVariant ? String(selectedVariant.id) : null,
       title: product.title,
       variantTitle: selectedVariant?.title || null,
@@ -112,7 +120,7 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
 
   const stepper = 'flex h-full w-9 cursor-pointer items-center justify-center'
   const stockLine = isMadeToOrder
-    ? [labelMadeToOrder, `${product.prepTimeMinDays || 3}–${product.prepTimeMaxDays || 7} ${settings?.labelBusinessDays || ''}`]
+    ? [labelMadeToOrder, prepRange(product.prepTimeMinDays, product.prepTimeMaxDays) && `${prepRange(product.prepTimeMinDays, product.prepTimeMaxDays)} ${settings?.labelBusinessDays || ''}`.trim()]
     : isOutOfStock
       ? [labelSoldOut]
       : [labelReadyToShip, labelUnitsAvailable ? `${activeStock} ${labelUnitsAvailable}` : '']
@@ -122,10 +130,10 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
       <p className="mt-6 flex items-baseline gap-3 text-2xl font-light">
         {hasDiscount && (
           <span className="text-base text-[var(--color-text-muted)] line-through">
-            {currency} {(product.price || 0).toLocaleString()}
+            {currency} {(product.price || 0).toLocaleString('en-US')}
           </span>
         )}
-        <span key={activePrice} className="enter-fade">{currency} {activePrice.toLocaleString()}</span>
+        <span key={activePrice} className="enter-fade">{currency} {activePrice.toLocaleString('en-US')}</span>
       </p>
 
       {product.shortDescription && (
@@ -178,7 +186,7 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
               <Minus className="h-3.5 w-3.5" />
             </button>
             <span className="w-8 text-center text-sm">{quantity}</span>
-            <button type="button" className={stepper} aria-label={settings?.labelIncreaseQty} onClick={() => setQuantity((q) => q + 1)}>
+            <button type="button" className={stepper} aria-label={settings?.labelIncreaseQty} onClick={() => setQuantity((q) => Math.min(maxQuantity, q + 1))}>
               <Plus className="h-3.5 w-3.5" />
             </button>
           </div>

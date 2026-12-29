@@ -19,7 +19,8 @@ export function ProductGallery({ images = [], productTitle }: { images?: Gallery
       return typeof img === 'object' && img?.url ? { url: img.url, alt: img.alt || `${productTitle} ${i + 1}` } : null
     })
     .filter(Boolean) as Array<{ url: string; alt: string }>
-  const active = list[selected] || list[0]
+  const activeIndex = list[selected] ? selected : 0
+  const active = list[activeIndex]
 
   return (
     <div className="enter-up enter-d1 flex flex-col gap-3 md:flex-row">
@@ -47,15 +48,15 @@ export function ProductGallery({ images = [], productTitle }: { images?: Gallery
           // Every image sits in the stack, so they are already loaded and the change is a smooth crossfade
           list.map((img, i) => (
             <Image
-              key={img.url}
+              key={i}
               src={img.url}
               alt={img.alt}
               fill
               priority={i === 0}
               sizes="(max-width: 1024px) 100vw, 45vw"
-              aria-hidden={img.url !== active?.url}
+              aria-hidden={i !== activeIndex}
               className={`object-cover transition-[opacity,transform] duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-                img.url === active?.url ? 'scale-100 opacity-100' : 'pointer-events-none scale-[1.03] opacity-0'
+                i === activeIndex ? 'scale-100 opacity-100' : 'pointer-events-none scale-[1.03] opacity-0'
               }`}
             />
           ))

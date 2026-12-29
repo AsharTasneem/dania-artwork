@@ -7,6 +7,8 @@ import { Plus, Minus, ArrowRight } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
 import { useStoreSettings } from '@/providers/StoreSettingsProvider'
 import { Collapse } from '@/components/ui/Collapse'
+import { cartUnitPrice } from '@/lib/checkout/pricing'
+import { prepRange } from '@/lib/prep-time'
 
 export default function CartPage() {
   const { items, removeItem, updateQuantity, getSubtotal, getTotalCount, clearCart } = useCartStore()
@@ -51,7 +53,7 @@ export default function CartPage() {
           <div>
             <ul className="divide-y divide-[var(--color-border-subtle)] border-y border-[var(--color-border-subtle)]">
               {items.map((item, index) => {
-                const price = typeof item.salePrice === 'number' && item.salePrice > 0 ? item.salePrice : item.price
+                const price = cartUnitPrice(item)
                 return (
                   <li key={item.id} className="enter-up" style={{ '--enter-delay': `${Math.min(index, 6) * 70 + 80}ms` } as React.CSSProperties}>
                   <Collapse
@@ -68,15 +70,16 @@ export default function CartPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex justify-between gap-4">
                         {item.title && <h2 className="text-[0.9375rem] leading-snug">{item.title}</h2>}
-                        <span className="shrink-0 text-[0.9375rem]">{currency} {(price * item.quantity).toLocaleString()}</span>
+                        <span className="shrink-0 text-[0.9375rem]">{currency} {(price * item.quantity).toLocaleString('en-US')}</span>
                       </div>
                       <p className="mt-1 text-[0.8125rem] text-[var(--color-text-muted)]">
-                        {[item.variantTitle, `${currency} ${price.toLocaleString()}`].filter(Boolean).join(' · ')}
+                        {[item.variantTitle, `${currency} ${price.toLocaleString('en-US')}`].filter(Boolean).join(' · ')}
                       </p>
                       {item.customNotes && <p className="mt-1 text-[0.8125rem] italic text-[var(--color-text-muted)]">{item.customNotes}</p>}
                       {item.inventoryType === 'made_to_order' && settings?.labelStockMadeToOrder && (
                         <p className="mt-1 text-[0.8125rem] text-[var(--color-text-muted)]">
-                          {settings.labelStockMadeToOrder} ({item.prepTimeMinDays || 3}–{item.prepTimeMaxDays || 7} {settings?.labelDays})
+                          {settings.labelStockMadeToOrder}
+                          {prepRange(item.prepTimeMinDays, item.prepTimeMaxDays) && ` (${prepRange(item.prepTimeMinDays, item.prepTimeMaxDays)}${settings?.labelDays ? ` ${settings.labelDays}` : ''})`}
                         </p>
                       )}
                       <div className="mt-4 flex items-center gap-4">
@@ -118,7 +121,7 @@ export default function CartPage() {
               {settings?.labelItemsSubtotal && (
                 <div className="flex justify-between">
                   <span>{settings.labelItemsSubtotal}</span>
-                  <span>{currency} {subtotal.toLocaleString()}</span>
+                  <span>{currency} {subtotal.toLocaleString('en-US')}</span>
                 </div>
               )}
               {settings?.labelEstimatedShipping && settings?.labelCalculatedAtCheckout && (
@@ -130,7 +133,7 @@ export default function CartPage() {
             </div>
             <div className="mt-4 flex justify-between border-t border-[var(--color-border-strong)] pt-4 text-lg">
               {settings?.labelTotalEstimated && <span>{settings.labelTotalEstimated}</span>}
-              <span>{currency} {subtotal.toLocaleString()}</span>
+              <span>{currency} {subtotal.toLocaleString('en-US')}</span>
             </div>
             {settings?.labelProceedToCheckout && (
               <Link href="/checkout" className="btn-primary mt-6 w-full">

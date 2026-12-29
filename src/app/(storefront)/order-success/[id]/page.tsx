@@ -6,6 +6,7 @@ import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { CheckCircle2, Package, Clock, Phone, MapPin, CreditCard, ArrowRight } from 'lucide-react'
 import { asArray } from '@/lib/cms'
+import { parseLabelMap } from '@/lib/label-map'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,9 +16,14 @@ interface OrderSuccessPageProps {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  return {
-    title: 'Order Confirmed',
-  }
+  let title: string | undefined
+  try {
+    const payload = await getPayload({ config: configPromise })
+    const settings = await payload.findGlobal({ slug: 'store-settings', depth: 0 })
+    title = settings?.labelOrderSuccessBadge || settings?.labelOrderSuccessTitle || undefined
+  } catch {}
+  // The page shows a name, an address and a phone number to anyone with the link, so search engines must skip it
+  return { title, robots: { index: false, follow: false } }
 }
 
 export default async function OrderSuccessPage({ params }: OrderSuccessPageProps) {
@@ -49,8 +55,12 @@ export default async function OrderSuccessPage({ params }: OrderSuccessPageProps
 
   // Dynamic WhatsApp text
   const waPhone = (storeSettings?.whatsAppNumber || storeSettings?.supportPhone || '').replace(/[^0-9]/g, '')
-  const waTemplate = storeSettings?.whatsappOrderTemplate || 'Hello! I have placed Order {orderNumber}.'
-  const waOrderText = encodeURIComponent(waTemplate.replace('{orderNumber}', order.orderNumber))
+  const waTemplate = storeSettings?.whatsappOrderTemplate
+  const waOrderText = waTemplate ? encodeURIComponent(String(waTemplate).replace('{orderNumber}', order.orderNumber)) : ''
+  // Customer-facing words for the codes stored on the order, taken from Store Settings
+  const statusWords = parseLabelMap(storeSettings?.orderStatusLabels)
+  const paymentWords = parseLabelMap(storeSettings?.paymentMethodLabels)
+  const paymentStatusWords = parseLabelMap(storeSettings?.paymentStatusLabels)
 
   return (
     <div className="py-12 md:py-16 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -87,7 +97,7 @@ export default async function OrderSuccessPage({ params }: OrderSuccessPageProps
             {storeSettings?.bankTransferInstructions && (
               <p className="text-sm text-[var(--color-text-primary)] leading-relaxed font-sans">
                 {storeSettings.bankTransferInstructions}{' '}
-                <strong className="font-medium">{currency} {order.totalAmount?.toLocaleString()}</strong>
+                <strong className="font-medium">{currency} {order.totalAmount?.toLocaleString('en-US')}</strong>
               </p>
             )}
             <div className="bg-white p-4 rounded-lg text-sm font-mono space-y-1.5 text-[var(--color-text-primary)]">
@@ -101,7 +111,7 @@ export default async function OrderSuccessPage({ params }: OrderSuccessPageProps
               <p className="text-sm text-[var(--color-text-primary)] pt-1">
                 {storeSettings.bankTransferReceiptNotice}{' '}
                 <a
-                  href={`https://wa.me/${waPhone}?text=${waOrderText}`}
+                  href={`https://wa.me/${waPhone}${waOrderText ? `?text=${waOrderText}` : ''}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="underline font-medium text-[var(--color-text-primary)]"
@@ -123,7 +133,7 @@ export default async function OrderSuccessPage({ params }: OrderSuccessPageProps
                 </p>
               )}
               <p>
-                <strong>{currency} {order.totalAmount?.toLocaleString()}</strong> &bull; {storeSettings.codNotice}
+                <strong>{currency} {order.totalAmount?.toLocaleString('en-US')}</strong> &bull; {storeSettings.codNotice}
               </p>
             </div>
           </div>
@@ -164,37 +174,37 @@ export default async function OrderSuccessPage({ params }: OrderSuccessPageProps
               <div className="flex justify-between">
                 <span className="text-[var(--color-text-secondary)]">{storeSettings?.labelStatus}</span>
                 <span className="font-medium text-sm text-[var(--color-accent-tan)]">
-                  {order.status?.replace(/_/g, ' ')}
+                  {statusWords[order.status as string]}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[var(--color-text-secondary)]">{storeSettings?.labelPayment}</span>
                 <span className="font-medium text-sm text-[var(--color-text-primary)]">
-                  {order.paymentMethod?.replace(/_/g, ' ')} ({order.paymentStatus})
+                  {[paymentWords[order.paymentMethod as string], paymentStatusWords[order.paymentStatus as string] && `(${paymentStatusWords[order.paymentStatus as string]})`].filter(Boolean).join(' ')}
                 </span>
               </div>
               {storeSettings?.labelItemsSubtotal && (
                 <div className="flex justify-between text-[var(--color-text-secondary)]">
                   <span>{storeSettings.labelItemsSubtotal}</span>
-                  <span>{currency} {order.subtotal?.toLocaleString()}</span>
+                  <span>{currency} {order.subtotal?.toLocaleString('en-US')}</span>
                 </div>
               )}
               {storeSettings?.labelCourierShipping && (
                 <div className="flex justify-between text-[var(--color-text-secondary)]">
                   <span>{storeSettings.labelCourierShipping}</span>
-                  <span>{order.shippingFee === 0 ? storeSettings?.labelFreeShipping : `${currency} ${order.shippingFee?.toLocaleString()}`}</span>
+                  <span>{order.shippingFee === 0 ? storeSettings?.labelFreeShipping : `${currency} ${order.shippingFee?.toLocaleString('en-US')}`}</span>
                 </div>
               )}
               {(order.discountTotal ?? 0) > 0 && storeSettings?.labelDiscount && (
                 <div className="flex justify-between text-emerald-700 font-medium">
                   <span>{storeSettings.labelDiscount}</span>
-                  <span>- {currency} {order.discountTotal?.toLocaleString()}</span>
+                  <span>- {currency} {order.discountTotal?.toLocaleString('en-US')}</span>
                 </div>
               )}
               {storeSettings?.labelTotalPayable && (
                 <div className="border-t border-[var(--color-border-subtle)] pt-2 flex justify-between font-medium text-sm text-[var(--color-text-primary)]">
                   <span>{storeSettings.labelTotalPayable}</span>
-                  <span>{currency} {order.totalAmount?.toLocaleString()}</span>
+                  <span>{currency} {order.totalAmount?.toLocaleString('en-US')}</span>
                 </div>
               )}
             </div>
@@ -215,9 +225,10 @@ export default async function OrderSuccessPage({ params }: OrderSuccessPageProps
                 <div>
                   <p className="font-medium text-[var(--color-text-primary)] font-sans text-sm">
                     {item.productTitleSnapshot}
+                    {item.variantTitleSnapshot && <span className="font-normal text-[var(--color-text-secondary)]"> · {item.variantTitleSnapshot}</span>}
                   </p>
                   <p className="text-[var(--color-text-secondary)] text-sm mt-0.5">
-                    {item.quantity} &times; {currency} {item.unitPriceSnapshot?.toLocaleString()}
+                    {item.quantity} &times; {currency} {item.unitPriceSnapshot?.toLocaleString('en-US')}
                   </p>
                   {item.inventoryTypeSnapshot === 'made_to_order' && storeSettings?.labelStockMadeToOrder && (
                     <span className="inline-block mt-1 text-sm font-medium text-[var(--color-accent-tan)] ">
@@ -231,7 +242,7 @@ export default async function OrderSuccessPage({ params }: OrderSuccessPageProps
                   )}
                 </div>
                 <div className="font-medium text-[var(--color-text-primary)] text-sm">
-                  {currency} {((item.unitPriceSnapshot || 0) * (item.quantity || 1)).toLocaleString()}
+                  {currency} {((item.unitPriceSnapshot || 0) * (item.quantity || 1)).toLocaleString('en-US')}
                 </div>
               </div>
             ))}
@@ -242,7 +253,7 @@ export default async function OrderSuccessPage({ params }: OrderSuccessPageProps
         <div className="enter-up enter-d4 pt-6 flex flex-col sm:flex-row items-center justify-center gap-4">
           {waPhone && storeSettings?.labelWhatsAppSupport && (
             <a
-              href={`https://wa.me/${waPhone}?text=${waOrderText}`}
+              href={`https://wa.me/${waPhone}${waOrderText ? `?text=${waOrderText}` : ''}`}
               target="_blank"
               rel="noopener noreferrer"
               className="btn-primary w-full sm:w-auto"

@@ -29,7 +29,12 @@ export function AnnouncementBar({ data }: AnnouncementBarProps) {
   const settings = useStoreSettings()
 
   useEffect(() => {
-    setStatus(sessionStorage.getItem('dania_announcement_dismissed') ? 'gone' : 'open')
+    // Storage can be blocked (private mode, strict settings); then the bar simply shows every visit
+    let dismissed = false
+    try {
+      dismissed = Boolean(sessionStorage.getItem('dania_announcement_dismissed'))
+    } catch {}
+    setStatus(dismissed ? 'gone' : 'open')
   }, [])
 
   if (!data || !data.isActive || !data.messageText || status === 'pending' || status === 'gone') {
@@ -39,7 +44,9 @@ export function AnnouncementBar({ data }: AnnouncementBarProps) {
   const handleDismiss = (e: React.MouseEvent) => {
     e.preventDefault()
     setStatus('closing')
-    sessionStorage.setItem('dania_announcement_dismissed', 'true')
+    try {
+      sessionStorage.setItem('dania_announcement_dismissed', 'true')
+    } catch {}
   }
 
   const linkObj = data.cta || data

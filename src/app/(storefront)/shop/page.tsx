@@ -17,10 +17,8 @@ const getShopPage = async () => {
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getShopPage().catch(() => null)
   return {
-    title: page?.seo?.metaTitle || "All Creations | Dania's Paint Brush",
-    description:
-      page?.seo?.metaDescription ||
-      'Browse our complete catalog of handmade paintings, crochet bouquets, pipe cleaner crafts, and custom gifts.',
+    title: page?.seo?.metaTitle || page?.title || undefined,
+    description: page?.seo?.metaDescription || undefined,
   }
 }
 

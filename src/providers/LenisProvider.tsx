@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from 'react'
 import Lenis from 'lenis'
 import { usePathname } from 'next/navigation'
+import { SCROLL_LOCK_EVENT } from '@/lib/scroll-lock'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
@@ -52,8 +53,13 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
 
     lenis.on('scroll', ScrollTrigger.update)
 
+    // An open drawer or menu freezes the page behind it
+    const onLock = (event: Event) => ((event as CustomEvent).detail ? lenis.stop() : lenis.start())
+    window.addEventListener(SCROLL_LOCK_EVENT, onLock)
+
     // 4. Cleanup on Unmount
     return () => {
+      window.removeEventListener(SCROLL_LOCK_EVENT, onLock)
       window.removeEventListener('pointerdown', handlePointerDown, { capture: true })
       gsap.ticker.remove(update)
       lenis.destroy()
@@ -62,10 +68,21 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   // 5. Route Change Management: Reset scroll position to top and refresh ScrollTrigger
+  // Back and Forward keep the browser's own scroll position; only a fresh visit starts at the top
+  const viaHistory = useRef(false)
   useEffect(() => {
-    if (lenisRef.current) {
+    const mark = () => {
+      viaHistory.current = true
+    }
+    window.addEventListener('popstate', mark)
+    return () => window.removeEventListener('popstate', mark)
+  }, [])
+
+  useEffect(() => {
+    if (lenisRef.current && !viaHistory.current) {
       lenisRef.current.scrollTo(0, { immediate: true })
     }
+    viaHistory.current = false
     ScrollTrigger.refresh()
   }, [pathname])
 

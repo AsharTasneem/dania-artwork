@@ -7,7 +7,11 @@ import { X, Plus, Minus, ArrowRight } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
 import { useStoreSettings } from '@/providers/StoreSettingsProvider'
 import { Collapse } from '@/components/ui/Collapse'
+import { cartUnitPrice } from '@/lib/checkout/pricing'
 import { usePresence } from '@/lib/use-presence'
+import { lockScroll } from '@/lib/scroll-lock'
+import { useFocusTrap } from '@/lib/use-focus-trap'
+import { prepRange } from '@/lib/prep-time'
 
 export function CartDrawer() {
   const { items, isOpen, closeCart, removeItem, updateQuantity, getSubtotal, getTotalCount } = useCartStore()
@@ -26,17 +30,10 @@ export function CartDrawer() {
   if (isOpen && seen.current === null) seen.current = new Set(items.map((i) => i.id))
   if (!isOpen && !mounted) seen.current = null
 
-  // Prevent body scroll when drawer is open
-  useEffect(() => {
-    if (!isOpen) return
-    document.body.style.overflow = 'hidden'
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeCart()
-    window.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = ''
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [isOpen, closeCart])
+  // The page behind stays put while the drawer is open; focus stays inside it and returns to the cart button after
+  const dialogRef = useRef<HTMLDivElement>(null)
+  useEffect(() => (isOpen ? lockScroll() : undefined), [isOpen])
+  useFocusTrap(isOpen, dialogRef, closeCart)
 
   if (!mounted) return null
 
@@ -48,7 +45,9 @@ export function CartDrawer() {
 
   return (
     <div
-      className={`fixed inset-0 z-50 ${closing ? 'pointer-events-none' : ''}`}
+      ref={dialogRef}
+      tabIndex={-1}
+      className={`fixed inset-0 z-50 outline-none ${closing ? 'pointer-events-none' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label={settings?.labelCartHeading}
@@ -81,7 +80,7 @@ export function CartDrawer() {
           <div className="mx-7 rounded-[10px] bg-[var(--color-surface-subtle)] p-4 text-[0.8125rem]">
             <p>
               {remaining > 0
-                ? String(settings?.messageFreeShippingAway || '').replace('{amount}', `${currency} ${remaining.toLocaleString()}`)
+                ? String(settings?.messageFreeShippingAway || '').replace('{amount}', `${currency} ${remaining.toLocaleString('en-US')}`)
                 : settings?.messageFreeShippingDone}
             </p>
             <div className="mt-3 h-0.5 bg-[var(--color-border-subtle)]">
@@ -105,7 +104,7 @@ export function CartDrawer() {
             </div>
           ) : (
             items.map((item) => {
-              const price = typeof item.salePrice === 'number' && item.salePrice > 0 ? item.salePrice : item.price
+              const price = cartUnitPrice(item)
               return (
                 <Collapse
                   key={item.id}
@@ -123,15 +122,16 @@ export function CartDrawer() {
                   <div className="min-w-0 flex-1">
                     <div className="flex justify-between gap-3 text-sm">
                       {item.title && <h3 className="leading-snug">{item.title}</h3>}
-                      <span className="shrink-0">{currency} {(price * item.quantity).toLocaleString()}</span>
+                      <span className="shrink-0">{currency} {(price * item.quantity).toLocaleString('en-US')}</span>
                     </div>
                     <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-                      {[item.variantTitle, `${currency} ${price.toLocaleString()}`].filter(Boolean).join(' · ')}
+                      {[item.variantTitle, `${currency} ${price.toLocaleString('en-US')}`].filter(Boolean).join(' · ')}
                     </p>
                     {item.customNotes && <p className="mt-1 text-xs italic text-[var(--color-text-muted)]">{item.customNotes}</p>}
                     {item.inventoryType === 'made_to_order' && settings?.labelStockMadeToOrder && (
                       <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-                        {settings.labelStockMadeToOrder} ({item.prepTimeMinDays || 3}–{item.prepTimeMaxDays || 7} {settings?.labelDays})
+                        {settings.labelStockMadeToOrder}
+                        {prepRange(item.prepTimeMinDays, item.prepTimeMaxDays) && ` (${prepRange(item.prepTimeMinDays, item.prepTimeMaxDays)}${settings?.labelDays ? ` ${settings.labelDays}` : ''})`}
                       </p>
                     )}
                     <div className="mt-3 flex items-center gap-4">
@@ -165,7 +165,7 @@ export function CartDrawer() {
             )}
             <div className="flex justify-between text-[0.9375rem]">
               {settings?.labelCartSubtotal && <span>{settings.labelCartSubtotal}</span>}
-              <span>{currency} {subtotal.toLocaleString()}</span>
+              <span>{currency} {subtotal.toLocaleString('en-US')}</span>
             </div>
             {settings?.labelCartNote && <p className="mt-2 text-xs text-[var(--color-text-muted)]">{settings.labelCartNote}</p>}
             {settings?.labelCartCheckout && (

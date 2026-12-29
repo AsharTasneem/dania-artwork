@@ -23,7 +23,12 @@ export function CatalogSidebar({ productTypes = [], categories = [], activeCateg
   const router = useRouter()
   const params = useSearchParams()
   const inputRef = useRef<HTMLInputElement>(null)
-  const [query, setQuery] = useState(params.get('search') || '')
+  const urlSearch = params.get('search') || ''
+  const [query, setQuery] = useState(urlSearch)
+  // Back, forward and "Clear filters" change the address without touching the box; keep them in step
+  useEffect(() => {
+    setQuery(urlSearch)
+  }, [urlSearch])
 
   const onSale = params.get('sale') === '1'
   const category = activeCategorySlug || ''
@@ -62,7 +67,11 @@ export function CatalogSidebar({ productTypes = [], categories = [], activeCateg
 
   // Desktop only (lg:): the search box and every dropdown share one height, font size and side padding
   const field = '!py-3 !pl-3 !pr-2.5 text-sm lg:h-[46px] lg:min-w-[10.5rem] lg:!py-0 lg:!pl-3.5 lg:!pr-3'
-  const prices = String(labels?.priceOptions || '').split('\n').map((p) => p.trim()).filter(Boolean)
+  // Price limits: whole numbers only, and each needs its CMS words so a missing label never prints "undefined"
+  const prices = String(labels?.priceOptions || '')
+    .split('\n')
+    .map((p) => p.trim())
+    .filter((p) => /^\d+(\.\d+)?$/.test(p) && Number(p) > 0)
 
   // One menu for "All / each product type / Sale", since those are mutually exclusive
   const kind = onSale ? 'sale' : type ? `type:${type}` : ''
@@ -111,7 +120,10 @@ export function CatalogSidebar({ productTypes = [], categories = [], activeCateg
           className={field}
           options={[
             { value: '', label: labels?.labelAnyPrice },
-            ...prices.map((p) => ({ value: p, label: `${labels?.labelUpTo} ${labels?.currencySymbol} ${Number(p).toLocaleString()}` })),
+            ...prices.map((p) => ({
+              value: p,
+              label: [labels?.labelUpTo, labels?.currencySymbol, Number(p).toLocaleString('en-US')].filter(Boolean).join(' '),
+            })),
           ]}
         />
         <Select

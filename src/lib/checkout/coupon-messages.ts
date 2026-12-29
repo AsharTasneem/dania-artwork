@@ -12,7 +12,7 @@ export function couponFailureMessage(labels: any, reason: CouponFailure, minOrde
     case 'minimum':
       return String(labels?.messageCouponMinimum || '').replace(
         '{amount}',
-        `${labels?.currencySymbol ?? ''} ${(minOrderValue || 0).toLocaleString()}`,
+        `${labels?.currencySymbol ?? ''} ${(minOrderValue || 0).toLocaleString('en-US')}`,
       )
     default:
       return labels?.messageCouponNotFound

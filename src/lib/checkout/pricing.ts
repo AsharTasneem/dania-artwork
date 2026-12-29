@@ -78,3 +78,9 @@ export function evaluateCoupon(coupon: CouponLike | null | undefined, subtotal: 
 export function isPaymentEnabled(method: string): boolean {
   return (ENABLED_PAYMENT_METHODS as readonly string[]).includes(method)
 }
+
+/** What one unit in the bag costs: the sale price when it is lower than the regular one (the same rule the server applies). */
+export function cartUnitPrice(item: { price: number; salePrice?: number | null }): number {
+  const sale = Number(item.salePrice) || 0
+  return sale > 0 && sale < item.price ? sale : item.price
+}

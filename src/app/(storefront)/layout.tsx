@@ -6,6 +6,7 @@ import configPromise from '@payload-config'
 import '@/styles/globals.css'
 import { LenisProvider } from '@/providers/LenisProvider'
 import { StoreSettingsProvider } from '@/providers/StoreSettingsProvider'
+import { publicStoreSettings } from '@/lib/store-settings'
 import { AnnouncementBar } from '@/components/layout/AnnouncementBar'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
@@ -38,19 +39,18 @@ export const dynamic = 'force-dynamic'
 export async function generateMetadata(): Promise<Metadata> {
   try {
     const payload = await getPayload({ config: configPromise })
-    const seoSettings = await payload.findGlobal({
-      slug: 'seo-settings',
-    })
-
+    const [seoSettings, store] = await Promise.all([
+      payload.findGlobal({ slug: 'seo-settings' }),
+      payload.findGlobal({ slug: 'store-settings', depth: 0 }),
+    ])
+    const name = store?.storeName
+    // Every page supplies its own title; the store name from Store Settings is added after it
     return {
-      title: seoSettings?.defaultMetaTitle || 'Dania Artwork & Handmade Crafts',
-      description: seoSettings?.defaultMetaDescription || 'Bespoke paintings, crochet creations, and artisanal gifts.',
+      title: { default: seoSettings?.defaultMetaTitle || name || '', template: name ? `%s | ${name}` : '%s' },
+      description: seoSettings?.defaultMetaDescription || undefined,
     }
   } catch {
-    return {
-      title: 'Dania Artwork & Handmade Crafts',
-      description: 'Bespoke paintings, crochet creations, and artisanal gifts.',
-    }
+    return {}
   }
 }
 
@@ -74,15 +74,17 @@ export default async function StorefrontLayout({
       payload.findGlobal({ slug: 'announcement-bar', depth: 1 }).catch(() => null),
       payload.findGlobal({ slug: 'footer', depth: 2 }).catch(() => null),
       payload.findGlobal({ slug: 'store-settings', depth: 1 }).catch(() => null),
-      payload.find({ collection: 'shipping-methods', where: { isActive: { equals: true } }, limit: 1 }).catch(() => null),
+      // The free-shipping banner is about standard delivery, not whichever method happens to be first
+      payload.find({ collection: 'shipping-methods', where: { and: [{ isActive: { equals: true } }, { speed: { equals: 'standard' } }] }, limit: 1 }).catch(() => null),
     ])
 
     headerData = headerRes
     navigationData = navRes
     announcementData = announceRes
     footerData = footerRes
+    // Only public fields go to the browser; bank details stay on the server
     storeSettings = settingsRes
-      ? { ...settingsRes, freeShippingThreshold: shippingRes?.docs?.[0]?.freeShippingThreshold ?? null }
+      ? { ...publicStoreSettings(settingsRes), freeShippingThreshold: shippingRes?.docs?.[0]?.freeShippingThreshold ?? null }
       : null
   } catch (error) {
     console.warn('Storefront layout using default global state:', error)
@@ -100,7 +102,7 @@ export default async function StorefrontLayout({
             <Header headerData={headerData} navigationData={navigationData} />
 
             {/* Main Content Area */}
-            <main className="min-h-[70vh]">
+            <main id="main-content" tabIndex={-1} className="min-h-[70vh] outline-none">
               {children}
             </main>
 

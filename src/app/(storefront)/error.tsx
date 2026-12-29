@@ -17,6 +17,9 @@ export default function StorefrontError({
     console.error('Storefront Route Error:', error)
   }, [error])
 
+  // A missing script file (after a rebuild or deploy) cannot be fetched by re-rendering; a reload can
+  const isChunkError = error?.name === 'ChunkLoadError' || /Loading chunk .* failed|Failed to fetch dynamically imported module/i.test(error?.message || '')
+
   return (
     <div className="min-h-[60vh] flex items-center justify-center p-6 bg-[var(--color-canvas-bg)]">
       <div className="max-w-md w-full bg-[var(--color-surface-card)] rounded-lg border border-[var(--color-border-subtle)] p-8 text-center">
@@ -35,7 +38,7 @@ export default function StorefrontError({
         )}
         {/* Always keep a way to retry, even if the label is missing: fall back to an icon */}
         <button
-          onClick={() => reset()}
+          onClick={() => (isChunkError ? window.location.reload() : reset())}
           aria-label={settings?.labelTryAgain || undefined}
           className="btn-primary"
         >
