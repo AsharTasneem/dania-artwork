@@ -13,7 +13,11 @@ export async function FeaturedProducts({ data }: { data: any }) {
     const payload = await getPayload({ config: configPromise })
     const where: any = { status: { equals: 'published' } }
     if (data?.source === 'manual') where.id = { in: asArray(data.products).map(idOf).filter(Boolean) }
-    if (data?.source === 'featured') where.isFeatured = { equals: true }
+    if (data?.source === 'tag') {
+      const tagId = idOf(data.tag)
+      if (!tagId) return null
+      where.tags = { contains: tagId }
+    }
     if (data?.source === 'category' && data.category) where.categories = { contains: idOf(data.category) }
     const limit = Number(data?.limit) > 0 ? Number(data.limit) : 8
     const res = await payload.find({ collection: 'products', where, limit, depth: 1, sort: '-createdAt' })

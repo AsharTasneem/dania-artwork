@@ -19,7 +19,8 @@ export interface ProductCardData {
       alt?: string | null
     } | string | null
   }> | null
-  isNewArrival?: boolean | null
+  /** Name of the product's first tag, shown as a badge */
+  badgeTag?: string | null
   inventoryType?: 'ready_to_ship' | 'made_to_order' | null
   prepTimeMinDays?: number | null
   prepTimeMaxDays?: number | null
@@ -48,9 +49,7 @@ export function ProductCard({ product, currencySymbol }: ProductCardProps) {
     ? settings?.labelSoldOut
     : hasDiscount
       ? settings?.labelBadgeSale
-      : product.isNewArrival
-        ? settings?.labelBadgeNew
-        : null
+      : product.badgeTag || null
 
   const handleQuickAdd = () =>
     addItem({

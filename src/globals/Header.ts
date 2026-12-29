@@ -48,13 +48,5 @@ export const Header: GlobalConfig = {
       defaultValue: true,
       admin: { description: 'Show the header see-through over the homepage hero.' },
     },
-    {
-      name: 'showAnnouncement',
-      type: 'checkbox',
-      defaultValue: true,
-      admin: {
-        description: 'Toggle display of the top announcement bar.',
-      },
-    },
   ],
 }

@@ -46,12 +46,5 @@ export const Media: CollectionConfig = {
         description: 'Descriptive alternative text for screen readers and search engines.',
       },
     },
-    {
-      name: 'caption',
-      type: 'text',
-      admin: {
-        description: 'Optional editorial caption displayed beneath the image.',
-      },
-    },
   ],
 }

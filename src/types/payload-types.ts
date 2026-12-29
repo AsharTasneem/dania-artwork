@@ -71,10 +71,7 @@ export interface Config {
     users: User;
     media: Media;
     'product-types': ProductType;
-    'attribute-groups': AttributeGroup;
-    'product-attributes': ProductAttribute;
     categories: Category;
-    'product-variants': ProductVariant;
     tags: Tag;
     products: Product;
     customers: Customer;
@@ -95,10 +92,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'product-types': ProductTypesSelect<false> | ProductTypesSelect<true>;
-    'attribute-groups': AttributeGroupsSelect<false> | AttributeGroupsSelect<true>;
-    'product-attributes': ProductAttributesSelect<false> | ProductAttributesSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
-    'product-variants': ProductVariantsSelect<false> | ProductVariantsSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
@@ -220,10 +214,6 @@ export interface Media {
    * Descriptive alternative text for screen readers and search engines.
    */
   alt?: string | null;
-  /**
-   * Optional editorial caption displayed beneath the image.
-   */
-  caption?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -281,26 +271,6 @@ export interface ProductType {
    */
   description?: string | null;
   /**
-   * Optional visual representation for navigation mega-menus and category grids.
-   */
-  featuredImage?: (number | null) | Media;
-  /**
-   * Header hero banner for the craft type landing page.
-   */
-  bannerImage?: (number | null) | Media;
-  /**
-   * Which attribute groups apply to this craft type (e.g. Framing Specs for Paintings).
-   */
-  attributeGroups?: (number | AttributeGroup)[] | null;
-  /**
-   * Recommended categories for products created under this craft type.
-   */
-  associatedCategories?: (number | Category)[] | null;
-  /**
-   * Sorting priority in navigation bars and filter dropdowns.
-   */
-  displayOrder?: number | null;
-  /**
    * Toggle to publish or temporarily hide this craft type across the storefront.
    */
   isActive?: boolean | null;
@@ -308,31 +278,6 @@ export interface ProductType {
     metaTitle?: string | null;
     metaDescription?: string | null;
   };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "attribute-groups".
- */
-export interface AttributeGroup {
-  id: number;
-  /**
-   * e.g. Canvas & Framing Specifications, Yarn & Material Details
-   */
-  name: string;
-  /**
-   * Auto-generated from name if left empty (like WordPress).
-   */
-  slug?: string | null;
-  /**
-   * Internal explanation of this attribute grouping.
-   */
-  description?: string | null;
-  /**
-   * Order of display on the Product Details page.
-   */
-  displayOrder?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -351,10 +296,6 @@ export interface Category {
    */
   slug?: string | null;
   /**
-   * Optional parent category to build hierarchical nested trees.
-   */
-  parent?: (number | null) | Category;
-  /**
    * Category overview copy for the category catalog page.
    */
   description?: string | null;
@@ -366,10 +307,6 @@ export interface Category {
    * Wide banner for the category header.
    */
   coverImage?: (number | null) | Media;
-  /**
-   * Sort order in menus and listing grids.
-   */
-  displayOrder?: number | null;
   /**
    * Toggle visibility without deleting category records.
    */
@@ -383,102 +320,12 @@ export interface Category {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "product-attributes".
- */
-export interface ProductAttribute {
-  id: number;
-  /**
-   * Attribute label, e.g. "Painting Medium", "Yarn Composition", "Stem Count"
-   */
-  name: string;
-  /**
-   * Auto-generated from name if left empty (like WordPress).
-   */
-  slug?: string | null;
-  /**
-   * The grouping section this specification belongs to.
-   */
-  group: number | AttributeGroup;
-  type: 'text' | 'number' | 'select' | 'multi_select' | 'boolean';
-  /**
-   * Optional unit of measurement (e.g. cm, grams, stems, hours).
-   */
-  unit?: string | null;
-  /**
-   * Available choices when type is select or multi_select.
-   */
-  options?:
-    | {
-        label: string;
-        value: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Enforce that this field must be filled when authoring products of this type.
-   */
-  isRequired?: boolean | null;
-  /**
-   * Display in the specifications table on the product details page.
-   */
-  showOnProductPage?: boolean | null;
-  /**
-   * Enable as a filter facet on the /shop catalog sidebar.
-   */
-  isFilterable?: boolean | null;
-  /**
-   * Sort order inside the specifications table.
-   */
-  displayOrder?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "product-variants".
- */
-export interface ProductVariant {
-  id: number;
-  /**
-   * Variant descriptor (e.g. "Lavender / Large Canvas", "Pastel Pink / Small Bouquet").
-   */
-  title: string;
-  sku?: string | null;
-  /**
-   * Optional price override if this variant has a different price than the parent product.
-   */
-  priceOverride?: number | null;
-  /**
-   * Physical stock count for this specific variation.
-   */
-  stockQuantity?: number | null;
-  /**
-   * Array of option key-value pairs e.g. [{"attribute": "color", "value": "Lavender"}].
-   */
-  options?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * Image displayed when customer selects this variant.
-   */
-  image?: (number | null) | Media;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "tags".
  */
 export interface Tag {
   id: number;
   /**
-   * Tag keyword (e.g. Pastel, Floral, Gift for Mom, Miniature).
+   * Label shown on product cards (e.g. Featured, New Arrival, Trending, Best Seller).
    */
   name: string;
   /**
@@ -503,7 +350,7 @@ export interface Product {
    */
   slug?: string | null;
   /**
-   * Optional unique inventory code (e.g. ART-PNT-001). Leave blank if not using SKUs.
+   * Inventory code for staff (not shown to customers). Filled in automatically (DPB-023, DPB-024...) when left empty on a new product.
    */
   sku?: string | null;
   status: 'draft' | 'published' | 'archived';
@@ -516,7 +363,7 @@ export interface Product {
    */
   categories?: (number | Category)[] | null;
   /**
-   * Keywords for search discovery.
+   * Labels like Featured, New Arrival, Trending or Best Seller. The first tag shows as a badge on the product card, and homepage sections and the shop can list products by tag.
    */
   tags?: (number | Tag)[] | null;
   /**
@@ -527,10 +374,6 @@ export interface Product {
    * Discounted promotional price. Must be lower than regular price.
    */
   salePrice?: number | null;
-  /**
-   * Internal craft materials cost for studio accounting (hidden from public).
-   */
-  costPrice?: number | null;
   inventoryType: 'ready_to_ship' | 'made_to_order';
   /**
    * Number of units physically available for immediate dispatch.
@@ -552,10 +395,6 @@ export interface Product {
    * Prompt placeholder displayed to the customer on the product page.
    */
   customNotesPrompt?: string | null;
-  /**
-   * Allow customer to upload a reference photograph during custom order.
-   */
-  allowRefUpload?: boolean | null;
   /**
    * Maximum permitted characters for custom inscription notes.
    */
@@ -603,38 +442,6 @@ export interface Product {
     };
     [k: string]: unknown;
   } | null;
-  /**
-   * Structured JSONB array of craft specifications matching the assigned Product Type.
-   */
-  dynamicAttributes?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * Enable if this item has multiple options (e.g. Colors, Sizes, Frames).
-   */
-  hasVariants?: boolean | null;
-  /**
-   * Assigned variations for this item.
-   */
-  variants?: (number | ProductVariant)[] | null;
-  /**
-   * Highlight this item in featured showcases on the homepage.
-   */
-  isFeatured?: boolean | null;
-  /**
-   * Displays the "New" badge on product cards.
-   */
-  isNewArrival?: boolean | null;
-  /**
-   * Total verified units sold (used for automated Best Sellers collection).
-   */
-  totalSales?: number | null;
   seo?: {
     metaTitle?: string | null;
     metaDescription?: string | null;
@@ -658,11 +465,9 @@ export interface Customer {
         province: string;
         postalCode: string;
         country: string;
-        isDefault?: boolean | null;
         id?: string | null;
       }[]
     | null;
-  wishlist?: (number | Product)[] | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -697,6 +502,10 @@ export interface Order {
    * Random key in the confirmation page link. Whoever has the link can view this order.
    */
   accessToken?: string | null;
+  /**
+   * The payment id from the online gateway (Safepay tracker). Use it to find the payment in their dashboard.
+   */
+  paymentReference?: string | null;
   /**
    * Linked customer account if logged in.
    */
@@ -765,11 +574,6 @@ export interface Order {
    */
   items: {
     product?: (number | null) | Product;
-    /**
-     * Option the customer picked, if the product has variants.
-     */
-    variant?: (number | null) | ProductVariant;
-    variantTitleSnapshot?: string | null;
     productTitleSnapshot: string;
     unitPriceSnapshot: number;
     quantity: number;
@@ -778,12 +582,6 @@ export interface Order {
      * Personal inscription or custom instructions.
      */
     customNotes?: string | null;
-    referenceImages?:
-      | {
-          image?: (number | null) | Media;
-          id?: string | null;
-        }[]
-      | null;
     id?: string | null;
   }[];
   updatedAt: string;
@@ -826,11 +624,8 @@ export interface Discount {
 export interface Review {
   id: number;
   product: number | Product;
-  customerName: string;
   rating: number;
   title: string;
-  comment: string;
-  isVerifiedPurchase?: boolean | null;
   status?: ('pending' | 'approved' | 'rejected') | null;
   updatedAt: string;
   createdAt: string;
@@ -857,10 +652,6 @@ export interface ShippingMethod {
    * Order subtotal required for free shipping (leave blank if not offered).
    */
   freeShippingThreshold?: number | null;
-  /**
-   * Delivery timeframe communicated to customers.
-   */
-  estimatedDays?: string | null;
   isActive?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -1038,7 +829,8 @@ export interface Page {
         | {
             title?: string | null;
             description?: string | null;
-            source?: ('latest' | 'featured' | 'manual' | 'category') | null;
+            source?: ('latest' | 'tag' | 'manual' | 'category') | null;
+            tag?: (number | null) | Tag;
             products?: (number | Product)[] | null;
             category?: (number | null) | Category;
             limit?: number | null;
@@ -1472,7 +1264,8 @@ export interface Page {
              * Optional artisanal tagline above or below title.
              */
             subtitle?: string | null;
-            queryMode?: ('featured' | 'new_arrivals' | 'by_category' | 'manual') | null;
+            queryMode?: ('tag' | 'latest' | 'by_category' | 'manual') | null;
+            selectedTag?: (number | null) | Tag;
             selectedCategory?: (number | null) | Category;
             manualProducts?: (number | Product)[] | null;
             /**
@@ -1801,20 +1594,8 @@ export interface PayloadLockedDocument {
         value: number | ProductType;
       } | null)
     | ({
-        relationTo: 'attribute-groups';
-        value: number | AttributeGroup;
-      } | null)
-    | ({
-        relationTo: 'product-attributes';
-        value: number | ProductAttribute;
-      } | null)
-    | ({
         relationTo: 'categories';
         value: number | Category;
-      } | null)
-    | ({
-        relationTo: 'product-variants';
-        value: number | ProductVariant;
       } | null)
     | ({
         relationTo: 'tags';
@@ -1939,7 +1720,6 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
-  caption?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1994,11 +1774,6 @@ export interface ProductTypesSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   description?: T;
-  featuredImage?: T;
-  bannerImage?: T;
-  attributeGroups?: T;
-  associatedCategories?: T;
-  displayOrder?: T;
   isActive?: T;
   seo?:
     | T
@@ -2011,52 +1786,14 @@ export interface ProductTypesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "attribute-groups_select".
- */
-export interface AttributeGroupsSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  description?: T;
-  displayOrder?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "product-attributes_select".
- */
-export interface ProductAttributesSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  group?: T;
-  type?: T;
-  unit?: T;
-  options?:
-    | T
-    | {
-        label?: T;
-        value?: T;
-        id?: T;
-      };
-  isRequired?: T;
-  showOnProductPage?: T;
-  isFilterable?: T;
-  displayOrder?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories_select".
  */
 export interface CategoriesSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
-  parent?: T;
   description?: T;
   thumbnail?: T;
   coverImage?: T;
-  displayOrder?: T;
   isVisible?: T;
   seo?:
     | T
@@ -2064,20 +1801,6 @@ export interface CategoriesSelect<T extends boolean = true> {
         metaTitle?: T;
         metaDescription?: T;
       };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "product-variants_select".
- */
-export interface ProductVariantsSelect<T extends boolean = true> {
-  title?: T;
-  sku?: T;
-  priceOverride?: T;
-  stockQuantity?: T;
-  options?: T;
-  image?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2105,14 +1828,12 @@ export interface ProductsSelect<T extends boolean = true> {
   tags?: T;
   price?: T;
   salePrice?: T;
-  costPrice?: T;
   inventoryType?: T;
   stockQuantity?: T;
   prepTimeMinDays?: T;
   prepTimeMaxDays?: T;
   allowCustomNotes?: T;
   customNotesPrompt?: T;
-  allowRefUpload?: T;
   maxCustomChars?: T;
   images?:
     | T
@@ -2125,12 +1846,6 @@ export interface ProductsSelect<T extends boolean = true> {
   care?: T;
   shortDescription?: T;
   description?: T;
-  dynamicAttributes?: T;
-  hasVariants?: T;
-  variants?: T;
-  isFeatured?: T;
-  isNewArrival?: T;
-  totalSales?: T;
   seo?:
     | T
     | {
@@ -2156,10 +1871,8 @@ export interface CustomersSelect<T extends boolean = true> {
         province?: T;
         postalCode?: T;
         country?: T;
-        isDefault?: T;
         id?: T;
       };
-  wishlist?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -2185,6 +1898,7 @@ export interface CustomersSelect<T extends boolean = true> {
 export interface OrdersSelect<T extends boolean = true> {
   orderNumber?: T;
   accessToken?: T;
+  paymentReference?: T;
   customer?: T;
   guestInfo?:
     | T
@@ -2221,19 +1935,11 @@ export interface OrdersSelect<T extends boolean = true> {
     | T
     | {
         product?: T;
-        variant?: T;
-        variantTitleSnapshot?: T;
         productTitleSnapshot?: T;
         unitPriceSnapshot?: T;
         quantity?: T;
         inventoryTypeSnapshot?: T;
         customNotes?: T;
-        referenceImages?:
-          | T
-          | {
-              image?: T;
-              id?: T;
-            };
         id?: T;
       };
   updatedAt?: T;
@@ -2262,11 +1968,8 @@ export interface DiscountsSelect<T extends boolean = true> {
  */
 export interface ReviewsSelect<T extends boolean = true> {
   product?: T;
-  customerName?: T;
   rating?: T;
   title?: T;
-  comment?: T;
-  isVerifiedPurchase?: T;
   status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2280,7 +1983,6 @@ export interface ShippingMethodsSelect<T extends boolean = true> {
   speed?: T;
   baseFee?: T;
   freeShippingThreshold?: T;
-  estimatedDays?: T;
   isActive?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2355,6 +2057,7 @@ export interface PagesSelect<T extends boolean = true> {
               title?: T;
               description?: T;
               source?: T;
+              tag?: T;
               products?: T;
               category?: T;
               limit?: T;
@@ -2540,6 +2243,7 @@ export interface PagesSelect<T extends boolean = true> {
               title?: T;
               subtitle?: T;
               queryMode?: T;
+              selectedTag?: T;
               selectedCategory?: T;
               manualProducts?: T;
               limit?: T;
@@ -2962,7 +2666,8 @@ export interface HomepageLayout {
          * Optional artisanal tagline above or below title.
          */
         subtitle?: string | null;
-        queryMode?: ('featured' | 'new_arrivals' | 'by_category' | 'manual') | null;
+        queryMode?: ('tag' | 'latest' | 'by_category' | 'manual') | null;
+        selectedTag?: (number | null) | Tag;
         selectedCategory?: (number | null) | Category;
         manualProducts?: (number | Product)[] | null;
         /**
@@ -3174,10 +2879,6 @@ export interface Header {
    * Show the header see-through over the homepage hero.
    */
   overlayOnHome?: boolean | null;
-  /**
-   * Toggle display of the top announcement bar.
-   */
-  showAnnouncement?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -3284,7 +2985,6 @@ export interface Footer {
   columnFour?: {
     columnTitle?: string | null;
     instagramUrl?: string | null;
-    pinterestUrl?: string | null;
     facebookUrl?: string | null;
     youtubeUrl?: string | null;
     socialDescription?: string | null;
@@ -3498,10 +3198,6 @@ export interface StoreSetting {
   currencySymbol: string;
   supportEmail: string;
   supportPhone?: string | null;
-  /**
-   * Enable floating WhatsApp support widget on storefront.
-   */
-  enableWhatsAppSupport?: boolean | null;
   whatsAppNumber?: string | null;
   /**
    * Template for customer WhatsApp confirmation link ({orderNumber} will be replaced automatically).
@@ -3514,19 +3210,11 @@ export interface StoreSetting {
   bankTransferInstructions?: string | null;
   bankTransferReceiptNotice?: string | null;
   codNotice?: string | null;
-  labelProductStoryHeading?: string | null;
-  labelArtisanalSpecsHeading?: string | null;
-  labelTrustHandmade?: string | null;
-  labelTrustDelivery?: string | null;
-  labelTrustGuarantee?: string | null;
-  labelTrustInquiries?: string | null;
   labelAddToCart?: string | null;
   labelSelectOption?: string | null;
   labelSoldOut?: string | null;
   labelCustomNotesPrompt?: string | null;
   placeholderCustomNotes?: string | null;
-  labelBadgeNew?: string | null;
-  labelBadgeFeatured?: string | null;
   labelBadgeSale?: string | null;
   labelStockReadyToShip?: string | null;
   labelStockMadeToOrder?: string | null;
@@ -3569,7 +3257,6 @@ export interface StoreSetting {
   labelClearEntireCart?: string | null;
   labelContinueBrowsing?: string | null;
   labelExploreProducts?: string | null;
-  labelViewFullCart?: string | null;
   labelAuthenticBadge?: string | null;
   labelCartMadeToOrderNotice?: string | null;
   labelCodTitle?: string | null;
@@ -3578,8 +3265,6 @@ export interface StoreSetting {
   labelBankTransferDescription?: string | null;
   labelSafepayTitle?: string | null;
   labelSafepayDescription?: string | null;
-  labelStripeTitle?: string | null;
-  labelStripeDescription?: string | null;
   labelStandardShippingTitle?: string | null;
   labelStandardShippingSubtitle?: string | null;
   labelExpressShippingTitle?: string | null;
@@ -3599,25 +3284,16 @@ export interface StoreSetting {
   labelNotFoundDescription?: string | null;
   labelNotFoundHomeButton?: string | null;
   labelNotFoundShopButton?: string | null;
-  labelCatalogDisciplines?: string | null;
   labelCatalogCategories?: string | null;
-  labelCatalogAllCreations?: string | null;
   labelCatalogNoProducts?: string | null;
   labelCatalogClearFilters?: string | null;
   labelCatalogNoCreationsDescription?: string | null;
   labelSearchPlaceholder?: string | null;
-  labelSearchResultsCount?: string | null;
-  labelSearchViewAll?: string | null;
-  labelCartButton?: string | null;
   labelBreadcrumbHome?: string | null;
   labelBreadcrumbShop?: string | null;
   labelCartSubtotal?: string | null;
   labelCartCheckout?: string | null;
-  labelSearching?: string | null;
-  labelSearchResultsTitle?: string | null;
-  labelSearchNoResults?: string | null;
   labelSearchOpen?: string | null;
-  labelSearchClear?: string | null;
   labelMenuToggle?: string | null;
   labelCartOpen?: string | null;
   labelCartClose?: string | null;
@@ -3628,8 +3304,6 @@ export interface StoreSetting {
   labelImagePlaceholder?: string | null;
   labelBusinessDays?: string | null;
   labelDays?: string | null;
-  labelSku?: string | null;
-  labelBadgeNewArrival?: string | null;
   labelBank?: string | null;
   labelAccountTitle?: string | null;
   labelAccountNumber?: string | null;
@@ -3661,7 +3335,10 @@ export interface StoreSetting {
   messageCheckoutTooMany?: string | null;
   messageCheckoutShippingUnavailable?: string | null;
   labelViewBag?: string | null;
-  messageCheckoutChooseOption?: string | null;
+  labelPayNow?: string | null;
+  messagePaymentPending?: string | null;
+  messagePaymentCancelled?: string | null;
+  messagePaymentUnavailable?: string | null;
   labelMainNavigation?: string | null;
   labelSkipToContent?: string | null;
   labelBreadcrumb?: string | null;
@@ -3697,11 +3374,9 @@ export interface StoreSetting {
   labelMostLoved?: string | null;
   labelAll?: string | null;
   labelAllCategories?: string | null;
+  labelAllTags?: string | null;
   labelAnyPrice?: string | null;
   labelUpTo?: string | null;
-  labelSortFeatured?: string | null;
-  labelSortPriceAsc?: string | null;
-  labelSortPriceDesc?: string | null;
   labelPiece?: string | null;
   labelPieces?: string | null;
   labelCatalogKicker?: string | null;
@@ -3736,11 +3411,6 @@ export interface SeoSetting {
   id: number;
   defaultMetaTitle: string;
   defaultMetaDescription: string;
-  /**
-   * Fallback image used when sharing store links on WhatsApp, Facebook, or Pinterest.
-   */
-  defaultOGImage?: (number | null) | Media;
-  siteFavicon?: (number | null) | Media;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -3792,8 +3462,6 @@ export interface AnnouncementBar {
    */
   backgroundColor?: string | null;
   textColor?: string | null;
-  startsAt?: string | null;
-  expiresAt?: string | null;
   isActive?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -3884,6 +3552,7 @@ export interface HomepageLayoutSelect<T extends boolean = true> {
               title?: T;
               subtitle?: T;
               queryMode?: T;
+              selectedTag?: T;
               selectedCategory?: T;
               manualProducts?: T;
               limit?: T;
@@ -3959,7 +3628,6 @@ export interface HeaderSelect<T extends boolean = true> {
   logo?: T;
   showLogoImage?: T;
   overlayOnHome?: T;
-  showAnnouncement?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -4012,7 +3680,6 @@ export interface FooterSelect<T extends boolean = true> {
     | {
         columnTitle?: T;
         instagramUrl?: T;
-        pinterestUrl?: T;
         facebookUrl?: T;
         youtubeUrl?: T;
         socialDescription?: T;
@@ -4091,7 +3758,6 @@ export interface StoreSettingsSelect<T extends boolean = true> {
   currencySymbol?: T;
   supportEmail?: T;
   supportPhone?: T;
-  enableWhatsAppSupport?: T;
   whatsAppNumber?: T;
   whatsappOrderTemplate?: T;
   bankName?: T;
@@ -4101,19 +3767,11 @@ export interface StoreSettingsSelect<T extends boolean = true> {
   bankTransferInstructions?: T;
   bankTransferReceiptNotice?: T;
   codNotice?: T;
-  labelProductStoryHeading?: T;
-  labelArtisanalSpecsHeading?: T;
-  labelTrustHandmade?: T;
-  labelTrustDelivery?: T;
-  labelTrustGuarantee?: T;
-  labelTrustInquiries?: T;
   labelAddToCart?: T;
   labelSelectOption?: T;
   labelSoldOut?: T;
   labelCustomNotesPrompt?: T;
   placeholderCustomNotes?: T;
-  labelBadgeNew?: T;
-  labelBadgeFeatured?: T;
   labelBadgeSale?: T;
   labelStockReadyToShip?: T;
   labelStockMadeToOrder?: T;
@@ -4156,7 +3814,6 @@ export interface StoreSettingsSelect<T extends boolean = true> {
   labelClearEntireCart?: T;
   labelContinueBrowsing?: T;
   labelExploreProducts?: T;
-  labelViewFullCart?: T;
   labelAuthenticBadge?: T;
   labelCartMadeToOrderNotice?: T;
   labelCodTitle?: T;
@@ -4165,8 +3822,6 @@ export interface StoreSettingsSelect<T extends boolean = true> {
   labelBankTransferDescription?: T;
   labelSafepayTitle?: T;
   labelSafepayDescription?: T;
-  labelStripeTitle?: T;
-  labelStripeDescription?: T;
   labelStandardShippingTitle?: T;
   labelStandardShippingSubtitle?: T;
   labelExpressShippingTitle?: T;
@@ -4186,25 +3841,16 @@ export interface StoreSettingsSelect<T extends boolean = true> {
   labelNotFoundDescription?: T;
   labelNotFoundHomeButton?: T;
   labelNotFoundShopButton?: T;
-  labelCatalogDisciplines?: T;
   labelCatalogCategories?: T;
-  labelCatalogAllCreations?: T;
   labelCatalogNoProducts?: T;
   labelCatalogClearFilters?: T;
   labelCatalogNoCreationsDescription?: T;
   labelSearchPlaceholder?: T;
-  labelSearchResultsCount?: T;
-  labelSearchViewAll?: T;
-  labelCartButton?: T;
   labelBreadcrumbHome?: T;
   labelBreadcrumbShop?: T;
   labelCartSubtotal?: T;
   labelCartCheckout?: T;
-  labelSearching?: T;
-  labelSearchResultsTitle?: T;
-  labelSearchNoResults?: T;
   labelSearchOpen?: T;
-  labelSearchClear?: T;
   labelMenuToggle?: T;
   labelCartOpen?: T;
   labelCartClose?: T;
@@ -4215,8 +3861,6 @@ export interface StoreSettingsSelect<T extends boolean = true> {
   labelImagePlaceholder?: T;
   labelBusinessDays?: T;
   labelDays?: T;
-  labelSku?: T;
-  labelBadgeNewArrival?: T;
   labelBank?: T;
   labelAccountTitle?: T;
   labelAccountNumber?: T;
@@ -4248,7 +3892,10 @@ export interface StoreSettingsSelect<T extends boolean = true> {
   messageCheckoutTooMany?: T;
   messageCheckoutShippingUnavailable?: T;
   labelViewBag?: T;
-  messageCheckoutChooseOption?: T;
+  labelPayNow?: T;
+  messagePaymentPending?: T;
+  messagePaymentCancelled?: T;
+  messagePaymentUnavailable?: T;
   labelMainNavigation?: T;
   labelSkipToContent?: T;
   labelBreadcrumb?: T;
@@ -4275,11 +3922,9 @@ export interface StoreSettingsSelect<T extends boolean = true> {
   labelMostLoved?: T;
   labelAll?: T;
   labelAllCategories?: T;
+  labelAllTags?: T;
   labelAnyPrice?: T;
   labelUpTo?: T;
-  labelSortFeatured?: T;
-  labelSortPriceAsc?: T;
-  labelSortPriceDesc?: T;
   labelPiece?: T;
   labelPieces?: T;
   labelCatalogKicker?: T;
@@ -4308,8 +3953,6 @@ export interface StoreSettingsSelect<T extends boolean = true> {
 export interface SeoSettingsSelect<T extends boolean = true> {
   defaultMetaTitle?: T;
   defaultMetaDescription?: T;
-  defaultOGImage?: T;
-  siteFavicon?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -4327,8 +3970,6 @@ export interface AnnouncementBarSelect<T extends boolean = true> {
   newTab?: T;
   backgroundColor?: T;
   textColor?: T;
-  startsAt?: T;
-  expiresAt?: T;
   isActive?: T;
   updatedAt?: T;
   createdAt?: T;

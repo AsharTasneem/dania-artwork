@@ -35,11 +35,6 @@ export async function ProductSpotlight({ data }: { data: any }) {
     prepTimeMinDays: product.prepTimeMinDays,
     prepTimeMaxDays: product.prepTimeMaxDays,
     image: own[0]?.url || null,
-    variants: product.hasVariants
-      ? asArray(product.variants)
-          .filter((v: any) => v && typeof v === 'object' && v.title)
-          .map((v: any) => ({ id: v.id, title: v.title, priceOverride: v.priceOverride, stockQuantity: v.stockQuantity }))
-      : [],
   }
 
   return (
@@ -48,17 +43,20 @@ export async function ProductSpotlight({ data }: { data: any }) {
         {hasText(data?.eyebrow) && <span className="eyebrow">{data.eyebrow}</span>}
         {hasText(data?.title) && <h2 className="section-title mb-8">{data.title}</h2>}
 
-        <div className="grid gap-3 lg:grid-cols-[421fr_405fr_486fr]">
+        {/* With no extra photos there is no middle column: the picture and the text share the row */}
+        <div className={`grid gap-3 ${thumbs.length > 0 ? 'lg:grid-cols-[421fr_405fr_486fr]' : 'lg:grid-cols-[1fr_1fr]'}`}>
           <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[var(--color-surface-subtle)] lg:aspect-auto lg:h-[580px]">
             {main && <Image src={main.url} alt={main.alt || product.title} fill sizes="(max-width: 1024px) 100vw, 33vw" className="object-cover" />}
           </div>
-          <div className={`grid gap-3 lg:h-[580px] ${thumbs.length > 1 ? 'grid-cols-2 lg:grid-cols-1 lg:grid-rows-2' : 'grid-cols-1'}`}>
-            {thumbs.map((image: any, i: number) => (
-              <div key={i} className="relative min-h-[14rem] overflow-hidden rounded-xl bg-[var(--color-surface-subtle)] lg:min-h-0">
-                <Image src={image.url} alt={image.alt || product.title} fill sizes="(max-width: 1024px) 50vw, 16vw" className="object-cover" />
-              </div>
-            ))}
-          </div>
+          {thumbs.length > 0 && (
+            <div className={`grid gap-3 lg:h-[580px] ${thumbs.length > 1 ? 'grid-cols-2 lg:grid-cols-1 lg:grid-rows-2' : 'grid-cols-1'}`}>
+              {thumbs.map((image: any, i: number) => (
+                <div key={i} className="relative min-h-[14rem] overflow-hidden rounded-xl bg-[var(--color-surface-subtle)] lg:min-h-0">
+                  <Image src={image.url} alt={image.alt || product.title} fill sizes="(max-width: 1024px) 50vw, 16vw" className="object-cover" />
+                </div>
+              ))}
+            </div>
+          )}
 
           <div className="flex flex-col items-start rounded-xl bg-[var(--color-surface-subtle)] p-7 lg:h-[580px] lg:p-[46px]">
             {hasText(data?.tag) && <span className="mb-5 rounded-md bg-[var(--color-surface-overlay)] px-3 py-[7px] text-[0.6875rem] uppercase tracking-[0.16em] text-[var(--color-text-muted)]">{data.tag}</span>}

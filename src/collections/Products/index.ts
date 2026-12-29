@@ -7,7 +7,7 @@ export const Products: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: 'Catalog Engine',
-    defaultColumns: ['title', 'sku', 'productType', 'price', 'inventoryType', 'status'],
+    defaultColumns: ['title', 'thumbnail', 'status', 'categories', 'tags', 'price', 'inventoryType', 'sku'],
   },
   access: {
     // Drafts and archived items stay private; the storefront reads on the server
@@ -42,7 +42,32 @@ export const Products: CollectionConfig = {
       type: 'text',
       index: true,
       admin: {
-        description: 'Optional unique inventory code (e.g. ART-PNT-001). Leave blank if not using SKUs.',
+        description: 'Inventory code for staff (not shown to customers). Filled in automatically (DPB-023, DPB-024...) when left empty on a new product.',
+      },
+      validate: async (value: unknown, { req, id }: { req: any; id?: string | number }) => {
+        const sku = typeof value === 'string' ? value.trim() : ''
+        if (!sku) return true
+        const clash = await req.payload.find({
+          collection: 'products',
+          where: { and: [{ sku: { equals: sku } }, ...(id ? [{ id: { not_equals: id } }] : [])] },
+          limit: 1,
+          depth: 0,
+          pagination: false,
+          req,
+        })
+        return clash.docs.length ? `SKU "${sku}" is already used by "${(clash.docs[0] as any).title}". Pick another code.` : true
+      },
+      hooks: {
+        beforeValidate: [
+          async ({ value, operation, req }) => {
+            if (operation !== 'create' || (typeof value === 'string' && value.trim())) return value
+            const res: any = await (req.payload.db as any).drizzle.execute(
+              "select coalesce(max((substring(sku from '^DPB-([0-9]+)$'))::int), 0) as n from products where sku ~ '^DPB-[0-9]+$'",
+            )
+            const n = Number(res?.rows?.[0]?.n ?? 0) + 1
+            return 'DPB-' + String(n).padStart(3, '0')
+          },
+        ],
       },
     },
     {
@@ -79,7 +104,7 @@ export const Products: CollectionConfig = {
       relationTo: 'tags',
       hasMany: true,
       admin: {
-        description: 'Keywords for search discovery.',
+        description: 'Labels like Featured, New Arrival, Trending or Best Seller. The first tag shows as a badge on the product card, and homepage sections and the shop can list products by tag.',
       },
     },
     {
@@ -95,16 +120,6 @@ export const Products: CollectionConfig = {
       type: 'number',
       admin: {
         description: 'Discounted promotional price. Must be lower than regular price.',
-      },
-    },
-    {
-      name: 'costPrice',
-      type: 'number',
-      access: {
-        read: ({ req: { user } }) => isStaff(user),
-      },
-      admin: {
-        description: 'Internal craft materials cost for studio accounting (hidden from public).',
       },
     },
     {
@@ -167,20 +182,21 @@ export const Products: CollectionConfig = {
       },
     },
     {
-      name: 'allowRefUpload',
-      type: 'checkbox',
-      defaultValue: false,
-      admin: {
-        description: 'Allow customer to upload a reference photograph during custom order.',
-      },
-    },
-    {
       name: 'maxCustomChars',
       type: 'number',
       defaultValue: 150,
       admin: {
         condition: (data, siblingData) => Boolean(siblingData?.allowCustomNotes),
         description: 'Maximum permitted characters for custom inscription notes.',
+      },
+    },
+    {
+      name: 'thumbnail',
+      type: 'ui',
+      label: 'Photo',
+      admin: {
+        disableBulkEdit: true,
+        components: { Cell: '/components/admin/ProductThumbCell#default' },
       },
     },
     {
@@ -212,58 +228,6 @@ export const Products: CollectionConfig = {
       type: 'richText',
       admin: {
         description: 'Full product storytelling, materials, care guides, and artisanal dimensions.',
-      },
-    },
-    {
-      name: 'dynamicAttributes',
-      type: 'json',
-      admin: {
-        description: 'Structured JSONB array of craft specifications matching the assigned Product Type.',
-      },
-    },
-    {
-      name: 'hasVariants',
-      type: 'checkbox',
-      defaultValue: false,
-      admin: {
-        description: 'Enable if this item has multiple options (e.g. Colors, Sizes, Frames).',
-      },
-    },
-    {
-      name: 'variants',
-      type: 'relationship',
-      relationTo: 'product-variants',
-      hasMany: true,
-      admin: {
-        condition: (data, siblingData) => Boolean(siblingData?.hasVariants),
-        description: 'Assigned variations for this item.',
-      },
-    },
-    {
-      name: 'isFeatured',
-      type: 'checkbox',
-      defaultValue: false,
-      admin: {
-        description: 'Highlight this item in featured showcases on the homepage.',
-      },
-    },
-    {
-      name: 'isNewArrival',
-      type: 'checkbox',
-      defaultValue: true,
-      admin: {
-        description: 'Displays the "New" badge on product cards.',
-      },
-    },
-    {
-      name: 'totalSales',
-      type: 'number',
-      defaultValue: 0,
-      access: {
-        update: () => false, // Read-only; updated via order webhook hook
-      },
-      admin: {
-        description: 'Total verified units sold (used for automated Best Sellers collection).',
       },
     },
     {

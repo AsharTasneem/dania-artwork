@@ -7,18 +7,6 @@ import { useStoreSettings } from '@/providers/StoreSettingsProvider'
 import { MAX_QUANTITY } from '@/lib/checkout/pricing'
 import { prepRange } from '@/lib/prep-time'
 
-interface ProductVariantItem {
-  id: string | number
-  title: string
-  sku?: string | null
-  priceOverride?: number | null
-  stockQuantity?: number | null
-  options?: any
-  image?: {
-    url?: string | null
-  } | string | null
-}
-
 interface ProductPurchaseFormProps {
   product: {
     id: string
@@ -33,8 +21,6 @@ interface ProductPurchaseFormProps {
     allowCustomNotes?: boolean | null
     customNotesPrompt?: string | null
     maxCustomChars?: number | null
-    hasVariants?: boolean | null
-    variants?: ProductVariantItem[] | null
     images?: Array<{
       image?: {
         url?: string | null
@@ -44,15 +30,6 @@ interface ProductPurchaseFormProps {
 }
 
 export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
-  const rawVariants = Array.isArray(product.variants) ? (product.variants as ProductVariantItem[]) : []
-  const validVariants = rawVariants.filter((v) => v && typeof v === 'object' && v.title)
-  const hasVariants = Boolean(product.hasVariants) && validVariants.length > 0
-
-  const [selectedVariant, setSelectedVariant] = useState<ProductVariantItem | null>(
-    hasVariants
-      ? validVariants.find((v) => !(product.inventoryType === 'ready_to_ship' && typeof v.stockQuantity === 'number' && v.stockQuantity <= 0)) ?? validVariants[0]
-      : null
-  )
   const [quantity, setQuantity] = useState(1)
   const [customNotes, setCustomNotes] = useState('')
   const addItem = useCartStore((state) => state.addItem)
@@ -64,23 +41,13 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
   const labelReadyToShip = settings?.labelStockReadyToShip
   const labelUnitsAvailable = settings?.labelStockUnitsAvailable
   const labelMadeToOrder = settings?.labelStockMadeToOrder
-  const labelSelectOption = settings?.labelSelectOption
 
   const isMadeToOrder = product.inventoryType === 'made_to_order'
 
-  // Variant effective values
-  const isSelectedVariantOverridden = typeof selectedVariant?.priceOverride === 'number' && selectedVariant.priceOverride > 0
-  const activePrice = isSelectedVariantOverridden
-    ? (selectedVariant!.priceOverride as number)
-    : typeof product.salePrice === 'number' && product.salePrice > 0 && product.salePrice < product.price
-      ? product.salePrice
-      : product.price
-
-  const hasDiscount = !isSelectedVariantOverridden && typeof product.salePrice === 'number' && product.salePrice > 0 && typeof product.price === 'number' && product.salePrice < product.price
-
-  const activeStock = selectedVariant && typeof selectedVariant.stockQuantity === 'number'
-    ? selectedVariant.stockQuantity
-    : (product.stockQuantity || 0)
+  const activePrice =
+    typeof product.salePrice === 'number' && product.salePrice > 0 && product.salePrice < product.price ? product.salePrice : product.price
+  const hasDiscount = activePrice !== product.price
+  const activeStock = product.stockQuantity || 0
 
   const isOutOfStock = product.inventoryType === 'ready_to_ship' && activeStock <= 0
   const maxChars = product.maxCustomChars || 150
@@ -94,21 +61,14 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
     e.preventDefault()
     if (isOutOfStock) return
 
-    const variantImageUrl = selectedVariant?.image && typeof selectedVariant.image === 'object'
-      ? selectedVariant.image.url
-      : null
-
-    const finalImage = variantImageUrl || productImageUrl
-    const itemUniqueId = selectedVariant ? `${product.id}-${selectedVariant.id}` : String(product.id)
+    const finalImage = productImageUrl
 
     addItem({
-      id: itemUniqueId,
+      id: String(product.id),
       productId: String(product.id),
-      variantId: selectedVariant ? String(selectedVariant.id) : null,
       title: product.title,
-      variantTitle: selectedVariant?.title || null,
       price: activePrice,
-      salePrice: selectedVariant ? null : product.salePrice,
+      salePrice: product.salePrice,
       image: finalImage,
       quantity,
       customNotes: customNotes.trim() || null,
@@ -141,31 +101,6 @@ export function ProductPurchaseForm({ product }: ProductPurchaseFormProps) {
       )}
 
       <form onSubmit={handleAddToCart} className="mt-6">
-        {hasVariants && (
-          <div className="mb-5">
-            {labelSelectOption && <p className="mb-2 text-xs text-[var(--color-text-muted)]">{labelSelectOption}</p>}
-            <div className="flex flex-wrap gap-2">
-              {validVariants.map((v) => {
-                const soldOut = product.inventoryType === 'ready_to_ship' && typeof v.stockQuantity === 'number' && v.stockQuantity <= 0
-                return (
-                  <button
-                    key={v.id}
-                    type="button"
-                    disabled={soldOut}
-                    aria-pressed={selectedVariant?.id === v.id}
-                    onClick={() => setSelectedVariant(v)}
-                    className={`h-[38px] cursor-pointer rounded-[7px] border bg-white px-3.5 text-sm transition-[border-color,box-shadow] duration-300 disabled:cursor-not-allowed disabled:line-through disabled:opacity-50 ${
-                      selectedVariant?.id === v.id ? 'border-[var(--color-primary)]' : 'border-[var(--color-border-subtle)]'
-                    }`}
-                  >
-                    {v.title}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        )}
-
         {product.allowCustomNotes && (
           <label className="mb-5 block text-xs text-[var(--color-text-muted)]">
             {product.customNotesPrompt || settings?.labelCustomNotesPrompt}

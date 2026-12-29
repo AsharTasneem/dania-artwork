@@ -44,6 +44,17 @@ export const Orders: CollectionConfig = {
       },
     },
     {
+      name: 'paymentReference',
+      type: 'text',
+      index: true,
+      access: { read: ({ req: { user } }) => isStaff(user), update: () => false },
+      admin: {
+        readOnly: true,
+        position: 'sidebar',
+        description: 'The payment id from the online gateway (Safepay tracker). Use it to find the payment in their dashboard.',
+      },
+    },
+    {
       name: 'customer',
       type: 'relationship',
       relationTo: 'customers',
@@ -191,16 +202,6 @@ export const Orders: CollectionConfig = {
           relationTo: 'products',
         },
         {
-          name: 'variant',
-          type: 'relationship',
-          relationTo: 'product-variants',
-          admin: { description: 'Option the customer picked, if the product has variants.' },
-        },
-        {
-          name: 'variantTitleSnapshot',
-          type: 'text',
-        },
-        {
           name: 'productTitleSnapshot',
           type: 'text',
           required: true,
@@ -230,17 +231,6 @@ export const Orders: CollectionConfig = {
           admin: {
             description: 'Personal inscription or custom instructions.',
           },
-        },
-        {
-          name: 'referenceImages',
-          type: 'array',
-          fields: [
-            {
-              name: 'image',
-              type: 'upload',
-              relationTo: 'media',
-            },
-          ],
         },
       ],
     },

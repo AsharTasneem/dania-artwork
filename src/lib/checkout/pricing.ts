@@ -8,7 +8,7 @@ export const MAX_QUANTITY = 20
 export const MAX_NOTE_CHARS = 500
 
 /** Payment methods that can complete today. Online gateways are not wired up yet. */
-export const ENABLED_PAYMENT_METHODS = ['cod', 'bank_transfer'] as const
+export const ENABLED_PAYMENT_METHODS = ['cod', 'bank_transfer', 'safepay'] as const
 export type EnabledPaymentMethod = (typeof ENABLED_PAYMENT_METHODS)[number]
 
 export type ShippingSpeed = 'standard' | 'express'
@@ -21,11 +21,8 @@ type PriceFields = {
   salePrice?: number | null
 }
 
-/** Price of one unit: a variant's own price wins, then a valid sale price, then the regular price. */
-export function unitPrice(product: PriceFields, variant?: { priceOverride?: number | null } | null): number {
-  if (variant && typeof variant.priceOverride === 'number' && variant.priceOverride > 0) {
-    return variant.priceOverride
-  }
+/** Price of one unit: a valid sale price, otherwise the regular price. */
+export function unitPrice(product: PriceFields): number {
   const price = Number(product.price) || 0
   const sale = Number(product.salePrice) || 0
   return sale > 0 && sale < price ? sale : price

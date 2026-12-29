@@ -25,7 +25,6 @@ const cleanLine = (raw: any): CartItem | null => {
     ...raw,
     id,
     productId,
-    variantId: raw.variantId != null && raw.variantId !== '' ? String(raw.variantId) : null,
     title: String(raw.title ?? ''),
     price,
     quantity: clampQuantity(raw.quantity),
@@ -33,10 +32,8 @@ const cleanLine = (raw: any): CartItem | null => {
 }
 
 export interface CartItem {
-  id: string // unique identifier (productId or variantId)
+  id: string // unique identifier (the product id)
   productId: string
-  /** Chosen variant, if the product has options. The server re-checks it. */
-  variantId?: string | null
   title: string
   price: number
   salePrice?: number | null
@@ -46,7 +43,6 @@ export interface CartItem {
   inventoryType: 'ready_to_ship' | 'made_to_order'
   prepTimeMinDays?: number | null
   prepTimeMaxDays?: number | null
-  variantTitle?: string | null
 }
 
 interface CartStore {

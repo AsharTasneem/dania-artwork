@@ -67,7 +67,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const hasDiscount = typeof doc.salePrice === 'number' && doc.salePrice > 0 && typeof doc.price === 'number' && doc.salePrice < doc.price
   const primaryImageUrl = doc.images?.[0]?.image?.url
   const productType = asDoc(doc.productType)
-  const dynamicAttributes = Array.isArray(doc.dynamicAttributes) ? doc.dynamicAttributes : []
   const lines = (text?: string | null) => String(text || '').split('\n').map((l) => l.trim()).filter(Boolean)
 
   const categoryIds = asArray<any>(doc.categories).map((c) => (c && typeof c === 'object' ? c.id : c)).filter(Boolean)
@@ -99,7 +98,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     related = [...related, ...more.docs]
   }
   const hasDetails = Boolean(
-    lines(doc.details).length || dynamicAttributes.length || doc.sku || doc.description?.root?.children?.length,
+    lines(doc.details).length || doc.description?.root?.children?.length,
   )
   const reviews = asArray<any>(reviewsRes.docs)
   const rating = reviews.length ? Math.min(5, reviews.reduce((sum, r) => sum + (Number(r?.rating) || 0), 0) / reviews.length) : 0
@@ -119,21 +118,15 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     allowCustomNotes: doc.allowCustomNotes,
     customNotesPrompt: doc.customNotesPrompt,
     maxCustomChars: doc.maxCustomChars,
-    hasVariants: doc.hasVariants,
-    variants: asArray<any>(doc.variants)
-      .filter((v) => v && typeof v === 'object')
-      .map((v) => ({ id: v.id, title: v.title, sku: v.sku, priceOverride: v.priceOverride, stockQuantity: v.stockQuantity, image: v.image ? { url: v.image.url } : null })),
     images: asArray<any>(doc.images).map((row) => ({ image: row?.image && typeof row.image === 'object' ? { url: row.image.url, alt: row.image.alt } : null })),
   }
   const galleryImages = publicProduct.images
+  // Tags that have a name and an address; each links to the shop filtered by that tag
+  const productTags = asArray<any>(doc.tags).filter((t) => t && typeof t === 'object' && hasText(t.name) && hasText(t.slug))
 
   // Schema.org Structured Data
-  // Available when made to order, or when the product (or any of its options) is in stock
-  const inStock =
-    doc.inventoryType === 'made_to_order' ||
-    (publicProduct.hasVariants && publicProduct.variants.length > 0
-      ? publicProduct.variants.some((v) => (v.stockQuantity || 0) > 0)
-      : (doc.stockQuantity || 0) > 0)
+  // Available when made to order, or when the product is in stock
+  const inStock = doc.inventoryType === 'made_to_order' || (doc.stockQuantity || 0) > 0
   const jsonLd = {
     '@context': 'https://schema.org/',
     '@type': 'Product',
@@ -186,6 +179,20 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           <div className="enter-up enter-d2 pt-2 lg:sticky lg:top-40">
             {productType && hasText(productType.name) && <span className="eyebrow">{productType.name}</span>}
             {hasText(doc.title) && <h1 className="page-title">{doc.title}</h1>}
+            {productTags.length > 0 && (
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {productTags.map((t) => (
+                  <li key={t.id}>
+                    <Link
+                      href={`/shop?tag=${encodeURIComponent(t.slug)}`}
+                      className="inline-block rounded-full bg-[var(--color-surface-subtle)] px-3 py-1 text-xs text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-border-subtle)]"
+                    >
+                      {t.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
             {rating > 0 && (
               <p className="mt-4 text-[0.8125rem] text-[var(--color-text-muted)]">
                 <span className="tracking-[0.2em] text-[var(--color-text-primary)]">{'★'.repeat(Math.round(rating))}</span>{' '}
@@ -202,12 +209,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   {lines(doc.details).map((l, i) => (
                     <p key={i}>{l}</p>
                   ))}
-                  {dynamicAttributes.map((attr: any, i: number) =>
-                    attr.attributeName && attr.value !== undefined && attr.value !== null ? (
-                      <p key={`a${i}`}>{attr.attributeName}: {String(attr.value)} {attr.unit || ''}</p>
-                    ) : null,
-                  )}
-                  {doc.sku && <p>{settings?.labelSku}: {doc.sku}</p>}
                   {doc.description?.root?.children && <LexicalNodeRenderer nodes={doc.description.root.children} />}
                 </div>
               </AnimatedDetails>

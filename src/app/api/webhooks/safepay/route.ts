@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server'
-import { markOrderPaid, verifyBodyHmac } from '@/lib/webhooks'
+import { markOrderPaid } from '@/lib/webhooks'
+import { verifySafepaySignature } from '@/lib/safepay'
 
-// Fails closed: nothing happens unless SAFEPAY_WEBHOOK_SECRET is set and the signature header is valid.
+// Safepay calls this when a payment succeeds, even if the buyer closed the tab.
+// Fails closed: nothing happens unless SAFEPAY_WEBHOOK_SECRET is set and the signature is valid.
 export async function POST(request: Request) {
   const secret = process.env.SAFEPAY_WEBHOOK_SECRET
   if (!secret) {
@@ -10,8 +12,8 @@ export async function POST(request: Request) {
 
   try {
     const rawBody = await request.text()
-    if (!verifyBodyHmac(rawBody, request.headers.get('x-sfpy-signature'), secret)) {
-      return NextResponse.json({ error: 'Invalid Safepay webhook signature.' }, { status: 400 })
+    if (!verifySafepaySignature(rawBody, request.headers.get('x-sfpy-signature'), secret)) {
+      return NextResponse.json({ error: 'Invalid signature.' }, { status: 400 })
     }
 
     let event: any
@@ -21,10 +23,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid body.' }, { status: 400 })
     }
 
-    if (event?.data?.status === 'PAID' || event?.event === 'payment.completed') {
-      await markOrderPaid(event?.data?.metadata?.order_id || event?.data?.tracker)
+    // Other event types (failed, refunded, subscriptions...) are acknowledged and ignored for now
+    if (event?.type === 'payment.succeeded' && event?.data?.state === 'TRACKER_ENDED') {
+      await markOrderPaid({
+        orderNumber: event.data.metadata?.order_id,
+        tracker: typeof event.data.tracker === 'string' ? event.data.tracker : null,
+        amountPaisa: typeof event.data.amount === 'number' ? event.data.amount : null,
+        currency: typeof event.data.currency === 'string' ? event.data.currency : null,
+      })
     }
 
+    // 200 stops Safepay from retrying
     return NextResponse.json({ received: true })
   } catch (error) {
     console.error('Safepay webhook error:', error instanceof Error ? error.message : 'unknown error')

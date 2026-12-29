@@ -34,14 +34,6 @@ export const AnnouncementBar: GlobalConfig = {
       defaultValue: '#FFFFFF',
     },
     {
-      name: 'startsAt',
-      type: 'date',
-    },
-    {
-      name: 'expiresAt',
-      type: 'date',
-    },
-    {
       name: 'isActive',
       type: 'checkbox',
       defaultValue: true,

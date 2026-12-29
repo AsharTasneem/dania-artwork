@@ -6,7 +6,7 @@ export const Reviews: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: 'Merchandising',
-    defaultColumns: ['product', 'customerName', 'rating', 'status', 'createdAt'],
+    defaultColumns: ['product', 'rating', 'status', 'createdAt'],
   },
   access: {
     read: ({ req: { user } }) => (isStaff(user) ? true : { status: { equals: 'approved' } }),
@@ -22,11 +22,6 @@ export const Reviews: CollectionConfig = {
       required: true,
     },
     {
-      name: 'customerName',
-      type: 'text',
-      required: true,
-    },
-    {
       name: 'rating',
       type: 'number',
       required: true,
@@ -38,19 +33,6 @@ export const Reviews: CollectionConfig = {
       type: 'text',
       required: true,
       maxLength: 120,
-    },
-    {
-      name: 'comment',
-      type: 'textarea',
-      required: true,
-      maxLength: 2000,
-    },
-    {
-      name: 'isVerifiedPurchase',
-      type: 'checkbox',
-      defaultValue: false,
-      // Public submissions cannot mark themselves verified or approved
-      access: { create: ({ req: { user } }) => isStaff(user), update: ({ req: { user } }) => isStaff(user) },
     },
     {
       name: 'status',

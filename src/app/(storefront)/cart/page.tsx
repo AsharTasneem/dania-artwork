@@ -73,7 +73,7 @@ export default function CartPage() {
                         <span className="shrink-0 text-[0.9375rem]">{currency} {(price * item.quantity).toLocaleString('en-US')}</span>
                       </div>
                       <p className="mt-1 text-[0.8125rem] text-[var(--color-text-muted)]">
-                        {[item.variantTitle, `${currency} ${price.toLocaleString('en-US')}`].filter(Boolean).join(' · ')}
+                        {`${currency} ${price.toLocaleString('en-US')}`}
                       </p>
                       {item.customNotes && <p className="mt-1 text-[0.8125rem] italic text-[var(--color-text-muted)]">{item.customNotes}</p>}
                       {item.inventoryType === 'made_to_order' && settings?.labelStockMadeToOrder && (

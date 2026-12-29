@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { FALLBACK_STANDARD_FEE, type ShippingOption } from '@/lib/checkout/pricing'
+import { safepayConfigured } from '@/lib/safepay'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,7 +30,7 @@ export async function GET() {
       cheapest.set('standard', { speed: 'standard', baseFee: FALLBACK_STANDARD_FEE, freeShippingThreshold: null })
     }
 
-    return NextResponse.json({ options: [...cheapest.values()] })
+    return NextResponse.json({ options: [...cheapest.values()], onlinePayment: safepayConfigured() })
   } catch (error) {
     console.error('Shipping options error:', error instanceof Error ? error.message : 'unknown error')
     return NextResponse.json({ options: [{ speed: 'standard', baseFee: FALLBACK_STANDARD_FEE, freeShippingThreshold: null }] })

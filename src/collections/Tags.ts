@@ -20,7 +20,7 @@ export const Tags: CollectionConfig = {
       type: 'text',
       required: true,
       admin: {
-        description: 'Tag keyword (e.g. Pastel, Floral, Gift for Mom, Miniature).',
+        description: 'Label shown on product cards (e.g. Featured, New Arrival, Trending, Best Seller).',
       },
     },
     {

@@ -24,13 +24,21 @@ export const ProductShowcaseBlock: Block = {
       name: 'queryMode',
       type: 'select',
       enumName: 'prod_showcase_query_mode',
-      defaultValue: 'featured',
+      defaultValue: 'latest',
       options: [
-        { label: 'Featured Products (Flagged in Admin)', value: 'featured' },
-        { label: 'New Arrivals (Recently Added)', value: 'new_arrivals' },
+        { label: 'Products with a tag', value: 'tag' },
+        { label: 'Latest products', value: 'latest' },
         { label: 'Specific Category Products', value: 'by_category' },
         { label: 'Manual Selection (Specific Products)', value: 'manual' },
       ],
+    },
+    {
+      name: 'selectedTag',
+      type: 'relationship',
+      relationTo: 'tags',
+      admin: {
+        condition: (data, siblingData) => siblingData?.queryMode === 'tag',
+      },
     },
     {
       name: 'selectedCategory',

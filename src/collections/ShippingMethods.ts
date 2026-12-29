@@ -53,14 +53,6 @@ export const ShippingMethods: CollectionConfig = {
       },
     },
     {
-      name: 'estimatedDays',
-      type: 'text',
-      defaultValue: '3 - 5 business days',
-      admin: {
-        description: 'Delivery timeframe communicated to customers.',
-      },
-    },
-    {
       name: 'isActive',
       type: 'checkbox',
       defaultValue: true,

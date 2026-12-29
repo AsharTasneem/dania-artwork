@@ -39,14 +39,7 @@ export const Customers: CollectionConfig = {
         { name: 'province', type: 'text', required: true },
         { name: 'postalCode', type: 'text', required: true },
         { name: 'country', type: 'text', required: true, defaultValue: 'Pakistan' },
-        { name: 'isDefault', type: 'checkbox', defaultValue: false },
       ],
-    },
-    {
-      name: 'wishlist',
-      type: 'relationship',
-      relationTo: 'products',
-      hasMany: true,
     },
   ],
 }

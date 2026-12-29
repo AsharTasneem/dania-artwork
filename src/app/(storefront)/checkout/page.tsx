@@ -48,7 +48,7 @@ export default function CheckoutPage() {
     province: provinces[0] || '',
     postalCode: '',
     country: settings?.defaultCountry || '',
-    paymentMethod: 'cod', // cod | bank_transfer | safepay | stripe
+    paymentMethod: 'cod', // cod | bank_transfer | safepay
     customerNotes: '',
     whatsappUpdates: true,
   })
@@ -66,9 +66,15 @@ export default function CheckoutPage() {
   useEffect(() => {
     fetch('/api/checkout/shipping')
       .then((res) => res.json())
-      .then((data) => Array.isArray(data.options) && data.options.length && setShippingOptions(data.options))
+      .then((data) => {
+        if (Array.isArray(data.options) && data.options.length) setShippingOptions(data.options)
+        setOnlinePayment(Boolean(data.onlinePayment))
+      })
       .catch(() => {})
   }, [])
+
+  // Online payment is offered only when this server has Safepay set up
+  const [onlinePayment, setOnlinePayment] = useState(false)
 
   // Coupon state
   const [couponCode, setCouponCode] = useState('')
@@ -204,7 +210,6 @@ export default function CheckoutPage() {
           items: items.map((i) => ({
             id: i.id,
             productId: i.productId ? Number(i.productId) : undefined,
-            variantId: i.variantId ? Number(i.variantId) : undefined,
             quantity: i.quantity,
             customNotes: i.customNotes,
           })),
@@ -225,7 +230,7 @@ export default function CheckoutPage() {
         return
       }
 
-      if (res.status === 409 && (data.code === 'unavailable' || data.code === 'choose_option')) {
+      if (res.status === 409 && data.code === 'unavailable') {
         const ids: string[] = Array.isArray(data.unavailableIds) ? data.unavailableIds : []
         const names = items.filter((i) => ids.includes(i.id)).map((i) => i.title).filter(Boolean)
         setSubmitError(String(data.error || fallbackError || '').replace('{title}', names.join(', ')) || null)
@@ -244,7 +249,9 @@ export default function CheckoutPage() {
       // Order created. Hide the form first so the "empty bag" screen never flashes while we navigate.
       setPlaced(true)
       clearCart()
-      router.push(data.redirectUrl || '/')
+      const destination: string = data.redirectUrl || '/'
+      if (/^https:\/\//.test(destination)) window.location.assign(destination)
+      else router.push(destination)
     } catch (err) {
       console.error('Checkout error:', err instanceof Error ? err.message : 'unknown error')
       setSubmitError(settings?.messageOrderError || null)
@@ -583,7 +590,7 @@ export default function CheckoutPage() {
               </label>
 
               {/* Online gateways stay hidden until they are connected; the server only accepts the methods above */}
-              {isPaymentEnabled('safepay') && (
+              {onlinePayment && isPaymentEnabled('safepay') && (
               <>
               {/* Safepay (Cards & Digital Wallets) */}
               <label
@@ -610,37 +617,6 @@ export default function CheckoutPage() {
                     {settings?.labelSafepayDescription && (
                       <span className="text-sm text-[var(--color-text-secondary)]">
                         {settings.labelSafepayDescription}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </label>
-
-              {/* Stripe (International) */}
-              <label
-                className={`block p-4 border rounded-lg cursor-pointer transition-colors ${
-                  formData.paymentMethod === 'stripe'
-                    ? 'border-[var(--color-primary)] bg-[var(--color-surface-subtle)]'
-                    : 'border-[var(--color-border-subtle)] hover:bg-[var(--color-canvas-bg)]'
-                }`}
-              >
-                <div className="flex items-center space-x-3">
-                  <input
-                    type="radio"
-                    name="payment"
-                    checked={formData.paymentMethod === 'stripe'}
-                    onChange={() => setFormData({ ...formData, paymentMethod: 'stripe' })}
-                    className="w-4 h-4 text-[var(--color-accent-tan)] focus:ring-0"
-                  />
-                  <div>
-                    {settings?.labelStripeTitle && (
-                      <span className="font-medium text-sm text-[var(--color-text-primary)] block">
-                        {settings.labelStripeTitle}
-                      </span>
-                    )}
-                    {settings?.labelStripeDescription && (
-                      <span className="text-sm text-[var(--color-text-secondary)]">
-                        {settings.labelStripeDescription}
                       </span>
                     )}
                   </div>

@@ -24,18 +24,5 @@ export const SEOSettings: GlobalConfig = {
       required: true,
       defaultValue: 'Discover bespoke handmade paintings, delicate crochet wearables, pipe cleaner floral bouquets, and personalized artisanal gifts handcrafted by Dania.',
     },
-    {
-      name: 'defaultOGImage',
-      type: 'upload',
-      relationTo: 'media',
-      admin: {
-        description: 'Fallback image used when sharing store links on WhatsApp, Facebook, or Pinterest.',
-      },
-    },
-    {
-      name: 'siteFavicon',
-      type: 'upload',
-      relationTo: 'media',
-    },
   ],
 }

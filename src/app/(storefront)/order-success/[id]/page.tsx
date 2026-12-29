@@ -7,12 +7,15 @@ import configPromise from '@payload-config'
 import { CheckCircle2, Package, Clock, Phone, MapPin, CreditCard, ArrowRight } from 'lucide-react'
 import { asArray } from '@/lib/cms'
 import { parseLabelMap } from '@/lib/label-map'
+import { confirmSafepayOrder } from '@/lib/payment-orders'
+import { PayNowButton } from '@/components/payment/PayNowButton'
 
 export const dynamic = 'force-dynamic'
 
 interface OrderSuccessPageProps {
   // The folder is still called [id], but the value is the order's random access token, not its database id
   params: Promise<{ id: string }>
+  searchParams: Promise<{ payment?: string }>
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,8 +29,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title, robots: { index: false, follow: false } }
 }
 
-export default async function OrderSuccessPage({ params }: OrderSuccessPageProps) {
+export default async function OrderSuccessPage({ params, searchParams }: OrderSuccessPageProps) {
   const { id: token } = await params
+  const { payment: paymentParam } = await searchParams
   const payload = await getPayload({ config: configPromise })
 
   // Order ids are sequential and easy to guess; the token is not
@@ -43,11 +47,21 @@ export default async function OrderSuccessPage({ params }: OrderSuccessPageProps
     payload.findGlobal({ slug: 'store-settings', depth: 1 }).catch(() => null),
   ])
 
-  const order = orderRes
+  const order: any = orderRes
 
   if (!order) {
     notFound()
   }
+
+  // Coming back from Safepay: ask Safepay what happened (the buyer's redirect alone proves nothing)
+  if (order.paymentMethod === 'safepay' && order.paymentStatus === 'unpaid' && order.status === 'pending_payment') {
+    if (await confirmSafepayOrder(order)) {
+      order.paymentStatus = 'paid'
+      order.status = 'in_crafting_queue'
+    }
+  }
+  const awaitingOnlinePayment =
+    order.paymentMethod === 'safepay' && order.paymentStatus === 'unpaid' && order.status === 'pending_payment'
 
   const isBankTransfer = order.paymentMethod === 'bank_transfer'
   const isCOD = order.paymentMethod === 'cod'
@@ -87,6 +101,17 @@ export default async function OrderSuccessPage({ params }: OrderSuccessPageProps
       </div>
 
       <div className="space-y-8">
+        {awaitingOnlinePayment && (
+          <div className="card-cream enter-up space-y-4 rounded-lg p-6">
+            {(paymentParam === 'cancelled' ? storeSettings?.messagePaymentCancelled : storeSettings?.messagePaymentPending) && (
+              <p className="text-sm text-[var(--color-text-primary)]">
+                {paymentParam === 'cancelled' ? storeSettings?.messagePaymentCancelled : storeSettings?.messagePaymentPending}
+              </p>
+            )}
+            <PayNowButton token={token} />
+          </div>
+        )}
+
         {/* Payment Instructions Alert Box */}
         {isBankTransfer && (
           <div className="card-cream enter-up enter-d1 p-6 rounded-lg space-y-3">
@@ -225,7 +250,6 @@ export default async function OrderSuccessPage({ params }: OrderSuccessPageProps
                 <div>
                   <p className="font-medium text-[var(--color-text-primary)] font-sans text-sm">
                     {item.productTitleSnapshot}
-                    {item.variantTitleSnapshot && <span className="font-normal text-[var(--color-text-secondary)]"> · {item.variantTitleSnapshot}</span>}
                   </p>
                   <p className="text-[var(--color-text-secondary)] text-sm mt-0.5">
                     {item.quantity} &times; {currency} {item.unitPriceSnapshot?.toLocaleString('en-US')}

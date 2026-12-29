@@ -11,7 +11,8 @@ interface ProductShowcaseBlockProps {
   data: {
     title?: string | null
     subtitle?: string | null
-    queryMode?: 'featured' | 'new_arrivals' | 'by_category' | 'manual' | null
+    queryMode?: 'tag' | 'latest' | 'by_category' | 'manual' | null
+    selectedTag?: any
     selectedCategory?: any
     manualProducts?: any[] | null
     limit?: number | null
@@ -33,14 +34,16 @@ export async function ProductShowcase({ data }: ProductShowcaseBlockProps) {
     const payload = await getPayload({ config: configPromise })
     const requested = Number(data?.limit)
     const limit = requested > 0 ? Math.min(Math.floor(requested), 24) : 8
-    const mode = data?.queryMode || 'featured'
+    const mode = data?.queryMode || 'latest'
     const where: any = { status: { equals: 'published' } }
     let sort = '-createdAt'
     let run = true
 
-    if (mode === 'featured') {
-      where.isFeatured = { equals: true }
-    } else if (mode === 'new_arrivals') {
+    if (mode === 'tag') {
+      const tagId = idOf(data?.selectedTag)
+      if (tagId) where.tags = { contains: tagId }
+      else run = false
+    } else if (mode === 'latest') {
       sort = '-createdAt'
     } else if (mode === 'by_category') {
       const catId = idOf(data?.selectedCategory)

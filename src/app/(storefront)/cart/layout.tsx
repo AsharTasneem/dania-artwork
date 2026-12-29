@@ -15,7 +15,7 @@ export default async function CartLayout({ children }: { children: React.ReactNo
     const payload = await getPayload({ config: configPromise })
     ;[settings, res] = await Promise.all([
       payload.findGlobal({ slug: 'store-settings', depth: 0 }),
-      payload.find({ collection: 'products', where: { status: { equals: 'published' } }, sort: '-totalSales', limit: 4, depth: 1 }),
+      payload.find({ collection: 'products', where: { status: { equals: 'published' } }, sort: '-createdAt', limit: 4, depth: 1 }),
     ])
   } catch (error) {
     console.error('Could not load the favourites row:', error instanceof Error ? error.message : 'unknown error')

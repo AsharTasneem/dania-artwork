@@ -13,13 +13,15 @@ interface Option {
 interface CatalogSidebarProps {
   productTypes: Option[]
   categories: Option[]
+  tags?: Option[]
+  activeTagSlug?: string | null
   activeCategorySlug?: string | null
   activeTypeSlug?: string | null
   labels?: any
 }
 
 /** Search box, type chips and category / price / sort menus for the catalog. */
-export function CatalogSidebar({ productTypes = [], categories = [], activeCategorySlug, activeTypeSlug, labels }: CatalogSidebarProps) {
+export function CatalogSidebar({ productTypes = [], categories = [], tags = [], activeTagSlug, activeCategorySlug, activeTypeSlug, labels }: CatalogSidebarProps) {
   const router = useRouter()
   const params = useSearchParams()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -33,17 +35,18 @@ export function CatalogSidebar({ productTypes = [], categories = [], activeCateg
   const onSale = params.get('sale') === '1'
   const category = activeCategorySlug || ''
   const type = activeTypeSlug || ''
+  const tag = activeTagSlug || ''
 
   // Build a /shop address from the current filters plus the change
   const hrefFor = (changes: Record<string, string>) => {
     const next = new URLSearchParams()
     const current: Record<string, string> = {
       search: params.get('search') || '',
-      sort: params.get('sort') || '',
       price_max: params.get('price_max') || '',
       sale: params.get('sale') || '',
       category,
       type,
+      tag,
       ...changes,
     }
     Object.entries(current).forEach(([key, value]) => value && next.set(key, value))
@@ -113,29 +116,27 @@ export function CatalogSidebar({ productTypes = [], categories = [], activeCateg
           align="right"
           options={[{ value: '', label: labels?.labelAllCategories }, ...categories.map((c) => ({ value: c.slug, label: c.name }))]}
         />
+        {tags.length > 0 && labels?.labelAllTags && (
+          <Select
+            ariaLabel={labels.labelAllTags}
+            value={tag}
+            onChange={(v) => go({ tag: v })}
+            className={field}
+            options={[{ value: '', label: labels.labelAllTags }, ...tags.map((t) => ({ value: t.slug, label: t.name }))]}
+          />
+        )}
         <Select
           ariaLabel={labels?.labelAnyPrice}
           value={params.get('price_max') || ''}
           onChange={(v) => go({ price_max: v })}
           className={field}
+          align="right"
           options={[
             { value: '', label: labels?.labelAnyPrice },
             ...prices.map((p) => ({
               value: p,
               label: [labels?.labelUpTo, labels?.currencySymbol, Number(p).toLocaleString('en-US')].filter(Boolean).join(' '),
             })),
-          ]}
-        />
-        <Select
-          ariaLabel={labels?.labelSortFeatured}
-          value={params.get('sort') || ''}
-          onChange={(v) => go({ sort: v })}
-          className={field}
-          align="right"
-          options={[
-            { value: '', label: labels?.labelSortFeatured },
-            { value: 'price_asc', label: labels?.labelSortPriceAsc },
-            { value: 'price_desc', label: labels?.labelSortPriceDesc },
           ]}
         />
       </div>

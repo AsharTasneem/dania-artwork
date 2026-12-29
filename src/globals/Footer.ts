@@ -57,7 +57,6 @@ export const Footer: GlobalConfig = {
       fields: [
         { name: 'columnTitle', type: 'text', defaultValue: 'SOCIAL' },
         { name: 'instagramUrl', type: 'text', defaultValue: 'https://instagram.com/daniaartwork' },
-        { name: 'pinterestUrl', type: 'text', defaultValue: 'https://pinterest.com/daniaartwork' },
         { name: 'facebookUrl', type: 'text', defaultValue: 'https://facebook.com/daniaartwork' },
         { name: 'youtubeUrl', type: 'text', defaultValue: 'https://youtube.com/@daniaartwork' },
         {

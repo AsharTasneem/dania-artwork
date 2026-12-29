@@ -7,7 +7,7 @@ export const Categories: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     group: 'Catalog Engine',
-    defaultColumns: ['name', 'slug', 'parent', 'isVisible', 'displayOrder'],
+    defaultColumns: ['name', 'slug', 'isVisible'],
   },
   access: {
     // Hidden categories stay private; the storefront reads on the server
@@ -38,14 +38,6 @@ export const Categories: CollectionConfig = {
       },
     },
     {
-      name: 'parent',
-      type: 'relationship',
-      relationTo: 'categories',
-      admin: {
-        description: 'Optional parent category to build hierarchical nested trees.',
-      },
-    },
-    {
       name: 'description',
       type: 'textarea',
       admin: {
@@ -66,14 +58,6 @@ export const Categories: CollectionConfig = {
       relationTo: 'media',
       admin: {
         description: 'Wide banner for the category header.',
-      },
-    },
-    {
-      name: 'displayOrder',
-      type: 'number',
-      defaultValue: 0,
-      admin: {
-        description: 'Sort order in menus and listing grids.',
       },
     },
     {

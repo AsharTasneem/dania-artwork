@@ -10,10 +10,7 @@ import { fileURLToPath } from 'url'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { ProductTypes } from './collections/ProductTypes'
-import { AttributeGroups } from './collections/AttributeGroups'
-import { ProductAttributes } from './collections/ProductAttributes'
 import { Categories } from './collections/Categories'
-import { ProductVariants } from './collections/ProductVariants'
 import { Tags } from './collections/Tags'
 import { Products } from './collections/Products'
 import { Customers } from './collections/Customers'
@@ -56,10 +53,7 @@ export default buildConfig({
     Users,
     Media,
     ProductTypes,
-    AttributeGroups,
-    ProductAttributes,
     Categories,
-    ProductVariants,
     Tags,
     Products,
     Customers,

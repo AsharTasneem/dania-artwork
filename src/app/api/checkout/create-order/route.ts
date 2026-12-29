@@ -5,6 +5,8 @@ import configPromise from '@payload-config'
 import { z } from 'zod'
 import { clientKey, isRateLimited } from '@/lib/rate-limit'
 import { couponFailureMessage } from '@/lib/checkout/coupon-messages'
+import { createPaymentSession, safepayConfigured, siteUrl } from '@/lib/safepay'
+import { expireUnpaidOrders } from '@/lib/payment-orders'
 import {
   ENABLED_PAYMENT_METHODS,
   FALLBACK_STANDARD_FEE,
@@ -46,7 +48,6 @@ const bodySchema = z.object({
         // cart line id, echoed back so the page can fix that line (older saved carts hold numbers)
         id: z.union([text(100), z.number()]).transform((v) => String(v).slice(0, 100)).optional(),
         productId: z.coerce.number().int().positive(),
-        variantId: z.coerce.number().int().positive().nullish(),
         quantity: z.coerce.number().int().min(1).max(MAX_QUANTITY),
         customNotes: text(MAX_NOTE_CHARS).nullish(),
       }),
@@ -63,15 +64,14 @@ const isOrderNumberClash = (error: unknown) => /unique|duplicate|orderNumber|235
 
 const cents = (value: number) => Math.round(value * 100)
 
-type StockEntry = { kind: 'variant' | 'product'; id: number; qty: number; stock: number; title: string }
+type StockEntry = { id: number; qty: number; stock: number; title: string }
 
 /** Takes stock in single statements that refuse to go below zero, so two orders cannot both take the last unit. */
 async function takeStock(pool: any, entries: StockEntry[]) {
   const taken: StockEntry[] = []
   for (const e of entries) {
-    const table = e.kind === 'variant' ? 'product_variants' : 'products'
     const res = await pool.query(
-      `UPDATE "${table}" SET "stock_quantity" = "stock_quantity" - $2 WHERE "id" = $1 AND COALESCE("stock_quantity", 0) >= $2`,
+      `UPDATE "products" SET "stock_quantity" = "stock_quantity" - $2 WHERE "id" = $1 AND COALESCE("stock_quantity", 0) >= $2`,
       [e.id, e.qty],
     )
     if (!res.rowCount) return { ok: false as const, taken, failed: e }
@@ -82,8 +82,7 @@ async function takeStock(pool: any, entries: StockEntry[]) {
 
 async function returnStock(pool: any, entries: StockEntry[]) {
   for (const e of entries) {
-    const table = e.kind === 'variant' ? 'product_variants' : 'products'
-    await pool.query(`UPDATE "${table}" SET "stock_quantity" = COALESCE("stock_quantity", 0) + $2 WHERE "id" = $1`, [e.id, e.qty])
+    await pool.query(`UPDATE "products" SET "stock_quantity" = COALESCE("stock_quantity", 0) + $2 WHERE "id" = $1`, [e.id, e.qty])
   }
 }
 
@@ -120,70 +119,43 @@ export async function POST(request: Request) {
     }
     const body = parsed.data
 
-    // 1. Load the real products and variants
-    const productIds = [...new Set(body.items.map((i) => i.productId))]
-    const variantIds = [...new Set(body.items.flatMap((i) => (i.variantId ? [i.variantId] : [])))]
+    // An online payment needs the gateway set up on this server
+    if (body.paymentMethod === 'safepay' && !safepayConfigured()) {
+      return NextResponse.json({ error: labels.messagePaymentUnavailable }, { status: 503 })
+    }
+    // Housekeeping while we are here: give back stock held by online orders that were never paid (never blocks the order)
+    void expireUnpaidOrders(10).catch(() => {})
 
-    const [productsRes, variantsRes] = await Promise.all([
-      payload.find({
-        collection: 'products',
-        where: { id: { in: productIds }, status: { equals: 'published' } },
-        limit: productIds.length,
-        depth: 0,
-        pagination: false,
-      }),
-      variantIds.length
-        ? payload.find({
-            collection: 'product-variants',
-            where: { id: { in: variantIds } },
-            limit: variantIds.length,
-            depth: 0,
-            pagination: false,
-          })
-        : Promise.resolve({ docs: [] as any[] }),
-    ])
+    // 1. Load the real products
+    const productIds = [...new Set(body.items.map((i) => i.productId))]
+    const productsRes = await payload.find({
+      collection: 'products',
+      where: { id: { in: productIds }, status: { equals: 'published' } },
+      limit: productIds.length,
+      depth: 0,
+      pagination: false,
+    })
     const products = new Map<number, any>(productsRes.docs.map((p: any) => [p.id, p]))
-    const variants = new Map<number, any>(variantsRes.docs.map((v: any) => [v.id, v]))
 
     // 2. Price every line and check availability
-    type Line = { cartId?: string; product: any; variant: any | null; quantity: number; unit: number; notes?: string }
+    type Line = { cartId?: string; product: any; quantity: number; unit: number; notes?: string }
     const lines: Line[] = []
     const unavailable: string[] = []
-    const needOption: string[] = []
     for (const item of body.items) {
       const product = products.get(item.productId)
-      const variant = item.variantId ? (variants.get(item.variantId) ?? null) : null
-      const ownVariantIds = ((product?.variants as any[]) || []).map((v) => (typeof v === 'object' ? v.id : v))
-      // A product with options must be ordered with one of them; otherwise the base price would apply
-      const needsVariant = Boolean(product?.hasVariants) && ownVariantIds.length > 0
-      if (product && needsVariant && !item.variantId) {
-        needOption.push(item.id || String(item.productId))
-        continue
-      }
-      if (!product || (item.variantId && (!variant || !ownVariantIds.includes(variant.id)))) {
+      if (!product) {
         unavailable.push(item.id || String(item.productId))
         continue
       }
       lines.push({
         cartId: item.id,
         product,
-        variant,
         quantity: item.quantity,
-        unit: unitPrice(product, variant),
+        unit: unitPrice(product),
         notes: product.allowCustomNotes
           ? (item.customNotes || '').slice(0, product.maxCustomChars || 150) || undefined
           : undefined,
       })
-    }
-    if (needOption.length) {
-      return NextResponse.json(
-        {
-          code: 'choose_option',
-          error: labels.messageCheckoutChooseOption, // contains {title}; the page fills it in per line
-          unavailableIds: needOption,
-        },
-        { status: 409 },
-      )
     }
     if (unavailable.length) {
       return NextResponse.json(
@@ -196,21 +168,18 @@ export async function POST(request: Request) {
       )
     }
 
-    // Stock: ready-to-ship items cannot exceed what is on the shelf (variant stock if a variant is chosen)
-    const wanted = new Map<string, StockEntry>()
+    // Stock: ready-to-ship items cannot exceed what is on the shelf
+    const wanted = new Map<number, StockEntry>()
     for (const l of lines) {
       if (l.product.inventoryType !== 'ready_to_ship') continue
-      const key = l.variant ? `v${l.variant.id}` : `p${l.product.id}`
-      const stock = Math.max(0, Number(l.variant ? l.variant.stockQuantity : l.product.stockQuantity) || 0)
-      const entry: StockEntry = wanted.get(key) || {
-        kind: l.variant ? 'variant' : 'product',
-        id: l.variant ? l.variant.id : l.product.id,
+      const entry: StockEntry = wanted.get(l.product.id) || {
+        id: l.product.id,
         qty: 0,
-        stock,
-        title: l.variant ? `${l.product.title} (${l.variant.title})` : l.product.title,
+        stock: Math.max(0, Number(l.product.stockQuantity) || 0),
+        title: l.product.title,
       }
       entry.qty += l.quantity
-      wanted.set(key, entry)
+      wanted.set(l.product.id, entry)
     }
     for (const entry of wanted.values()) {
       if (entry.qty > entry.stock) {
@@ -312,8 +281,8 @@ export async function POST(request: Request) {
               country: body.shippingAddress.country || labels.defaultCountry || 'Pakistan',
             },
             shippingMethod: body.shippingMethod,
-            // Cash on delivery is queued straight away. A bank transfer waits until staff see the money.
-            status: body.paymentMethod === 'bank_transfer' ? 'pending_payment' : 'in_crafting_queue',
+            // Cash on delivery is queued straight away. Bank transfers and online payments wait until the money is confirmed.
+            status: body.paymentMethod === 'cod' ? 'in_crafting_queue' : 'pending_payment',
             paymentStatus: 'unpaid',
             paymentMethod: body.paymentMethod,
             subtotal,
@@ -325,8 +294,6 @@ export async function POST(request: Request) {
             whatsappUpdates: body.whatsappUpdates ?? true,
             items: lines.map((l) => ({
               product: l.product.id,
-              variant: l.variant?.id,
-              variantTitleSnapshot: l.variant?.title || undefined,
               productTitleSnapshot: l.product.title,
               unitPriceSnapshot: l.unit,
               quantity: l.quantity,
@@ -369,12 +336,35 @@ export async function POST(request: Request) {
       }
     }
 
+    // 8. Online payment: start it now and send the buyer to Safepay. If that fails, undo everything so nothing stays held.
+    let redirectUrl = `/order-success/${accessToken}`
+    if (body.paymentMethod === 'safepay') {
+      try {
+        const session = await createPaymentSession({
+          orderNumber: order.orderNumber,
+          totalRupees: order.totalAmount,
+          accessToken,
+          baseUrl: siteUrl(request),
+        })
+        await payload.update({ collection: 'orders', id: order.id, data: { paymentReference: session.tracker } })
+        redirectUrl = session.checkoutUrl
+      } catch (error) {
+        console.error('Could not start the Safepay payment:', error instanceof Error ? error.message : 'unknown error')
+        await returnStock(pool, stock.taken)
+        if (coupon) {
+          await pool.query(`UPDATE "discounts" SET "redemption_count" = GREATEST(COALESCE("redemption_count", 0) - 1, 0) WHERE "id" = $1`, [coupon.id])
+        }
+        await payload.delete({ collection: 'orders', id: order.id })
+        return NextResponse.json({ error: labels.messagePaymentUnavailable }, { status: 502 })
+      }
+    }
+
     return NextResponse.json({
       success: true,
       orderNumber: order.orderNumber,
       totalAmount: order.totalAmount,
       paymentMethod: order.paymentMethod,
-      redirectUrl: `/order-success/${accessToken}`,
+      redirectUrl,
     })
   } catch (error) {
     console.error('Order creation error:', error instanceof Error ? error.message : 'unknown error')

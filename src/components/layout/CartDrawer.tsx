@@ -125,7 +125,7 @@ export function CartDrawer() {
                       <span className="shrink-0">{currency} {(price * item.quantity).toLocaleString('en-US')}</span>
                     </div>
                     <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-                      {[item.variantTitle, `${currency} ${price.toLocaleString('en-US')}`].filter(Boolean).join(' · ')}
+                      {`${currency} ${price.toLocaleString('en-US')}`}
                     </p>
                     {item.customNotes && <p className="mt-1 text-xs italic text-[var(--color-text-muted)]">{item.customNotes}</p>}
                     {item.inventoryType === 'made_to_order' && settings?.labelStockMadeToOrder && (
