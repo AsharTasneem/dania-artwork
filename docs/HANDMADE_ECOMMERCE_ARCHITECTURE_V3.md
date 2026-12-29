@@ -1,3 +1,5 @@
+> **Historical planning document.** It describes the original plan, not the built site. Several planned features do not exist (the collections rule engine, the attribute engine, Meilisearch, Neon hosting, a newsletter block) and the database is PostgreSQL 18 in Docker. For how the project really works, read `CLAUDE.md`; for the current state of open issues, `docs/SITE_REVIEW_2026-12-29.md`.
+
 # Comprehensive Architecture & Engineering Blueprint (V3)
 ## Production-Grade Headless E-Commerce Platform for Handmade Artwork, Crafts & Bespoke Commissions
 

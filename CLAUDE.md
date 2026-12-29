@@ -31,14 +31,21 @@ The design source is https://melora-drinkware-shop-v1.21st.app/ (a demo storefro
 
 ## Homepage blocks
 
-`editorialHero`, `statementText`, `featuredProducts`, `benefitCards`, `categoryMosaic`, `reviewCarousel`, `productSpotlight`, `faqPanel`. The older blocks remain registered for other pages.
+`editorialHero`, `statementText`, `featuredProducts`, `benefitCards`, `categoryMosaic`, `reviewCarousel`, `productSpotlight`, `faqPanel`. The older blocks (hero slider, promo banners, category grid, product showcase, Instagram, image/text, rich text, testimonials, contact) remain registered for other pages. The FAQ accordion and newsletter blocks were removed.
 
 ## Checks
 
-`pnpm exec tsc --noEmit`, `pnpm build` (stop the dev server first). There are no tests and no ESLint config.
+`pnpm typecheck` (same as `pnpm exec tsc --noEmit`), `pnpm build` (stop the dev server first; never run a second `next dev` or build in this folder while one is running, they share `.next` and break each other). There are no tests and no ESLint config.
+
+In production `PAYLOAD_SECRET` and `DATABASE_URI` must be set (the app refuses to start without them). Set `TRUST_PROXY_HEADERS=false` if the site is reached directly with no proxy in front, so the rate limiter does not trust forged address headers. Media buckets: set `S3_PUBLIC_HOST` if images are served from a host other than `S3_ENDPOINT`.
 
 ## Known issues, outside the redesign
 
 - Contact messages are saved to the `contact-messages` collection (staff only) through `/api/contact`. No email alert is sent; no email provider is configured.
-- The chosen variant and express shipping choice are not sent with orders.
-- A code audit found serious security problems in the API and access rules; fix them before taking real orders.
+- Online payments (Stripe, Safepay) are not built. Their webhook routes under `app/api/webhooks` refuse everything unless the secret env var is set and the signature is valid, and only move orders that are waiting for payment.
+- Stock is taken in one statement when an order is placed (products and variants) and returned when staff set an order to cancelled or refunded. Orders placed before this existed (the first one) never had stock taken, so cancelling them adds a unit that was never removed.
+- Bank-transfer orders start as `pending_payment`; cash on delivery starts in the crafting queue. Staff move a bank-transfer order forward once the money arrives.
+- Customer accounts and review submission have no storefront pages yet, so creating customers and reviews is staff-only in the API.
+- The only seed scripts left are `seed-reference-home.ts` and `seed-reference-match.ts`. The older ones were removed because re-running them overwrote live content. `seed-reference-match.ts` still writes "Placeholder" text into products with empty details.
+- `docs/SITE_REVIEW_2026-12-29.md` is the full review of the site with what was fixed and what remains.
+- Rate limiting is per server process; use a shared store if the site runs on several instances.
