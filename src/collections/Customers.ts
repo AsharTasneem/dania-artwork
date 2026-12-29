@@ -3,7 +3,10 @@ import { isStaff, isCustomer } from '../lib/auth-utils'
 
 export const Customers: CollectionConfig = {
   slug: 'customers',
-  auth: true,
+  auth: {
+    // The login cookie is only sent over https in production and never on cross-site requests
+    cookies: { secure: process.env.NODE_ENV === 'production', sameSite: 'Lax' },
+  },
   admin: {
     useAsTitle: 'email',
     group: 'E-Commerce',
@@ -12,7 +15,7 @@ export const Customers: CollectionConfig = {
   access: {
     // Staff see everyone; a customer sees only their own account
     read: ({ req: { user } }) => (isStaff(user) ? true : isCustomer(user) ? { id: { equals: user!.id } } : false),
-    create: () => true, // Public customer account registration
+    create: ({ req: { user } }) => isStaff(user), // no sign-up page exists yet; open registration would only collect spam accounts
     update: ({ req: { user } }) => (isStaff(user) ? true : isCustomer(user) ? { id: { equals: user!.id } } : false),
     delete: ({ req: { user } }) => (user as any)?.role === 'admin',
   },

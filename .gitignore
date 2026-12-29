@@ -41,3 +41,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# database dumps and one-off script scratch folders (dumps hold customer data)
+*.dump
+*.sql
+/scripts/staged_media/
+/scripts/temp_photos/
+
+# this project uses pnpm only
+package-lock.json
+
+# extra build folders used by test servers (NEXT_DIST_DIR)
+/.next-*

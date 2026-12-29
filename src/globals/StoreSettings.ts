@@ -1,5 +1,5 @@
 import type { GlobalConfig } from 'payload'
-import { isStaff } from '../lib/auth-utils'
+import { isAdmin, isStaff } from '../lib/auth-utils'
 
 export const StoreSettings: GlobalConfig = {
   slug: 'store-settings',
@@ -82,24 +82,36 @@ export const StoreSettings: GlobalConfig = {
           fields: [
             {
               name: 'bankName',
+              // Bank details are staff-only through the API; the confirmation page reads them on the server.
+              // Only admins may change them.
+              access: { read: ({ req: { user } }) => isStaff(user), update: ({ req: { user } }) => isAdmin(user) },
               type: 'text',
               label: 'Bank Name',
               defaultValue: 'Meezan Bank Limited',
             },
             {
               name: 'accountTitle',
+              // Bank details are staff-only through the API; the confirmation page reads them on the server.
+              // Only admins may change them.
+              access: { read: ({ req: { user } }) => isStaff(user), update: ({ req: { user } }) => isAdmin(user) },
               type: 'text',
               label: 'Account Title',
               defaultValue: 'Dania Artwork Studio',
             },
             {
               name: 'accountNumber',
+              // Bank details are staff-only through the API; the confirmation page reads them on the server.
+              // Only admins may change them.
+              access: { read: ({ req: { user } }) => isStaff(user), update: ({ req: { user } }) => isAdmin(user) },
               type: 'text',
               label: 'Account Number / IBAN',
               defaultValue: '0284-0103948291',
             },
             {
               name: 'raastId',
+              // Bank details are staff-only through the API; the confirmation page reads them on the server.
+              // Only admins may change them.
+              access: { read: ({ req: { user } }) => isStaff(user), update: ({ req: { user } }) => isAdmin(user) },
               type: 'text',
               label: 'Raast ID',
               defaultValue: '03001234567',
@@ -427,6 +439,36 @@ export const StoreSettings: GlobalConfig = {
             { name: 'messageCheckoutTooMany', type: 'text', defaultValue: 'Too many attempts. Please wait a few minutes and try again.' },
             { name: 'messageCheckoutShippingUnavailable', type: 'text', defaultValue: 'That delivery option is not available. Please choose another.' },
             { name: 'labelViewBag', type: 'text', defaultValue: 'View bag' },
+            { name: 'messageCheckoutChooseOption', type: 'text', defaultValue: 'Please choose an option for {title} on its product page.' },
+            { name: 'labelMainNavigation', type: 'text', defaultValue: 'Main menu' },
+            { name: 'labelSkipToContent', type: 'text', defaultValue: 'Skip to content' },
+            { name: 'labelBreadcrumb', type: 'text', defaultValue: 'Breadcrumb' },
+            { name: 'labelPreviousPage', type: 'text', defaultValue: 'Previous' },
+            { name: 'labelNextPage', type: 'text', defaultValue: 'Next' },
+            { name: 'labelPageOf', type: 'text', defaultValue: 'Page {page} of {total}' },
+            { name: 'labelPreviousSlide', type: 'text', defaultValue: 'Previous slide' },
+            { name: 'labelNextSlide', type: 'text', defaultValue: 'Next slide' },
+            { name: 'labelGoToSlide', type: 'text', defaultValue: 'Go to slide {n}' },
+            { name: 'labelPauseSlides', type: 'text', defaultValue: 'Pause slideshow' },
+            { name: 'labelPlaySlides', type: 'text', defaultValue: 'Play slideshow' },
+            {
+              name: 'orderStatusLabels',
+              type: 'textarea',
+              admin: { description: 'Words customers see for an order status, one per line as code: text. Keep the codes.' },
+              defaultValue: 'pending_payment: Waiting for payment\nin_crafting_queue: In the crafting queue\nartisan_crafting: Being made in the studio\nready_to_ship: Ready to ship\ndispatched: On its way\ndelivered: Delivered\ncancelled: Cancelled\nrefunded: Refunded',
+            },
+            {
+              name: 'paymentStatusLabels',
+              type: 'textarea',
+              admin: { description: 'Words customers see for a payment status, one per line as code: text. Keep the codes.' },
+              defaultValue: 'unpaid: Unpaid\npaid: Paid\nrefunded: Refunded\nfailed: Failed',
+            },
+            {
+              name: 'paymentMethodLabels',
+              type: 'textarea',
+              admin: { description: 'Words customers see for a payment method, one per line as code: text. Keep the codes.' },
+              defaultValue: 'cod: Cash on delivery\nbank_transfer: Bank transfer\nsafepay: Card or wallet\nstripe: International card',
+            },
             { name: 'labelCartItem', type: 'text', defaultValue: 'item' },
             { name: 'labelCartItems', type: 'text', defaultValue: 'items' },
             { name: 'messageFreeShippingAway', type: 'text', defaultValue: 'You are {amount} away from free shipping.' },

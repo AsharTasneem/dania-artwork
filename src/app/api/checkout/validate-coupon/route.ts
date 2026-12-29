@@ -17,7 +17,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ valid: false, message: labels.messageCheckoutTooMany }, { status: 429 })
     }
 
-    const { code, subtotal } = await request.json()
+    let body: any = null
+    try {
+      body = await request.json()
+    } catch {}
+    const { code, subtotal } = body || {}
 
     if (!code || typeof code !== 'string' || code.length > 60) {
       return NextResponse.json({ valid: false, message: labels.messageCouponMissing }, { status: 400 })
@@ -35,7 +39,7 @@ export async function POST(request: Request) {
     if (!result.ok) {
       return NextResponse.json(
         { valid: false, message: couponFailureMessage(labels, result.reason, discount?.minOrderValue) },
-        { status: result.reason === 'notFound' ? 404 : 400 },
+        { status: 400 }, // same status for every failure, so a missing code looks like an expired one
       )
     }
 

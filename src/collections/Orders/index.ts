@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isStaff, isCustomer } from '../../lib/auth-utils'
 import { updateProductSalesTotals } from './hooks/updateProductSalesTotals'
+import { restockOnCancel } from './hooks/restockOnCancel'
 
 export const Orders: CollectionConfig = {
   slug: 'orders',
@@ -17,7 +18,7 @@ export const Orders: CollectionConfig = {
     delete: ({ req: { user } }) => (user as any)?.role === 'admin',
   },
   hooks: {
-    afterChange: [updateProductSalesTotals],
+    afterChange: [updateProductSalesTotals, restockOnCancel],
   },
   fields: [
     {
@@ -162,8 +163,15 @@ export const Orders: CollectionConfig = {
       },
     },
     {
+      name: 'whatsappUpdates',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: { description: 'The customer asked for progress updates and courier tracking on WhatsApp.' },
+    },
+    {
       name: 'internalWorkshopNotes',
       type: 'textarea',
+      access: { read: ({ req: { user } }) => isStaff(user) },
       admin: {
         description: 'Private studio/workshop notes (e.g. frame varnish choice, yarn batch).',
       },

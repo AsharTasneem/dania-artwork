@@ -10,7 +10,7 @@ export const ProductTypes: CollectionConfig = {
     defaultColumns: ['name', 'slug', 'isActive', 'displayOrder'],
   },
   access: {
-    read: () => true,
+    read: ({ req: { user } }) => (isStaff(user) ? true : { isActive: { equals: true } }),
     create: ({ req: { user } }) => isStaff(user),
     update: ({ req: { user } }) => isStaff(user),
     delete: ({ req: { user } }) => (user as any)?.role === 'admin',

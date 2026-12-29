@@ -10,7 +10,7 @@ export const Reviews: CollectionConfig = {
   },
   access: {
     read: ({ req: { user } }) => (isStaff(user) ? true : { status: { equals: 'approved' } }),
-    create: () => true, // Submitted by customer
+    create: ({ req: { user } }) => isStaff(user), // no review form exists yet; open posting would be unlimited spam
     update: ({ req: { user } }) => isStaff(user), // Moderated by staff
     delete: ({ req: { user } }) => (user as any)?.role === 'admin',
   },
@@ -37,11 +37,13 @@ export const Reviews: CollectionConfig = {
       name: 'title',
       type: 'text',
       required: true,
+      maxLength: 120,
     },
     {
       name: 'comment',
       type: 'textarea',
       required: true,
+      maxLength: 2000,
     },
     {
       name: 'isVerifiedPurchase',

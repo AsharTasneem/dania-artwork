@@ -1,12 +1,15 @@
 import type { FieldHook } from 'payload'
 
-export const formatSlugValue = (val: string): string =>
-  val
+export const formatSlugValue = (val: string): string => {
+  const slug = val
     .toLowerCase()
     .trim()
-    .replace(/[^\w\s-]/g, '') // Remove non-word chars (accents/special chars)
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '') // Keep letters and numbers in any script (Urdu, accents), drop symbols
     .replace(/[\s_-]+/g, '-') // Replace spaces and underscores with a single dash
     .replace(/^-+|-+$/g, '') // Trim dashes from start and end
+  // A title made only of symbols would give an empty slug, and two empty slugs clash
+  return slug || `item-${Math.random().toString(36).slice(2, 8)}`
+}
 
 export const formatSlug =
   (fallbackField: string = 'name'): FieldHook =>

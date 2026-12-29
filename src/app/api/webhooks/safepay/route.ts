@@ -1,54 +1,33 @@
 import { NextResponse } from 'next/server'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
-import crypto from 'crypto'
+import { markOrderPaid, verifyBodyHmac } from '@/lib/webhooks'
 
+// Fails closed: nothing happens unless SAFEPAY_WEBHOOK_SECRET is set and the signature header is valid.
 export async function POST(request: Request) {
+  const secret = process.env.SAFEPAY_WEBHOOK_SECRET
+  if (!secret) {
+    return NextResponse.json({ error: 'Webhook is not configured.' }, { status: 503 })
+  }
+
   try {
     const rawBody = await request.text()
-    const signature = request.headers.get('x-sfpy-signature')
-    const secret = process.env.SAFEPAY_WEBHOOK_SECRET
-
-    // If secret configured, verify HMAC signature
-    if (secret && signature) {
-      const hmac = crypto.createHmac('sha256', secret).update(rawBody).digest('hex')
-      if (hmac !== signature) {
-        return NextResponse.json({ error: 'Invalid Safepay webhook signature.' }, { status: 400 })
-      }
+    if (!verifyBodyHmac(rawBody, request.headers.get('x-sfpy-signature'), secret)) {
+      return NextResponse.json({ error: 'Invalid Safepay webhook signature.' }, { status: 400 })
     }
 
-    const event = JSON.parse(rawBody)
+    let event: any
+    try {
+      event = JSON.parse(rawBody)
+    } catch {
+      return NextResponse.json({ error: 'Invalid body.' }, { status: 400 })
+    }
 
-    // Check for Safepay payment completed event
     if (event?.data?.status === 'PAID' || event?.event === 'payment.completed') {
-      const orderNumber = event?.data?.metadata?.order_id || event?.data?.tracker
-      if (orderNumber) {
-        const payload = await getPayload({ config: configPromise })
-        const ordersRes = await payload.find({
-          collection: 'orders',
-          where: {
-            orderNumber: { equals: orderNumber },
-          },
-          limit: 1,
-        })
-
-        if (ordersRes.docs && ordersRes.docs.length > 0) {
-          const order = ordersRes.docs[0]
-          await payload.update({
-            collection: 'orders',
-            id: order.id,
-            data: {
-              paymentStatus: 'paid',
-              status: 'in_crafting_queue',
-            },
-          })
-        }
-      }
+      await markOrderPaid(event?.data?.metadata?.order_id || event?.data?.tracker)
     }
 
     return NextResponse.json({ received: true })
   } catch (error) {
-    console.error('Safepay webhook error:', error)
+    console.error('Safepay webhook error:', error instanceof Error ? error.message : 'unknown error')
     return NextResponse.json({ error: 'Webhook processing error.' }, { status: 500 })
   }
 }

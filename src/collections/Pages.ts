@@ -10,7 +10,6 @@ import { ImageTextSectionBlock } from '../blocks/ImageTextSection/config'
 import { RichTextSectionBlock } from '../blocks/RichTextSection/config'
 import { TestimonialsBlock } from '../blocks/Testimonials/config'
 import { ContactSectionBlock } from '../blocks/ContactSection/config'
-import { FaqAccordionBlock } from '../blocks/FaqAccordion/config'
 import { EditorialHeroBlock } from '../blocks/EditorialHero/config'
 import { StatementTextBlock } from '../blocks/StatementText/config'
 import { FeaturedProductsBlock } from '../blocks/FeaturedProducts/config'
@@ -124,7 +123,6 @@ export const Pages: CollectionConfig = {
         RichTextSectionBlock,
         TestimonialsBlock,
         ContactSectionBlock,
-        FaqAccordionBlock,
       ],
     },
     {

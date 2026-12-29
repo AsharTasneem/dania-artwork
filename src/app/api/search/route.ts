@@ -1,13 +1,19 @@
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
-import configPromise from '@/payload.config'
+import configPromise from '@payload-config'
+import { clientKey, isRateLimited } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: Request) {
   try {
+    if (isRateLimited(`search:${clientKey(request)}`, 60 * 1000, 40)) {
+      return NextResponse.json({ query: '', total: 0, products: [] }, { status: 429 })
+    }
+
     const { searchParams } = new URL(request.url)
-    const q = (searchParams.get('q') || '').trim().slice(0, 100)
+    // % and _ are wildcards in a LIKE search; strip them so a visitor cannot turn one search into a scan
+    const q = (searchParams.get('q') || '').replace(/[%_\\]/g, ' ').trim().slice(0, 100)
 
     if (!q) {
       return NextResponse.json({ query: '', total: 0, products: [] })
@@ -74,9 +80,6 @@ export async function GET(request: Request) {
     })
   } catch (error: any) {
     console.error('Search API error:', error)
-    return NextResponse.json(
-      { error: 'Failed to search products', products: [] },
-      { status: 500 }
-    )
+    return NextResponse.json({ products: [] }, { status: 500 })
   }
 }

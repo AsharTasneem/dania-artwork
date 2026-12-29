@@ -24,8 +24,6 @@ export function getLinkHref(item: {
           return `/${slug}`
         case 'categories':
           return `/category/${slug}`
-        case 'collections':
-          return `/collections/${slug}`
         case 'product-types':
           return `/types/${slug}`
         case 'products':
@@ -36,6 +34,7 @@ export function getLinkHref(item: {
     }
   }
 
-  // Fallback to url, buttonUrl, linkUrl, or '#'
-  return item?.url || item?.buttonUrl || item?.linkUrl || '#'
+  // Fallback to url, buttonUrl, linkUrl, or '#'. Only this site, web, mail and phone addresses are allowed.
+  const raw = item?.url || item?.buttonUrl || item?.linkUrl
+  return typeof raw === 'string' && /^(https?:|mailto:|tel:|\/|#)/i.test(raw.trim()) ? raw.trim() : '#'
 }

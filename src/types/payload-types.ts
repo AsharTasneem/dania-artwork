@@ -753,6 +753,10 @@ export interface Order {
    */
   customerNotes?: string | null;
   /**
+   * The customer asked for progress updates and courier tracking on WhatsApp.
+   */
+  whatsappUpdates?: boolean | null;
+  /**
    * Private studio/workshop notes (e.g. frame varnish choice, yarn batch).
    */
   internalWorkshopNotes?: string | null;
@@ -1523,7 +1527,7 @@ export interface Page {
             /**
              * Primary uppercase community callout.
              */
-            headline: string;
+            headline?: string | null;
             instagramUrl?: string | null;
             /**
              * Array of lifestyle customer photos (5 columns x 2 rows in reference asset).
@@ -1637,7 +1641,7 @@ export interface Page {
             blockType: 'richText';
           }
         | {
-            title: string;
+            title?: string | null;
             /**
              * Optional artisanal endorsement callout.
              */
@@ -1712,23 +1716,6 @@ export interface Page {
             id?: string | null;
             blockName?: string | null;
             blockType: 'contactSection';
-          }
-        | {
-            /**
-             * Section title (e.g. Frequently Asked Questions).
-             */
-            title?: string | null;
-            /**
-             * Short intro text explaining the FAQ.
-             */
-            description?: string | null;
-            /**
-             * WhatsApp number for custom inquiries (e.g. +92 300 1234567).
-             */
-            supportWhatsapp?: string | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'faqAccordion';
           }
       )[]
     | null;
@@ -2228,6 +2215,7 @@ export interface OrdersSelect<T extends boolean = true> {
   trackingNumber?: T;
   courierName?: T;
   customerNotes?: T;
+  whatsappUpdates?: T;
   internalWorkshopNotes?: T;
   items?:
     | T
@@ -2652,15 +2640,6 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
-        faqAccordion?:
-          | T
-          | {
-              title?: T;
-              description?: T;
-              supportWhatsapp?: T;
-              id?: T;
-              blockName?: T;
-            };
       };
   seo?:
     | T
@@ -3038,7 +3017,7 @@ export interface HomepageLayout {
         /**
          * Primary uppercase community callout.
          */
-        headline: string;
+        headline?: string | null;
         instagramUrl?: string | null;
         /**
          * Array of lifestyle customer photos (5 columns x 2 rows in reference asset).
@@ -3152,7 +3131,7 @@ export interface HomepageLayout {
         blockType: 'richText';
       }
     | {
-        title: string;
+        title?: string | null;
         /**
          * Optional artisanal endorsement callout.
          */
@@ -3682,6 +3661,30 @@ export interface StoreSetting {
   messageCheckoutTooMany?: string | null;
   messageCheckoutShippingUnavailable?: string | null;
   labelViewBag?: string | null;
+  messageCheckoutChooseOption?: string | null;
+  labelMainNavigation?: string | null;
+  labelSkipToContent?: string | null;
+  labelBreadcrumb?: string | null;
+  labelPreviousPage?: string | null;
+  labelNextPage?: string | null;
+  labelPageOf?: string | null;
+  labelPreviousSlide?: string | null;
+  labelNextSlide?: string | null;
+  labelGoToSlide?: string | null;
+  labelPauseSlides?: string | null;
+  labelPlaySlides?: string | null;
+  /**
+   * Words customers see for an order status, one per line as code: text. Keep the codes.
+   */
+  orderStatusLabels?: string | null;
+  /**
+   * Words customers see for a payment status, one per line as code: text. Keep the codes.
+   */
+  paymentStatusLabels?: string | null;
+  /**
+   * Words customers see for a payment method, one per line as code: text. Keep the codes.
+   */
+  paymentMethodLabels?: string | null;
   labelCartItem?: string | null;
   labelCartItems?: string | null;
   messageFreeShippingAway?: string | null;
@@ -4245,6 +4248,21 @@ export interface StoreSettingsSelect<T extends boolean = true> {
   messageCheckoutTooMany?: T;
   messageCheckoutShippingUnavailable?: T;
   labelViewBag?: T;
+  messageCheckoutChooseOption?: T;
+  labelMainNavigation?: T;
+  labelSkipToContent?: T;
+  labelBreadcrumb?: T;
+  labelPreviousPage?: T;
+  labelNextPage?: T;
+  labelPageOf?: T;
+  labelPreviousSlide?: T;
+  labelNextSlide?: T;
+  labelGoToSlide?: T;
+  labelPauseSlides?: T;
+  labelPlaySlides?: T;
+  orderStatusLabels?: T;
+  paymentStatusLabels?: T;
+  paymentMethodLabels?: T;
   labelCartItem?: T;
   labelCartItems?: T;
   messageFreeShippingAway?: T;

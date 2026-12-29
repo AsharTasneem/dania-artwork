@@ -10,7 +10,8 @@ export const Categories: CollectionConfig = {
     defaultColumns: ['name', 'slug', 'parent', 'isVisible', 'displayOrder'],
   },
   access: {
-    read: () => true,
+    // Hidden categories stay private; the storefront reads on the server
+    read: ({ req: { user } }) => (isStaff(user) ? true : { isVisible: { equals: true } }),
     create: ({ req: { user } }) => isStaff(user),
     update: ({ req: { user } }) => isStaff(user),
     delete: ({ req: { user } }) => (user as any)?.role === 'admin',

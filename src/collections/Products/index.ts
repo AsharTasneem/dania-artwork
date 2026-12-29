@@ -1,6 +1,5 @@
 import type { CollectionConfig } from 'payload'
 import { isStaff } from '../../lib/auth-utils'
-import { revalidateProduct } from './hooks/revalidateProduct'
 import { formatSlug } from '../../lib/format-slug'
 
 export const Products: CollectionConfig = {
@@ -16,9 +15,6 @@ export const Products: CollectionConfig = {
     create: ({ req: { user } }) => isStaff(user),
     update: ({ req: { user } }) => isStaff(user),
     delete: ({ req: { user } }) => (user as any)?.role === 'admin',
-  },
-  hooks: {
-    afterChange: [revalidateProduct],
   },
   fields: [
     {

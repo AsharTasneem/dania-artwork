@@ -3,6 +3,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { s3Storage } from '@payloadcms/storage-s3'
 import path from 'path'
+import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
 // Collections
@@ -35,6 +36,14 @@ import { AnnouncementBar } from './globals/AnnouncementBar'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+// In production the secret and database address must be set; a built-in fallback would be a public secret.
+const isProduction = process.env.NODE_ENV === 'production'
+const secret = process.env.PAYLOAD_SECRET
+const databaseUri = process.env.DATABASE_URI
+if (isProduction && (!secret || !databaseUri)) {
+  throw new Error('PAYLOAD_SECRET and DATABASE_URI must both be set in production.')
+}
 
 export default buildConfig({
   admin: {
@@ -72,14 +81,18 @@ export default buildConfig({
     AnnouncementBar,
   ],
   editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET || 'dania-artwork-secure-secret-placeholder-for-dev-f9a8b7c6d5e4',
+  secret: secret || 'development-only-secret-do-not-use-in-production',
+  sharp, // resizes uploaded images (thumbnail, card, hero sizes)
+  // Stops one query from asking the API for an enormous amount of linked data
+  graphQL: { maxComplexity: 1000 },
   typescript: {
     outputFile: path.resolve(dirname, 'types/payload-types.ts'),
   },
   db: postgresAdapter({
     push: false,
     pool: {
-      connectionString: process.env.DATABASE_URI || 'postgresql://postgres:postgres@127.0.0.1:5432/dania_artwork',
+      // Development fallback is the Docker database from docker-compose.yml
+      connectionString: databaseUri || 'postgresql://postgres:postgres@127.0.0.1:5435/dania_artwork',
     },
   }),
   plugins: [

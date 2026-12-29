@@ -21,6 +21,8 @@ export const Discounts: CollectionConfig = {
       required: true,
       unique: true,
       index: true,
+      // Customers can type it in any case; the site always compares upper case
+      hooks: { beforeValidate: [({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value)] },
       admin: {
         description: 'Uppercase coupon code (e.g. WELCOME10, SUMMERDROP, EID2026).',
       },

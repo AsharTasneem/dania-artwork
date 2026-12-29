@@ -5,6 +5,7 @@ import * as migration_20261212_150145_menu_card_cta from './20261212_150145_menu
 import * as migration_20261212_150213_drop_menu_card_url from './20261212_150213_drop_menu_card_url';
 import * as migration_20261212_151429_contact_messages from './20261212_151429_contact_messages';
 import * as migration_20261228_092330_checkout_hardening from './20261228_092330_checkout_hardening';
+import * as migration_20261229_065046_review_fixes from './20261229_065046_review_fixes';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261228_092330_checkout_hardening.up,
     down: migration_20261228_092330_checkout_hardening.down,
-    name: '20261228_092330_checkout_hardening'
+    name: '20261228_092330_checkout_hardening',
+  },
+  {
+    up: migration_20261229_065046_review_fixes.up,
+    down: migration_20261229_065046_review_fixes.down,
+    name: '20261229_065046_review_fixes'
   },
 ];

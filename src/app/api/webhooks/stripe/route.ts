@@ -1,47 +1,34 @@
 import { NextResponse } from 'next/server'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { markOrderPaid, verifyStripeSignature } from '@/lib/webhooks'
 
+// Fails closed: nothing happens unless STRIPE_WEBHOOK_SECRET is set and the signature is valid.
 export async function POST(request: Request) {
+  const secret = process.env.STRIPE_WEBHOOK_SECRET
+  if (!secret) {
+    return NextResponse.json({ error: 'Webhook is not configured.' }, { status: 503 })
+  }
+
   try {
     const rawBody = await request.text()
-    const signature = request.headers.get('stripe-signature')
-    const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET
+    if (!verifyStripeSignature(rawBody, request.headers.get('stripe-signature'), secret)) {
+      return NextResponse.json({ error: 'Invalid signature.' }, { status: 400 })
+    }
 
-    // Basic structure for Stripe webhook verification
-    const event = JSON.parse(rawBody)
+    let event: any
+    try {
+      event = JSON.parse(rawBody)
+    } catch {
+      return NextResponse.json({ error: 'Invalid body.' }, { status: 400 })
+    }
 
-    if (event.type === 'checkout.session.completed' || event.type === 'payment_intent.succeeded') {
-      const session = event.data?.object
-      const orderNumber = session?.metadata?.orderNumber || session?.client_reference_id
-
-      if (orderNumber) {
-        const payload = await getPayload({ config: configPromise })
-        const ordersRes = await payload.find({
-          collection: 'orders',
-          where: {
-            orderNumber: { equals: orderNumber },
-          },
-          limit: 1,
-        })
-
-        if (ordersRes.docs && ordersRes.docs.length > 0) {
-          const order = ordersRes.docs[0]
-          await payload.update({
-            collection: 'orders',
-            id: order.id,
-            data: {
-              paymentStatus: 'paid',
-              status: 'in_crafting_queue',
-            },
-          })
-        }
-      }
+    if (event?.type === 'checkout.session.completed' || event?.type === 'payment_intent.succeeded') {
+      const object = event.data?.object
+      await markOrderPaid(object?.metadata?.orderNumber || object?.client_reference_id)
     }
 
     return NextResponse.json({ received: true })
   } catch (error) {
-    console.error('Stripe webhook processing error:', error)
-    return NextResponse.json({ error: 'Stripe webhook error.' }, { status: 500 })
+    console.error('Stripe webhook processing error:', error instanceof Error ? error.message : 'unknown error')
+    return NextResponse.json({ error: 'Webhook processing error.' }, { status: 500 })
   }
 }

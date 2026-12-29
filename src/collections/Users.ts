@@ -3,7 +3,10 @@ import { isAdmin, isStaff } from '../lib/auth-utils'
 
 export const Users: CollectionConfig = {
   slug: 'users',
-  auth: true,
+  auth: {
+    // The login cookie is only sent over https in production and never on cross-site requests
+    cookies: { secure: process.env.NODE_ENV === 'production', sameSite: 'Lax' },
+  },
   admin: {
     useAsTitle: 'email',
     group: 'System',
@@ -25,7 +28,7 @@ export const Users: CollectionConfig = {
       name: 'role',
       type: 'select',
       required: true,
-      defaultValue: 'admin',
+      defaultValue: 'artisan_assistant', // a new account gets the lower role unless an admin picks otherwise
       options: [
         { label: 'Administrator (Full Access)', value: 'admin' },
         { label: 'Artisan Workshop Assistant', value: 'artisan_assistant' },
