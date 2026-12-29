@@ -48,7 +48,7 @@ export function TestimonialsSection({ data }: TestimonialsProps) {
             return (
               <div
                 key={item.id || index}
-                className="bg-white p-8 border border-[var(--color-border-subtle)] flex flex-col justify-between shadow-xs transition-shadow hover:shadow-md"
+                className="bg-white p-8 border border-[var(--color-border-subtle)] flex flex-col justify-between shadow-sm transition-shadow hover:shadow-md"
               >
                 <div>
                   {/* Star Rating */}
@@ -56,13 +56,13 @@ export function TestimonialsSection({ data }: TestimonialsProps) {
                     {Array.from({ length: 5 }).map((_, i) => (
                       <Star
                         key={i}
-                        className={`w-4 h-4 ${i < rating ? 'fill-current' : 'text-stone-300'}`}
+                        className={`w-4 h-4 ${i < rating ? 'fill-current' : 'text-[var(--color-border-strong)]'}`}
                       />
                     ))}
                   </div>
 
                   {/* Quote */}
-                  <p className="text-sm font-sans text-stone-700 italic leading-relaxed mb-6">
+                  <p className="text-sm font-sans text-[var(--color-text-secondary)] italic leading-relaxed mb-6">
                     &ldquo;{item.quote}&rdquo;
                   </p>
                 </div>
@@ -70,7 +70,7 @@ export function TestimonialsSection({ data }: TestimonialsProps) {
                 {/* Author Info */}
                 <div className="flex items-center space-x-3 pt-4 border-t border-[var(--color-border-subtle)]">
                   {item.avatar?.url ? (
-                    <div className="relative w-10 h-10 rounded-full overflow-hidden shrink-0 border border-stone-200">
+                    <div className="relative w-10 h-10 rounded-full overflow-hidden shrink-0 border border-[var(--color-border-subtle)]">
                       <Image src={item.avatar.url} alt={item.author || ''} fill className="object-cover" />
                     </div>
                   ) : (
@@ -81,12 +81,12 @@ export function TestimonialsSection({ data }: TestimonialsProps) {
 
                   <div>
                     {item.author && (
-                      <h4 className="text-xs uppercase font-sans font-semibold tracking-wider text-[var(--color-text-primary)]">
+                      <h3 className="text-xs uppercase font-sans font-semibold tracking-wider text-[var(--color-text-primary)]">
                         {item.author}
-                      </h4>
+                      </h3>
                     )}
                     {item.authorTitle && (
-                      <span className="text-[10px] text-[var(--color-text-secondary)] block">
+                      <span className="text-xs text-[var(--color-text-secondary)] block">
                         {item.authorTitle}
                       </span>
                     )}

@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import Image from 'next/image'
 import { Pause, Play } from 'lucide-react'
-import { asArray, withContent } from '@/lib/cms'
+import { asArray, hasText, withContent } from '@/lib/cms'
 
 // Whole number from 0 to 5, whatever the editor typed (repeat() throws on a negative count)
 const clampRating = (value: unknown) => Math.min(5, Math.max(0, Math.round(Number(value) || 0)))
@@ -50,7 +50,7 @@ export function ReviewCarousel({ data }: { data: any }) {
         <div className="marquee relative min-w-0 flex-1 overflow-hidden rounded-[14px]" data-paused={paused}>
           <ul className="marquee-track">
             {loop.map((review, i) => (
-              <li key={i} aria-hidden={i >= reviews.length} className="mr-5 flex h-[350px] w-[300px] shrink-0 flex-col rounded-[14px] bg-[#f4f3f1] px-[38px] py-9 sm:w-[400px]">
+              <li key={i} aria-hidden={i >= reviews.length} className="mr-5 flex h-[350px] w-[300px] shrink-0 flex-col rounded-[14px] bg-[var(--color-surface-subtle)] px-[38px] py-9 sm:w-[400px]">
                 <Stars rating={review.rating ?? 5} />
                 <blockquote className="mt-10 text-base leading-relaxed">{review.quote}</blockquote>
                 {review.author && <p className="mt-auto text-sm">{review.author}</p>}
@@ -60,10 +60,10 @@ export function ReviewCarousel({ data }: { data: any }) {
           <button
             type="button"
             onClick={() => setPaused((p) => !p)}
-            aria-label={(paused ? data.playLabel : data.pauseLabel) || undefined}
             className="absolute bottom-4 right-4 flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-lg bg-white/90"
           >
-            {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+            {paused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
+            {hasText(paused ? data.playLabel : data.pauseLabel) && <span className="sr-only">{paused ? data.playLabel : data.pauseLabel}</span>}
           </button>
         </div>
       </div>

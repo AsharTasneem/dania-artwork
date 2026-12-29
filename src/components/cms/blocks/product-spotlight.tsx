@@ -21,7 +21,7 @@ export async function ProductSpotlight({ data }: { data: any }) {
 
   const chosen = asArray(data?.images).filter((m: any) => m?.url)
   const own = asArray(product.images).map((row: any) => row?.image).filter((m: any) => m?.url)
-  const images = (chosen.length ? chosen : own).slice(0, 5)
+  const images = (chosen.length ? chosen : own).slice(0, 3)
   const [main, ...thumbs] = images
 
   // Pass only public fields to the client component
@@ -49,12 +49,12 @@ export async function ProductSpotlight({ data }: { data: any }) {
         {hasText(data?.title) && <h2 className="section-title mb-8">{data.title}</h2>}
 
         <div className="grid gap-3 lg:grid-cols-[421fr_405fr_486fr]">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[10px] bg-[var(--color-surface-subtle)] lg:aspect-auto lg:h-[580px]">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[var(--color-surface-subtle)] lg:aspect-auto lg:h-[580px]">
             {main && <Image src={main.url} alt={main.alt || product.title} fill sizes="(max-width: 1024px) 100vw, 33vw" className="object-cover" />}
           </div>
-          <div className={`grid gap-3 lg:h-[580px] ${thumbs.length > 2 ? 'grid-cols-2 lg:grid-rows-2' : 'grid-cols-2'}`}>
+          <div className={`grid gap-3 lg:h-[580px] ${thumbs.length > 1 ? 'grid-cols-2 lg:grid-cols-1 lg:grid-rows-2' : 'grid-cols-1'}`}>
             {thumbs.map((image: any, i: number) => (
-              <div key={i} className="relative min-h-[14rem] overflow-hidden rounded-[10px] bg-[var(--color-surface-subtle)] lg:min-h-0">
+              <div key={i} className="relative min-h-[14rem] overflow-hidden rounded-xl bg-[var(--color-surface-subtle)] lg:min-h-0">
                 <Image src={image.url} alt={image.alt || product.title} fill sizes="(max-width: 1024px) 50vw, 16vw" className="object-cover" />
               </div>
             ))}

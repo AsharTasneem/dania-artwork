@@ -14,7 +14,6 @@ const config: Config = {
           bg: 'var(--color-canvas-bg)',
         },
         surface: {
-          white: 'var(--color-surface-white)',
           subtle: 'var(--color-surface-subtle)',
           overlay: 'var(--color-surface-overlay)',
         },

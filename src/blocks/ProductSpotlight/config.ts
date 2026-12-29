@@ -10,6 +10,6 @@ export const ProductSpotlightBlock: Block = {
     { name: 'images', type: 'upload', relationTo: 'media', hasMany: true, admin: { description: 'Up to three. Leave empty to use the product photos.' } },
     { name: 'tag', type: 'text' },
     { name: 'description', type: 'textarea' },
-    { name: 'viewProductLabel', type: 'text', defaultValue: 'View product' },
+    { name: 'viewProductLabel', type: 'text' },
   ],
 }

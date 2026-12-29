@@ -7,8 +7,8 @@ export const ReviewCarouselBlock: Block = {
     { name: 'title', type: 'text' },
     { name: 'description', type: 'textarea' },
     { name: 'ratingText', type: 'text' },
-    { name: 'pauseLabel', type: 'text', defaultValue: 'Pause reviews' },
-    { name: 'playLabel', type: 'text', defaultValue: 'Play reviews' },
+    { name: 'pauseLabel', type: 'text' },
+    { name: 'playLabel', type: 'text' },
     { name: 'avatars', type: 'upload', relationTo: 'media', hasMany: true },
     {
       name: 'reviews',

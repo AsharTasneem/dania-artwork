@@ -70,7 +70,7 @@ export function EditorialHero({ data }: { data: any }) {
           </h1>
         )}
         {hasText(data?.text) && <p className="mt-6 max-w-[440px] text-base leading-relaxed text-white/85 sm:text-lg">{data.text}</p>}
-        {button?.label && (
+        {hasText(button?.label) && (
           <Link
             href={getLinkHref(button)}
             target={button.newTab ? '_blank' : undefined}

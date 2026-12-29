@@ -33,6 +33,14 @@ export function RichTextSection({ data }: RichTextProps) {
   )
 }
 
+// A node counts as content when it, or anything inside it, holds text, a link or a line break
+const hasContent = (node: any): boolean => {
+  if (!node || typeof node !== 'object') return false
+  if (node.type === 'linebreak' || node.type === 'link') return true
+  if (typeof node.text === 'string' && node.text.trim().length > 0) return true
+  return asArray(node.children).some(hasContent)
+}
+
 export function LexicalNodeRenderer({ nodes }: { nodes: any[] }) {
   const list = asArray(nodes)
   if (list.length === 0) return null
@@ -61,10 +69,7 @@ export function LexicalNodeRenderer({ nodes }: { nodes: any[] }) {
             )
           }
           case 'paragraph': {
-            const kids = asArray(node.children)
-            if (kids.length === 0) return null
-            const hasText = kids.some((c: any) => typeof c?.text === 'string' && c.text.trim().length > 0)
-            if (!hasText) return null
+            if (!hasContent(node)) return null
 
             return (
               <p key={index} className="mb-4 text-sm sm:text-sm leading-relaxed text-[var(--color-text-primary)] font-sans">
@@ -96,10 +101,15 @@ export function LexicalNodeRenderer({ nodes }: { nodes: any[] }) {
           case 'text': {
             if (typeof node.text !== 'string') return null
             let textElement: React.ReactNode = node.text
+            if (node.format & 16) textElement = <code key="c">{textElement}</code>
             if (node.format & 1) textElement = <strong key="b">{textElement}</strong>
             if (node.format & 2) textElement = <em key="i">{textElement}</em>
+            if (node.format & 8) textElement = <u key="u">{textElement}</u>
+            if (node.format & 4) textElement = <s key="s">{textElement}</s>
             return <React.Fragment key={index}>{textElement}</React.Fragment>
           }
+          case 'linebreak':
+            return <br key={index} />
           case 'link':
             return (
               <a

@@ -42,7 +42,7 @@ export function StatementText({ data }: { data: any }) {
   return (
     <section className="pt-24 lg:pt-[11.25rem]">
       <div className="editorial-container flex flex-col items-center text-center">
-        <p ref={textRef} className="max-w-[1120px] font-serif text-[2.125rem] leading-[1.1] tracking-[-0.015em] sm:text-[clamp(3rem,5.14vw,4.625rem)]">
+        <p ref={textRef} className="statement max-w-[1120px] font-serif text-[2.125rem] leading-[1.1] tracking-[-0.015em] sm:text-[clamp(3rem,5.14vw,4.625rem)]">
           {parts.map((part, i) => (
             <React.Fragment key={part.id || i}>
               {hasText(part.text) && words(part.text, String(i))}

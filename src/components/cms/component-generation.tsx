@@ -9,7 +9,6 @@ import { ImageTextSection } from '@/components/cms/blocks/image-text-section'
 import { RichTextSection } from '@/components/cms/blocks/rich-text-section'
 import { TestimonialsSection } from '@/components/cms/blocks/testimonials'
 import { ContactSection } from '@/components/cms/blocks/contact-section'
-import { FaqAccordion } from '@/components/cms/blocks/faq-accordion'
 import { EditorialHero } from '@/components/cms/blocks/editorial-hero'
 import { StatementText } from '@/components/cms/blocks/statement-text'
 import { FeaturedProducts } from '@/components/cms/blocks/featured-products'
@@ -30,7 +29,6 @@ export const COMPONENT_REGISTRY: Record<string, React.ComponentType<any>> = {
   richText: RichTextSection,
   testimonials: TestimonialsSection,
   contactSection: ContactSection,
-  faqAccordion: FaqAccordion,
   editorialHero: EditorialHero,
   statementText: StatementText,
   featuredProducts: FeaturedProducts,
@@ -40,6 +38,16 @@ export const COMPONENT_REGISTRY: Record<string, React.ComponentType<any>> = {
   productSpotlight: ProductSpotlight,
   faqPanel: FaqPanel,
 }
+
+const SELF_ANIMATED = new Set([
+  'editorialHero',
+  'statementText',
+  'heroSlider',
+  'promoSplitBanners',
+  'categoryQuadGrid',
+  'featuredProducts',
+  'productShowcase',
+])
 
 export interface BlockData {
   blockType: string
@@ -81,7 +89,8 @@ export function ComponentGenerator({ blocks }: ComponentGeneratorProps) {
 
         // Render component in the exact order received from Payload
         // Editorial sections slide up as they enter; the hero and statement animate themselves
-        if (['editorialHero', 'statementText', 'heroSlider'].includes(block.blockType)) {
+        // Blocks that reveal their own items (promoSplitBanners, categoryQuadGrid, featuredProducts, productShowcase) are not wrapped twice
+        if (SELF_ANIMATED.has(block.blockType)) {
           return <Component key={block.id || index} data={block} />
         }
         return (

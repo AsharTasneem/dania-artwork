@@ -366,6 +366,16 @@
   }
 }
 
+/* Statement words: dimmed from the first paint so they do not flash when scripts load */
+.statement [data-word] {
+  opacity: 0.15;
+}
+@media (scripting: none) {
+  .statement [data-word] {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee {
     overflow-x: auto;
@@ -381,6 +391,12 @@
   .fade-in,
   .fade-out {
     animation: none;
+  }
+  .statement [data-word] {
+    opacity: 1;
+  }
+  .marquee-track li[aria-hidden='true'] {
+    display: none;
   }
   .collapse {
     transition: none;

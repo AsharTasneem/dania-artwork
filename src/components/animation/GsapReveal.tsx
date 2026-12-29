@@ -9,6 +9,17 @@ if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger)
 }
 
+// Late layout changes (images, web fonts) move trigger points, so measure again once after they settle
+let refreshScheduled = false
+function scheduleRefreshAfterLoad() {
+  if (typeof window === 'undefined' || refreshScheduled) return
+  refreshScheduled = true
+  const refresh = () => ScrollTrigger.refresh()
+  if (document.readyState === 'complete') refresh()
+  else window.addEventListener('load', refresh, { once: true })
+  document.fonts?.ready?.then(refresh).catch(() => {})
+}
+
 interface GsapRevealProps {
   children: React.ReactNode
   className?: string
@@ -36,6 +47,7 @@ export function GsapReveal({
     if (prefersReducedMotion || !containerRef.current) return
 
     const el = containerRef.current
+    scheduleRefreshAfterLoad()
 
     // Grids and rows: reveal each item as it scrolls in. Items already on screen at load are left
     // alone (the page animates those in with CSS), so the first row never flashes.
@@ -59,6 +71,9 @@ export function GsapReveal({
               stagger: stagger || 0.08,
               ease: 'power3.out',
               overwrite: true,
+              onComplete: () => {
+                gsap.set(batch, { clearProps: 'willChange,transform' })
+              },
             }),
         })
       }, el)
@@ -92,6 +107,9 @@ export function GsapReveal({
           delay,
           stagger: stagger || 0,
           ease: 'power3.out',
+          onComplete: () => {
+            gsap.set(targets, { clearProps: 'willChange,transform' })
+          },
           scrollTrigger: {
             trigger: el,
             start: 'top 88%',

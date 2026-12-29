@@ -16,22 +16,26 @@ interface CategoryGridProps {
   }
 }
 
+// Tile title: the editor's override, then the category's own name. (item.label is the call-to-action text.)
+const tileTitle = (item: any): string => {
+  const cat = item?.category && typeof item.category === 'object' ? item.category : null
+  return String(item?.labelOverride || cat?.name || cat?.title || '').trim()
+}
+
 export function CategoryGrid({ data }: CategoryGridProps) {
   const rawList = data?.categories || data?.items || []
   if (!rawList || !Array.isArray(rawList) || rawList.length === 0) return null
 
-  // Filter items that have at least a label or a category assigned
+  // Keep tiles that have a title, an image or a link; an empty row in the admin is skipped
   const validItems = rawList.filter((item) => {
-    const label = (
-      item?.labelOverride ||
-      item?.label ||
-      (typeof item?.category === 'object' && item?.category !== null
-        ? item?.category?.name || item?.category?.title
-        : '') ||
-      item?.customLabel ||
-      ''
-    ).trim()
-    return label.length > 0
+    if (!item || typeof item !== 'object') return false
+    const cat = typeof item.category === 'object' ? item.category : null
+    return (
+      tileTitle(item).length > 0 ||
+      Boolean(item.customImage?.url) ||
+      Boolean(cat?.thumbnail?.url || cat?.coverImage?.url || cat?.image?.url) ||
+      getLinkHref(item) !== '#'
+    )
   })
 
   if (validItems.length === 0) return null
@@ -63,15 +67,7 @@ export function CategoryGrid({ data }: CategoryGridProps) {
           {/* Luxury 4-Card Artisanal Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
             {validItems.map((item, index) => {
-              const label = (
-                item.labelOverride ||
-                item.label ||
-                (typeof item.category === 'object' && item.category !== null
-                  ? item.category?.name || item.category?.title
-                  : '') ||
-                item.customLabel ||
-                ''
-              ).trim()
+              const label = tileTitle(item)
 
               // Dynamic Image resolution
               const customImgUrl =
@@ -90,8 +86,7 @@ export function CategoryGrid({ data }: CategoryGridProps) {
                 typeof item.category === 'object' && typeof item.category?.image === 'object'
                   ? item.category?.image?.url
                   : null
-              const fallbackImgUrl = typeof item.image === 'object' ? item.image?.url : null
-              const imageUrl = customImgUrl || catThumbnail || catCover || catImgUrl || fallbackImgUrl
+              const imageUrl = customImgUrl || catThumbnail || catCover || catImgUrl
 
               const imageAlt =
                 (typeof item.customImage === 'object' ? item.customImage?.alt : null) ||
@@ -101,20 +96,20 @@ export function CategoryGrid({ data }: CategoryGridProps) {
                 label
 
               // Dynamic Link resolution
-              const cmsHref = getLinkHref(item.cta || item)
+              const cmsHref = getLinkHref(item)
               const linkHref =
                 cmsHref && cmsHref !== '#'
                   ? cmsHref
                   : typeof item.category === 'object' && item.category?.slug
                   ? `/shop?category=${item.category.slug}`
-                  : item.customUrl || '/shop'
+                  : '/shop'
 
-              const isNewTab = Boolean(item.newTab || item.cta?.newTab)
+              const isNewTab = Boolean(item.newTab)
               const target = isNewTab ? '_blank' : undefined
               const rel = isNewTab ? 'noopener noreferrer' : undefined
 
               // Dynamic CTA label if set in CMS
-              const ctaLabel = (item.cta?.label || item.label || '').trim()
+              const ctaLabel = String(item.label || '').trim()
               const displayAction = ctaLabel
 
               const paddedIndex = String(index + 1).padStart(2, '0')
@@ -134,7 +129,7 @@ export function CategoryGrid({ data }: CategoryGridProps) {
                       alt={imageAlt}
                       fill
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                      className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-108"
+                      className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                     />
                   ) : (
                     <div className="absolute inset-0 bg-gradient-to-br from-[#f2eee9] via-[#e8e2d8] to-[#ded6c9] group-hover:scale-105 transition-transform duration-700" />
@@ -145,7 +140,7 @@ export function CategoryGrid({ data }: CategoryGridProps) {
 
                   {/* Top Floating Artisanal Index Pill */}
                   <div className="relative z-10 flex items-center justify-between w-full">
-                    <span className="px-2.5 py-1 text-[11px] font-sans font-semibold text-stone-800 bg-white/90 backdrop-blur-md rounded-full shadow-2xs group-hover:bg-white group-hover:scale-105 transition-all">
+                    <span className="px-2.5 py-1 text-[11px] font-sans font-semibold text-stone-800 bg-white/90 backdrop-blur-md rounded-full shadow-sm group-hover:bg-white group-hover:scale-105 transition-all">
                       {paddedIndex}
                     </span>
                     <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-white/80">
@@ -155,9 +150,11 @@ export function CategoryGrid({ data }: CategoryGridProps) {
 
                   {/* Bottom Content: Sentence Case Title & Animated Action Hint */}
                   <div className="relative z-10 space-y-2">
-                    <h3 className="font-serif text-xl sm:text-2xl font-normal text-white drop-shadow-sm leading-snug group-hover:translate-x-1 transition-transform duration-300">
-                      {label}
-                    </h3>
+                    {label && (
+                      <h3 className="font-serif text-xl sm:text-2xl font-normal text-white drop-shadow-sm leading-snug group-hover:translate-x-1 transition-transform duration-300">
+                        {label}
+                      </h3>
+                    )}
                     {displayAction && (
                       <div className="flex items-center gap-1.5 text-xs font-sans font-medium text-stone-200 group-hover:text-amber-200 transition-colors pt-0.5">
                         <span>{displayAction}</span>

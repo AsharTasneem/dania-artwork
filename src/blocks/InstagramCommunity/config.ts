@@ -7,7 +7,6 @@ export const InstagramCommunityBlock: Block = {
     {
       name: 'tagline',
       type: 'text',
-      defaultValue: 'COMMUNITY',
       admin: {
         description: 'Tracked subhead label.',
       },
@@ -15,8 +14,6 @@ export const InstagramCommunityBlock: Block = {
     {
       name: 'headline',
       type: 'text',
-      defaultValue: 'SHOP OUR INSTAGRAM @DANIAARTWORK',
-      required: true,
       admin: {
         description: 'Primary uppercase community callout.',
       },
@@ -24,7 +21,6 @@ export const InstagramCommunityBlock: Block = {
     {
       name: 'instagramUrl',
       type: 'text',
-      defaultValue: 'https://instagram.com/daniaartwork',
     },
     {
       name: 'photos',

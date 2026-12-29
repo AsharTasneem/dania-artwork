@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { getLinkHref } from '@/lib/get-link-href'
 import { GsapReveal } from '@/components/animation/GsapReveal'
-import { withContent } from '@/lib/cms'
+import { hasText, withContent } from '@/lib/cms'
 
 interface BannerItem {
   tagline?: string | null
@@ -42,12 +42,14 @@ export function PromoSplitBanners({ data }: PromoSplitBannersProps) {
             {banners.map((banner, index) => {
               const bgClass =
                 banner.accentColor === 'olive'
-                  ? 'bg-[#C5B3D3] text-[#2D2037]'
+                  ? 'bg-[var(--color-surface-subtle)] text-[var(--color-text-primary)]'
                   : banner.accentColor === 'tan'
-                  ? 'bg-[#F5CBCB] text-[#2D2037]'
-                  : 'bg-[#FFE2E2] text-[#2D2037]'
+                  ? 'bg-[var(--color-surface-overlay)] text-[var(--color-text-primary)]'
+                  : 'bg-[var(--color-dark)] text-white'
 
               const imageUrl = banner.image?.url
+              // With a photo the text sits on the dark overlay; without one it follows the panel colour
+              const textClass = imageUrl ? 'text-white' : 'text-inherit'
               const linkObj = banner.cta || banner
               const label = String(banner.label || banner.cta?.label || banner.buttonLabel || '').trim()
               const href = getLinkHref(linkObj) || '#'
@@ -70,19 +72,19 @@ export function PromoSplitBanners({ data }: PromoSplitBannersProps) {
                         sizes="(max-width: 768px) 100vw, 50vw"
                         className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105 opacity-80"
                       />
-                      <div className="absolute inset-0 bg-black/25 group-hover:bg-black/35 transition-colors duration-300" />
+                      <div className="absolute inset-0 bg-black/35 group-hover:bg-black/45 transition-colors duration-300" />
                     </>
                   )}
 
                   {/* Banner Content (Sentence Case) */}
                   <div className="relative z-10 space-y-2">
-                    {banner.tagline && (
-                      <span className="text-xs font-sans font-semibold text-white/90 tracking-wide block">
+                    {hasText(banner.tagline) && (
+                      <span className={`text-xs font-sans font-semibold tracking-wide block ${imageUrl ? 'text-white/90' : 'text-inherit opacity-80'}`}>
                         {banner.tagline}
                       </span>
                     )}
-                    {banner.headline && (
-                      <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl font-normal text-white leading-tight">
+                    {hasText(banner.headline) && (
+                      <h3 className={`font-serif text-2xl sm:text-3xl md:text-4xl font-normal leading-tight ${textClass}`}>
                         {banner.headline}
                       </h3>
                     )}

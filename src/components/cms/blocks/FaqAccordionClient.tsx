@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useId } from 'react'
 import gsap from 'gsap'
 import { LexicalNodeRenderer } from '@/components/cms/blocks/rich-text-section'
 import { hasText, withContent } from '@/lib/cms'
@@ -27,6 +27,9 @@ function FaqRow({ faq, isOpen, onToggle }: FaqRowProps) {
   const contentRef = useRef<HTMLDivElement>(null)
   const innerRef = useRef<HTMLDivElement>(null)
   const isMountedRef = useRef(false)
+  const uid = useId()
+  const buttonId = `${uid}-button`
+  const panelId = `${uid}-panel`
 
   // Lock initial inline style once so React never overwrites GSAP's animated height/opacity/visibility on toggle
   const [initialStyle] = useState<React.CSSProperties>(() => ({
@@ -101,11 +104,12 @@ function FaqRow({ faq, isOpen, onToggle }: FaqRowProps) {
       <button
         type="button"
         onClick={onToggle}
+        id={buttonId}
         aria-expanded={isOpen}
-        className="w-full py-4 flex items-center justify-between text-left gap-6 cursor-pointer select-none"
+        aria-controls={panelId}
+        className="group w-full py-4 flex items-center justify-between text-left gap-6 cursor-pointer select-none"
       >
         <span className="text-[0.9375rem]">
-          
           {faq.title || faq.question}
         </span>
 
@@ -142,6 +146,9 @@ function FaqRow({ faq, isOpen, onToggle }: FaqRowProps) {
       {/* GSAP Animated Content Container */}
       <div
         ref={contentRef}
+        id={panelId}
+        role="region"
+        aria-labelledby={buttonId}
         className="overflow-hidden w-full"
         style={initialStyle}
       >

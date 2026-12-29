@@ -7,8 +7,6 @@ export const TestimonialsBlock: Block = {
     {
       name: 'title',
       type: 'text',
-      defaultValue: 'WHAT OUR COLLECTORS SAY',
-      required: true,
     },
     {
       name: 'subtitle',

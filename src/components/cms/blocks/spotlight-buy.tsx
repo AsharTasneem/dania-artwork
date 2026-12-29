@@ -5,6 +5,7 @@ import { Minus, Plus, ShoppingBag } from 'lucide-react'
 import { useCartStore } from '@/store/useCartStore'
 import { useStoreSettings } from '@/providers/StoreSettingsProvider'
 import { asArray } from '@/lib/cms'
+import { MAX_QUANTITY } from '@/lib/checkout/pricing'
 
 export function SpotlightBuy({ product }: { product: any }) {
   const addItem = useCartStore((state) => state.addItem)
@@ -16,13 +17,17 @@ export function SpotlightBuy({ product }: { product: any }) {
   const currency = settings?.currencySymbol || ''
   const override = variant?.priceOverride > 0 ? variant.priceOverride : null
   const price = Number(override ?? (product.salePrice || product.price)) || 0
+  const regularPrice = Number(product.price) || 0
+  const onSale = override === null && Number(product.salePrice) > 0 && regularPrice > price
+  const money = (value: number) => `${currency ? `${currency} ` : ''}${value.toLocaleString('en-US')}`
   const stock = typeof variant?.stockQuantity === 'number' ? variant.stockQuantity : product.stockQuantity || 0
   const soldOut = product.inventoryType === 'ready_to_ship' && stock <= 0
+  const maxQuantity = product.inventoryType === 'ready_to_ship' ? Math.max(1, Math.min(MAX_QUANTITY, stock)) : MAX_QUANTITY
 
   const add = () =>
     addItem({
-      id: variant ? `${product.id}-${variant.id}` : product.id,
-      productId: product.id,
+      id: variant ? `${product.id}-${variant.id}` : String(product.id),
+      productId: String(product.id),
       variantId: variant ? String(variant.id) : null,
       title: product.title,
       variantTitle: variant?.title || null,
@@ -56,15 +61,20 @@ export function SpotlightBuy({ product }: { product: any }) {
           ))}
         </div>
       )}
-      <p className="mb-4 text-[1.375rem] font-light">{currency} {price.toLocaleString()}</p>
+      <p className="mb-4 text-[1.375rem] font-light">
+        {money(price)}
+        {onSale && <span className="ml-2 text-base text-[var(--color-text-muted)] line-through">{money(regularPrice)}</span>}
+      </p>
       <div className="flex gap-2">
         <div className="flex h-[52px] items-center rounded-[7px] border border-[var(--color-border-subtle)]">
-          <button type="button" className={stepper} aria-label={settings?.labelDecreaseQty} onClick={() => setQuantity((q) => Math.max(1, q - 1))}>
-            <Minus className="h-3.5 w-3.5" />
+          <button type="button" className={stepper} aria-label={settings?.labelDecreaseQty || undefined} onClick={() => setQuantity((q) => Math.max(1, q - 1))}>
+            <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+            {settings?.labelDecreaseQty ? <span className="sr-only">{settings.labelDecreaseQty}</span> : null}
           </button>
           <span className="w-6 text-center text-sm">{quantity}</span>
-          <button type="button" className={stepper} aria-label={settings?.labelIncreaseQty} onClick={() => setQuantity((q) => q + 1)}>
-            <Plus className="h-3.5 w-3.5" />
+          <button type="button" className={stepper} aria-label={settings?.labelIncreaseQty || undefined} onClick={() => setQuantity((q) => Math.min(maxQuantity, q + 1))}>
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            {settings?.labelIncreaseQty ? <span className="sr-only">{settings.labelIncreaseQty}</span> : null}
           </button>
         </div>
         {(soldOut ? settings?.labelSoldOut : settings?.labelAddToCart) && (
